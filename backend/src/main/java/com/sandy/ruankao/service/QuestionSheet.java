@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /** @author zoujunke */
 final class QuestionSheet {
+  private static final String WORKBOOK_SUFFIX = ".xlsx";
   static final String[] HEADERS = {
     "题目编号", "章节", "题干", "选项A", "选项B", "选项C", "选项D", "正确答案", "解析", "是否启用"
   };
@@ -51,7 +52,7 @@ final class QuestionSheet {
   static void readQuestions(MultipartFile file, BiConsumer<Integer, QuestionDraft> acceptRow)
       throws Exception {
     String name = file == null ? null : file.getOriginalFilename();
-    if (name == null || file.isEmpty() || !name.toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
+    if (name == null || file.isEmpty() || !name.toLowerCase(Locale.ROOT).endsWith(WORKBOOK_SUFFIX)) {
       throw new IllegalArgumentException("请上传 .xlsx 格式文件");
     }
     try (InputStream input = file.getInputStream(); Workbook workbook = WorkbookFactory.create(input)) {

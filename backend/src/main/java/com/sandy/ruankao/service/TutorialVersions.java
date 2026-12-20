@@ -26,17 +26,17 @@ public class TutorialVersions {
     this.jdbc = jdbc;
   }
 
-  private void lockSource(Long sourceId) {
+  private boolean lockSource(Long sourceId) {
     List<Long> locked = jdbc.queryForList(
         "SELECT id FROM tutorial_source WHERE id=? FOR UPDATE", Long.class, sourceId);
-    if (locked.isEmpty()) {
-      throw new IllegalArgumentException("教程来源不存在");
-    }
+    return !locked.isEmpty();
   }
 
   @Transactional(rollbackFor = Exception.class)
   public SyncResult saveDraft(Long sourceId, TutorialFetchService.FetchResult result) {
-    lockSource(sourceId);
+    if (!lockSource(sourceId)) {
+      throw new IllegalArgumentException("教程来源不存在");
+    }
     // 同一来源的内容即使回退到旧版，也复用已有版本，不重复生成草稿。
     List<Long> matches = jdbc.queryForList(
         "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
@@ -81,7 +81,9 @@ public class TutorialVersions {
 
   @Transactional(rollbackFor = Exception.class)
   public void publish(Long sourceId, Long versionId) {
-    lockSource(sourceId);
+    if (!lockSource(sourceId)) {
+      throw new IllegalArgumentException("教程草稿不存在");
+    }
     requirePublishable(sourceId, versionId);
     jdbc.update(
         "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED' AND id<>?",
@@ -108,7 +110,9 @@ public class TutorialVersions {
 
   @Transactional(rollbackFor = Exception.class)
   public void unpublish(Long sourceId) {
-    lockSource(sourceId);
+    if (!lockSource(sourceId)) {
+      return;
+    }
     jdbc.update(
         "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED'",
         sourceId);
