@@ -21,6 +21,28 @@ class TutorialModuleIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
+  void unchangedTutorialReusesDraft() throws Exception {
+    String url = "https://example.com/duplicate";
+    jdbc.update("INSERT INTO tutorial_source(source_name,source_url,chapter) VALUES('教材',?,'风险')", url);
+    Long source = jdbc.queryForObject(
+        "SELECT id FROM tutorial_source WHERE source_url=?", Long.class, url);
+    TutorialFetchService offline = new TutorialFetchService() {
+      @Override
+      public FetchResult fetch(String address) throws Exception {
+        String body = String.join("", Collections.nCopies(20, "风险识别与分析"));
+        return parseHtml("<article><h2>风险</h2><p>" + body + "</p></article>", address);
+      }
+    };
+    TutorialService service = new TutorialService(jdbc, offline);
+    Map<String, Object> first = service.sync(source);
+    Map<String, Object> second = service.sync(source);
+    assertEquals(true, first.get("changed"));
+    assertEquals(false, second.get("changed"));
+    assertEquals(first.get("versionId"), second.get("versionId"));
+    assertEquals(1, service.versions(source).size());
+  }
+
+  @Test
   void parserSanitizesDangerousHtmlAndSplitsSections() throws Exception {
     String html =
         "<html><head><title>测试教程</title></head><body><article><h1>教程标题</h1>"

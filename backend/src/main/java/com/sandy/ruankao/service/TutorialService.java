@@ -97,7 +97,7 @@ public class TutorialService {
     m.put("sourceUrl", url);
     m.put("chapter", chapter);
     m.put("enabled", enabled);
-    log.info("教程来源保存处理完成 sourceId={} created={}", id, id == null);
+    log.info("教程来源保存成功 sourceId={} created={}", id, id == null);
     return m;
   }
 
@@ -107,45 +107,11 @@ public class TutorialService {
     log.info("开始同步教程 sourceId={}", sourceId);
     try {
       TutorialFetchService.FetchResult result = fetcher.fetch(String.valueOf(s.get("sourceUrl")));
-      Integer existing =
-          jdbc.queryForObject(
-              "SELECT COUNT(*) FROM tutorial_version WHERE source_id=? AND content_hash=?",
-              Integer.class,
-              sourceId,
-              result.hash);
-      Long versionId = null;
-      if (existing != null && existing > 0) {
-        versionId =
-            jdbc.queryForObject(
-                "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
-                Long.class,
-                sourceId,
-                result.hash);
-      } else {
-        KeyHolder kh = new GeneratedKeyHolder();
-        jdbc.update(
-            c -> {
-              PreparedStatement ps =
-                  c.prepareStatement(
-                      "INSERT INTO tutorial_version(source_id,title,summary,content_hash,status) VALUES(?,?,?,?,'DRAFT')",
-                      new String[] {"id"});
-              ps.setLong(1, sourceId);
-              ps.setString(2, result.title);
-              ps.setString(3, result.summary);
-              ps.setString(4, result.hash);
-              return ps;
-            },
-            kh);
-        versionId = Objects.requireNonNull(kh.getKey()).longValue();
-        for (TutorialFetchService.SectionData section : result.sections)
-          jdbc.update(
-              "INSERT INTO tutorial_section(version_id,section_key,title,content_html,sequence_no) VALUES(?,?,?,?,?)",
-              versionId,
-              section.key,
-              section.title,
-              section.html,
-              section.sequence);
-      }
+      List<Long> matches = jdbc.queryForList(
+          "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
+          Long.class, sourceId, result.hash);
+      boolean changed = matches.isEmpty();
+      long versionId = changed ? createDraft(sourceId, result) : matches.get(0);
       jdbc.update(
           "UPDATE tutorial_source SET sync_status='SUCCESS',http_status=?,last_error=NULL,last_duration_ms=?,last_synced_at=CURRENT_TIMESTAMP,last_success_at=CURRENT_TIMESTAMP WHERE id=?",
           result.httpStatus,
@@ -153,11 +119,11 @@ public class TutorialService {
           sourceId);
       Map<String, Object> m = new LinkedHashMap<>();
       m.put("versionId", versionId);
-      m.put("changed", existing == null || existing == 0);
+      m.put("changed", changed);
       m.put("title", result.title);
       m.put("sectionCount", result.sections.size());
-      log.info("教程同步处理完成 sourceId={} versionId={} sectionCount={} changed={} durationMs={}",
-          sourceId, versionId, result.sections.size(), existing == null || existing == 0,
+      log.info("教程同步成功 sourceId={} versionId={} sectionCount={} changed={} durationMs={}",
+          sourceId, versionId, result.sections.size(), changed,
           System.currentTimeMillis() - start);
       return m;
     } catch (Exception e) {
@@ -172,15 +138,36 @@ public class TutorialService {
     }
   }
 
+  private long createDraft(Long sourceId, TutorialFetchService.FetchResult result) {
+    KeyHolder kh = new GeneratedKeyHolder();
+    jdbc.update(
+        c -> {
+          PreparedStatement ps =
+              c.prepareStatement(
+                  "INSERT INTO tutorial_version(source_id,title,summary,content_hash,status) VALUES(?,?,?,?,'DRAFT')",
+                  new String[] {"id"});
+          ps.setLong(1, sourceId);
+          ps.setString(2, result.title);
+          ps.setString(3, result.summary);
+          ps.setString(4, result.hash);
+          return ps;
+        },
+        kh);
+    long versionId = Objects.requireNonNull(kh.getKey()).longValue();
+    for (TutorialFetchService.SectionData section : result.sections)
+      jdbc.update(
+          "INSERT INTO tutorial_section(version_id,section_key,title,content_html,sequence_no) VALUES(?,?,?,?,?)",
+          versionId,
+          section.key,
+          section.title,
+          section.html,
+          section.sequence);
+    return versionId;
+  }
+
   @Transactional
   public void publish(Long sourceId, Long versionId) {
-    Integer count =
-        jdbc.queryForObject(
-            "SELECT COUNT(*) FROM tutorial_version WHERE id=? AND source_id=? AND status IN ('DRAFT','PUBLISHED')",
-            Integer.class,
-            versionId,
-            sourceId);
-    if (count == null || count == 0) throw new IllegalArgumentException("教程草稿不存在");
+    requirePublishable(sourceId, versionId);
     jdbc.update(
         "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED' AND id<>?",
         sourceId,
@@ -189,14 +176,24 @@ public class TutorialService {
         "UPDATE tutorial_version SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP WHERE id=? AND source_id=?",
         versionId,
         sourceId);
-    log.info("教程发布处理完成 sourceId={} versionId={}", sourceId, versionId);
+    log.info("教程发布成功 sourceId={} versionId={}", sourceId, versionId);
+  }
+
+  private void requirePublishable(Long sourceId, Long versionId) {
+    Integer count =
+        jdbc.queryForObject(
+            "SELECT COUNT(*) FROM tutorial_version WHERE id=? AND source_id=? AND status IN ('DRAFT','PUBLISHED')",
+            Integer.class,
+            versionId,
+            sourceId);
+    if (count == null || count == 0) throw new IllegalArgumentException("教程草稿不存在");
   }
 
   public void unpublish(Long sourceId) {
     jdbc.update(
         "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED'",
         sourceId);
-    log.info("教程下架处理完成 sourceId={}", sourceId);
+    log.info("教程下架成功 sourceId={}", sourceId);
   }
 
   public Map<String, Object> preview(Long sourceId, Long versionId) {
@@ -234,7 +231,7 @@ public class TutorialService {
                 "completedCount"
               }) m.put(c, rs.getObject(c));
           long total = rs.getLong("sectionCount"), done = rs.getLong("completedCount");
-          m.put("progress", total == 0 ? 0 : Math.round(done * 10000.0 / total) / 100.0);
+          m.put("progress", StudyRate.percent(done, total));
           return m;
         });
   }
@@ -254,37 +251,42 @@ public class TutorialService {
 
   public Map<String, Object> progress(Long userId) {
     log.debug("查询教程进度");
-    List<Map<String, Object>> items = catalog(userId, null);
-    long total = 0, done = 0;
-    Map<String, long[]> chapters = new LinkedHashMap<>();
-    for (Map<String, Object> i : items) {
-      long t = ((Number) i.get("sectionCount")).longValue(),
-          d = ((Number) i.get("completedCount")).longValue();
-      total += t;
-      done += d;
-      long[] x = chapters.computeIfAbsent(String.valueOf(i.get("chapter")), k -> new long[2]);
-      x[0] += t;
-      x[1] += d;
+    SectionProgress overall = new SectionProgress();
+    Map<String, SectionProgress> chapters = new LinkedHashMap<>();
+    // 按当前发布的小节数加权，不能直接平均各教程的百分比。
+    for (Map<String, Object> tutorial : catalog(userId, null)) {
+      String chapter = String.valueOf(tutorial.get("chapter"));
+      chapters.computeIfAbsent(chapter, key -> new SectionProgress()).include(tutorial);
+      overall.include(tutorial);
     }
-    List<Map<String, Object>> chapterList = new ArrayList<>();
-    for (Map.Entry<String, long[]> e : chapters.entrySet()) {
-      Map<String, Object> m = new LinkedHashMap<>();
-      m.put("chapter", e.getKey());
-      m.put("sectionCount", e.getValue()[0]);
-      m.put("completedCount", e.getValue()[1]);
-      m.put(
-          "progress",
-          e.getValue()[0] == 0
-              ? 0
-              : Math.round(e.getValue()[1] * 10000.0 / e.getValue()[0]) / 100.0);
-      chapterList.add(m);
+    List<Map<String, Object>> breakdown = new ArrayList<>();
+    chapters.forEach((chapter, totals) -> {
+      Map<String, Object> row = new LinkedHashMap<>();
+      row.put("chapter", chapter);
+      row.putAll(totals.summary());
+      breakdown.add(row);
+    });
+    Map<String, Object> result = overall.summary();
+    result.put("chapters", breakdown);
+    return result;
+  }
+
+  private static final class SectionProgress {
+    long total;
+    long completed;
+
+    void include(Map<String, Object> tutorial) {
+      total += ((Number) tutorial.get("sectionCount")).longValue();
+      completed += ((Number) tutorial.get("completedCount")).longValue();
     }
-    Map<String, Object> r = new LinkedHashMap<>();
-    r.put("sectionCount", total);
-    r.put("completedCount", done);
-    r.put("progress", total == 0 ? 0 : Math.round(done * 10000.0 / total) / 100.0);
-    r.put("chapters", chapterList);
-    return r;
+
+    Map<String, Object> summary() {
+      Map<String, Object> result = new LinkedHashMap<>();
+      result.put("sectionCount", total);
+      result.put("completedCount", completed);
+      result.put("progress", StudyRate.percent(completed, total));
+      return result;
+    }
   }
 
   @Transactional
@@ -319,7 +321,7 @@ public class TutorialService {
           sourceId,
           sectionKey,
           completed);
-    log.info("教程学习状态更新处理完成 userId={} sourceId={} completed={}", userId, sourceId, completed);
+    log.info("教程学习状态更新成功 userId={} sourceId={} completed={}", userId, sourceId, completed);
   }
 
   private Map<String, Object> source(Long id) {

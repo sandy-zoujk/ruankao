@@ -55,6 +55,18 @@ public class TutorialFetchService {
 
   public FetchResult parseHtml(String html, String baseUri) throws Exception {
     Document doc = Jsoup.parse(html, baseUri);
+    Element root = articleBody(doc);
+    String title = doc.title().trim();
+    Element h1 = root.selectFirst("h1");
+    if (h1 != null && !h1.text().trim().isEmpty()) title = h1.text().trim();
+    if (title.isEmpty()) title = "未命名教程";
+    List<SectionData> sections = splitSections(root, baseUri);
+    String summary = doc.select("meta[name=description]").attr("content").trim();
+    if (summary.isEmpty()) summary = root.text().substring(0, Math.min(180, root.text().length()));
+    return new FetchResult(title, summary, fingerprint(title, sections), sections);
+  }
+
+  private Element articleBody(Document doc) {
     doc.select(
             "script,style,noscript,iframe,form,button,nav,footer,aside,.advertisement,.ads,.comment")
         .remove();
@@ -63,10 +75,10 @@ public class TutorialFetchService {
     if (root == null) root = doc.body();
     if (root == null || root.text().trim().length() < 80)
       throw new IllegalArgumentException("未能提取到足够的教程正文");
-    String title = doc.title().trim();
-    Element h1 = root.selectFirst("h1");
-    if (h1 != null && !h1.text().trim().isEmpty()) title = h1.text().trim();
-    if (title.isEmpty()) title = "未命名教程";
+    return root;
+  }
+
+  private List<SectionData> splitSections(Element root, String baseUri) throws Exception {
     List<SectionData> sections = new ArrayList<>();
     String currentTitle = "导读";
     List<Node> nodes = new ArrayList<>();
@@ -81,11 +93,14 @@ public class TutorialFetchService {
     }
     addSection(sections, currentTitle, nodes, baseUri, duplicate);
     if (sections.isEmpty()) throw new IllegalArgumentException("网页正文没有可发布的小节");
-    String summary = doc.select("meta[name=description]").attr("content").trim();
-    if (summary.isEmpty()) summary = root.text().substring(0, Math.min(180, root.text().length()));
-    StringBuilder hashInput = new StringBuilder(title);
-    for (SectionData s : sections) hashInput.append(s.title).append(s.html);
-    return new FetchResult(title, summary, sha256(hashInput.toString()), sections);
+    return sections;
+  }
+
+  private String fingerprint(String title, List<SectionData> sections) throws Exception {
+    // 与已存版本保持相同拼接顺序，摘要变化不产生新版本。
+    StringBuilder content = new StringBuilder(title);
+    for (SectionData section : sections) content.append(section.title).append(section.html);
+    return sha256(content.toString());
   }
 
   public URL validatePublicUrl(String raw) throws Exception {
