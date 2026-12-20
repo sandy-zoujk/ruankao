@@ -92,7 +92,7 @@ onMounted(loadSummary);
     <el-tab-pane label="开始练习" name="practice">
       <section v-if="!attempt && !result" class="panel practice-setup">
         <StudyHint as="h2" text="选择章节与题量，交卷后统一查看得分和解析。"
-          >章节随机练习</StudyHint
+          >选择练习章节</StudyHint
         >
         <el-form label-position="top" style="max-width: 520px">
           <el-form-item label="章节"
@@ -121,11 +121,11 @@ onMounted(loadSummary);
             :loading="loading"
             :disabled="available < setup.questionCount"
             @click="start"
-            >开始练习</el-button
+            >{{ setup.chapter ? '开始本章练习' : '开始综合练习' }}</el-button
           >
         </el-form>
       </section>
-      <div v-else-if="attempt" v-loading="loading">
+      <div v-else-if="attempt" v-loading="loading" element-loading-text="正在读取练习结果">
         <div class="page-actions">
           <div>
             <StudyHint as="strong" text="完成后统一交卷，未作答按错误处理。"
@@ -164,7 +164,7 @@ onMounted(loadSummary);
       </div>
       <section class="panel">
         <ScreenPages :items="history" :size="historyRows" v-slot="{ rows }">
-          <el-table :data="rows"
+          <el-table empty-text="尚未交卷，完成一次练习后可查看成绩" :data="rows"
             ><el-table-column
               prop="submittedAt"
               label="交卷时间"
@@ -182,7 +182,7 @@ onMounted(loadSummary);
             ><el-table-column width="100"
               ><template #default="{ row }"
                 ><el-button link type="primary" @click="review(row)"
-                  >查看解析</el-button
+                  >查看答题解析</el-button
                 ></template
               ></el-table-column
             ></el-table

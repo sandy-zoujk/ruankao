@@ -95,7 +95,7 @@ async function importFile(file) {
   <div class="page-actions">
     <div>
       <StudyHint as="strong" text="按唯一题号维护，停用后的题目不会进入新练习。"
-        >公共选择题题库</StudyHint
+        >选择题管理</StudyHint
       >
     </div>
     <div class="question-actions">
@@ -128,7 +128,7 @@ async function importFile(file) {
           :value="false" /></el-select
       ><el-button type="primary" @click="search">查询</el-button>
     </div>
-    <el-table v-loading="loading || importing" :data="items"
+    <el-table empty-text="未找到题目，请调整筛选条件或导入题库" v-loading="loading || importing" :element-loading-text="importing ? '正在导入题库' : '正在读取题目'" :data="items"
       ><el-table-column
         prop="questionCode"
         label="题号"

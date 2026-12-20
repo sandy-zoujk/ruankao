@@ -19,7 +19,7 @@ http.interceptors.response.use(
         window.location.href = "/login";
     }
     ElMessage.error(
-      error.response?.data?.message || "请求失败，请确认后端和 MySQL 已启动",
+      error.response?.data?.message || (error.response?.status === 401 ? "登录已过期，请重新登录" : "未能连接到服务，请检查网络后重试"),
     );
     return Promise.reject(error);
   },

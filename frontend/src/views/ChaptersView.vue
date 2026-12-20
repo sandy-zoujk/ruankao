@@ -37,11 +37,11 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
         <StudyHint
           as="strong"
           text="掌握度结合看书、刷题正确率和能否独立复述综合判断。"
-          >优先突破高频、高分、薄弱章节</StudyHint
+          >章节掌握情况</StudyHint
         >
       </div>
     </div>
-    <el-table v-loading="loading" :data="chapters" class="panel" stripe>
+    <el-table empty-text="暂无章节，请核对当前账号的章节记录" v-loading="loading" element-loading-text="正在读取章节记录" :data="chapters" class="panel" stripe>
       <el-table-column prop="name" label="章节" min-width="210" />
       <el-table-column prop="category" label="科目" width="120"
         ><template #default="{ row }"
@@ -50,19 +50,13 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
       >
       <el-table-column prop="priority" label="重要度" width="120"
         ><template #default="{ row }"
-          ><el-rate :model-value="row.priority" disabled /></template
+          >{{ priorityText(row.priority) }}</template
       ></el-table-column>
       <el-table-column label="掌握度" min-width="220"
         ><template #default="{ row }"
           ><el-progress
             :percentage="row.mastery"
-            :color="
-              row.mastery >= 80
-                ? '#2f887c'
-                : row.mastery >= 50
-                  ? '#d8a944'
-                  : '#ce6b52'
-            " /></template
+            :color="row.mastery < 60 ? 'var(--action)' : 'var(--sage)'" /></template
       ></el-table-column>
       <el-table-column label="刷题正确率" width="130"
         ><template #default="{ row }"
@@ -98,8 +92,7 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
           ><el-input :model-value="current.name" disabled
         /></el-form-item>
         <el-form-item :label="`重要度：${priorityText(current.priority)}`"
-          ><el-rate v-model="current.priority"
-        /></el-form-item>
+          ><el-select v-model="current.priority"><el-option v-for="level in 5" :key="level" :value="level" :label="priorityText(level)" /></el-select></el-form-item>
         <el-form-item :label="`掌握度：${current.mastery}%`"
           ><el-slider v-model="current.mastery" show-input
         /></el-form-item>

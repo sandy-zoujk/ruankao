@@ -7,6 +7,7 @@ import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 
+const displaySource = (tutorial) => tutorial.sourceUrl?.startsWith('/notes/') ? '软考进阶台自编' : tutorial.sourceName;
 const sectionIndex = ref(0);
 const cardRows = useScreenRows(273, 168);
 const tutorials = ref([]);
@@ -68,7 +69,7 @@ async function complete(section, value) {
 onMounted(load);
 </script>
 <template>
-  <div v-loading="loading">
+  <div v-loading="loading" element-loading-text="正在读取教程内容">
     <template v-if="detail">
       <div class="page-actions">
         <div>
@@ -137,7 +138,7 @@ onMounted(load);
           <StudyHint
             as="strong"
             text="完成小节后自动累计进度，教程内容均保留原始来源。"
-            >按章节学习公开授权教程</StudyHint
+            >按章节阅读</StudyHint
           >
         </div>
         <el-select
@@ -183,7 +184,7 @@ onMounted(load);
             }}</StudyHint>
             <el-progress :percentage="tutorial.progress" />
             <div>
-              <small>来源：{{ tutorial.sourceName }}</small
+              <small>来源：{{ displaySource(tutorial) }}</small
               ><el-button link type="primary" @click="openTutorial(tutorial)"
                 >继续学习</el-button
               >

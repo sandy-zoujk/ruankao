@@ -70,7 +70,7 @@ async function updateRole(row) {
         <StudyHint
           as="strong"
           text="管理员可分配角色和管理账号状态，变更后该账号需要重新登录。"
-          >用户与访问权限</StudyHint
+          >用户权限管理</StudyHint
         >
       </div>
     </div>
@@ -107,7 +107,7 @@ async function updateRole(row) {
       <el-button @click="resetFilters">重置</el-button>
     </div>
 
-    <el-table v-loading="loading" :data="users" class="panel user-table" stripe>
+    <el-table empty-text="没有符合条件的账号，请调整筛选条件" v-loading="loading" element-loading-text="正在读取账号列表" :data="users" class="panel user-table" stripe>
       <el-table-column prop="username" label="用户名" min-width="160" />
       <el-table-column prop="nickname" label="昵称" min-width="150" />
       <el-table-column label="角色" width="145">
@@ -122,7 +122,7 @@ async function updateRole(row) {
             v-if="row.defaultAdmin"
             type="danger"
             effect="plain"
-            style="margin-left: 6px"
+            style="margin-left: 8px"
             >默认</el-tag
           >
         </template>

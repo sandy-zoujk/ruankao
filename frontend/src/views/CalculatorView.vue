@@ -23,7 +23,7 @@ async function calculate() {
         <StudyHint
           as="strong"
           text="输入计划价值、挣值、实际成本和完工预算，快速核对计算过程。"
-          >高频计算题：挣值管理</StudyHint
+          >挣值与完工预测</StudyHint
         >
       </div>
     </div>
@@ -49,7 +49,7 @@ async function calculate() {
             :loading="loading"
             style="width: 100%"
             @click="calculate"
-            >开始计算</el-button
+            >计算挣值指标</el-button
           >
         </el-form>
         <div class="formula">
@@ -98,7 +98,7 @@ async function calculate() {
             }}</small>
           </div>
         </div>
-        <div v-else class="empty">填写左侧数据并开始计算</div>
+        <div v-else class="empty">填写左侧数据并计算挣值指标</div>
       </article>
     </section>
   </div>

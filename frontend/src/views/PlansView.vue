@@ -92,14 +92,14 @@ onMounted(load);
         <StudyHint
           as="strong"
           text="建议工作日 60–90 分钟，周末安排成套练习与论文。"
-          >把大目标拆成今天能完成的一步</StudyHint
+          >学习计划安排</StudyHint
         >
       </div>
       <el-button type="primary" @click="openCreate">新增计划</el-button>
     </div>
     <ScreenPages :items="sortedPlans" :size="tableRows" v-slot="{ rows }">
-      <el-table
-        v-loading="loading"
+      <el-table empty-text="还没有学习计划，点击“新增计划”安排第一项任务"
+        v-loading="loading" element-loading-text="正在读取学习计划"
         :data="rows"
         @sort-change="sortOrder = $event.order"
         class="panel"
@@ -124,11 +124,7 @@ onMounted(load);
           min-width="220"
           ><template #default="{ row }"
             ><span
-              :style="
-                row.completed
-                  ? 'text-decoration:line-through;color:#9aa5a1'
-                  : ''
-              "
+              :class="{ finished: row.completed }"
               >{{ row.title }}</span
             ></template
           ></el-table-column

@@ -7,6 +7,8 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { adminTutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 
+const syncLabels = { NEVER: "未同步", SUCCESS: "已同步", FAILED: "同步失败" };
+const versionLabels = { DRAFT: "草稿", PUBLISHED: "已发布", ARCHIVED: "已归档" };
 const tableRows = useScreenRows(254);
 const sources = ref([]);
 const loading = ref(false);
@@ -111,27 +113,26 @@ onMounted(load);
     <div>
       <StudyHint
         as="strong"
-        text="仅添加确认允许使用的 HTTPS 网页；同步结果审核后才会发布。"
-        >公开教程来源</StudyHint
+        text="站内笔记可直接查看原文。外部来源须取得使用许可，审核后再发布。"
+        >教程来源管理</StudyHint
       >
     </div>
     <el-button type="primary" @click="edit()">添加来源</el-button>
   </div>
   <section class="panel">
     <ScreenPages :items="sources" :size="tableRows" v-slot="{ rows }">
-      <el-table v-loading="loading" :data="rows"
+      <el-table empty-text="暂无教程来源，点击“添加来源”登记网址" v-loading="loading" element-loading-text="正在读取教程来源" :data="rows"
         ><el-table-column
           prop="sourceName"
           label="来源"
-          width="150"
-        /><el-table-column
+          width="150"><template #default="{ row }">{{row.sourceUrl?.startsWith('/notes/') ? '软考进阶台自编' : row.sourceName}}</template></el-table-column><el-table-column
           prop="chapter"
           label="章节"
           width="170"
         /><el-table-column
           prop="sourceUrl"
           label="网址"
-          min-width="260"
+          min-width="196"
           show-overflow-tooltip
         /><el-table-column label="同步状态" width="110"
           ><template #default="{ row }"
@@ -143,10 +144,10 @@ onMounted(load);
                     ? 'danger'
                     : 'info'
               "
-              >{{ row.syncStatus }}</el-tag
+              >{{ row.sourceUrl?.startsWith('/notes/') ? '站内原文' : syncLabels[row.syncStatus] || '待核对' }}</el-tag
             ></template
           ></el-table-column
-        ><el-table-column label="版本" width="100"
+        ><el-table-column label="版本" width="160"
           ><template #default="{ row }"
             >草稿 {{ row.draftCount }} / 已发布
             {{ row.publishedCount }}</template
@@ -218,16 +219,14 @@ onMounted(load);
       :size="tableRows"
       v-slot="{ rows }"
     >
-      <el-table :data="rows"
+      <el-table empty-text="该来源暂无版本" :data="rows"
         ><el-table-column
           prop="title"
           label="标题"
-          min-width="260"
+          min-width="196"
         /><el-table-column
           prop="status"
-          label="状态"
-          width="110"
-        /><el-table-column
+          label="状态" width="110"><template #default="{row}">{{versionLabels[row.status] || "待核对"}}</template></el-table-column><el-table-column
           prop="sectionCount"
           label="小节"
           width="80"

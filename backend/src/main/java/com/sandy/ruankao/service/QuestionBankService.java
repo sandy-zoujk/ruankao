@@ -134,7 +134,8 @@ public class QuestionBankService {
       }
       Row sample = sheet.createRow(1);
       String[] values = {
-        "PM-001", "项目整合管理", "示例题干（导入前请删除示例行）", "选项A", "选项B", "选项C", "选项D", "A", "答案解析", "是"
+        "CB-1001", "项目成本管理", "预算为 50 万元，按预算权重已完成 40%，挣值是多少？",
+        "20 万元", "25 万元", "30 万元", "50 万元", "A", "挣值为已完成工作的预算成本，50 × 40% = 20 万元。", "是"
       };
       for (int i = 0; i < values.length; i++) sample.createCell(i).setCellValue(values[i]);
       sheet.createFreezePane(0, 1);

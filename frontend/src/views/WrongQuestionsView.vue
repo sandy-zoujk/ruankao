@@ -86,7 +86,7 @@ onMounted(load);
         <StudyHint
           as="strong"
           text="重点记录判断路径、遗漏条件以及下次如何避免。"
-          >每道错题都要找到真正的错误原因</StudyHint
+          >错题复盘记录</StudyHint
         >
       </div>
       <div>
@@ -105,7 +105,7 @@ onMounted(load);
       :size="tableRows"
       v-slot="{ rows }"
     >
-      <el-table v-loading="loading" :data="rows" class="panel" stripe>
+      <el-table empty-text="当前分类下没有错题，可切换分类或录入错题" v-loading="loading" element-loading-text="正在读取错题记录" :data="rows" class="panel" stripe>
         <el-table-column label="题目" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <el-link
@@ -125,7 +125,7 @@ onMounted(load);
         >
         <el-table-column prop="errorReason" label="错误原因" width="130"
           ><template #default="{ row }"
-            ><el-tag type="warning" effect="plain">{{
+            ><el-tag type="info" effect="plain">{{
               row.errorReason
             }}</el-tag></template
           ></el-table-column
@@ -138,7 +138,7 @@ onMounted(load);
         >
         <el-table-column label="状态" width="95"
           ><template #default="{ row }"
-            ><el-tag :type="row.mastered ? 'success' : 'danger'">{{
+            ><el-tag :type="row.mastered ? 'success' : 'warning'">{{
               row.mastered ? "已掌握" : "待掌握"
             }}</el-tag></template
           ></el-table-column
@@ -158,7 +158,7 @@ onMounted(load);
     </ScreenPages>
 
     <el-dialog v-model="detailOpen" title="错题详情" width="640px"
-      ><div v-if="selected" style="padding: 8px 30px">
+      ><div v-if="selected" style="padding: 8px 28px">
         <p class="question-body">
           <strong>题目：</strong>{{ selected.content }}
         </p>
