@@ -1,3 +1,4 @@
+import { getToken, readProfile } from "../utils/session";
 import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";
 
@@ -59,17 +60,10 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  const token = localStorage.getItem("ruankao_token");
+  const token = getToken();
   if (!to.meta.public && !token) return "/login";
   if (to.path === "/login" && token) return "/";
-  if (to.meta.requiresAdmin) {
-    try {
-      const user = JSON.parse(localStorage.getItem("ruankao_user") || "{}");
-      if (user.role !== "ADMIN") return "/";
-    } catch (_) {
-      return "/";
-    }
-  }
+  if (to.meta.requiresAdmin && readProfile().role !== "ADMIN") return "/";
 });
 
 export default router;

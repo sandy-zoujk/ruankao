@@ -1,48 +1,39 @@
 <script setup>
-import { onMounted, reactive, ref } from "vue";
+import StudyHint from "../components/StudyHint.vue";
+import { usePagedList } from "../composables/usePagedList";
+import { ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { adminUserApi } from "../api";
 
-const users = ref([]),
-  total = ref(0),
-  loading = ref(false),
-  keyword = ref(""),
-  enabled = ref(null),
-  role = ref(null);
-const page = reactive({ current: 1, size: 20 });
+const keyword = ref("");
+const enabled = ref(null);
+const role = ref(null);
 
-async function load() {
-  loading.value = true;
-  try {
-    const params = {};
-    if (keyword.value.trim()) params.keyword = keyword.value.trim();
-    if (enabled.value !== null) params.enabled = enabled.value;
-    if (role.value) params.role = role.value;
-    params.page = page.current;
-    params.size = page.size;
-    const result = (await adminUserApi.list(params)).data;
-    users.value = result.items;
-    total.value = result.total;
-  } finally {
-    loading.value = false;
-  }
-}
-
-function search() {
-  page.current = 1;
-  load();
-}
-function changeSize() {
-  page.current = 1;
-  load();
-}
+const {
+  items: users,
+  total,
+  loading,
+  currentPage,
+  pageSize,
+  reload,
+  search,
+} = usePagedList(
+  ({ page, size }) =>
+    adminUserApi.list({
+      page,
+      size,
+      keyword: keyword.value.trim() || undefined,
+      enabled: enabled.value ?? undefined,
+      role: role.value || undefined,
+    }),
+  344,
+);
 
 function resetFilters() {
   keyword.value = "";
   enabled.value = null;
   role.value = null;
-  page.current = 1;
-  load();
+  search();
 }
 
 async function updateStatus(row) {
@@ -55,7 +46,7 @@ async function updateStatus(row) {
   );
   await adminUserApi.updateStatus(row.id, nextEnabled);
   ElMessage.success(`账号已${action}`);
-  load();
+  reload();
 }
 
 async function updateRole(row) {
@@ -68,18 +59,19 @@ async function updateRole(row) {
   );
   await adminUserApi.updateRole(row.id, nextRole);
   ElMessage.success(`已设置为${label}`);
-  load();
+  reload();
 }
-
-onMounted(load);
 </script>
 
 <template>
   <div>
     <div class="page-actions">
       <div>
-        <strong>用户与访问权限</strong>
-        <p>管理员可分配角色和管理账号状态，变更后该账号需要重新登录。</p>
+        <StudyHint
+          as="strong"
+          text="管理员可分配角色和管理账号状态，变更后该账号需要重新登录。"
+          >用户与访问权限</StudyHint
+        >
       </div>
     </div>
 
@@ -118,7 +110,7 @@ onMounted(load);
     <el-table v-loading="loading" :data="users" class="panel user-table" stripe>
       <el-table-column prop="username" label="用户名" min-width="160" />
       <el-table-column prop="nickname" label="昵称" min-width="150" />
-      <el-table-column label="角色" width="120">
+      <el-table-column label="角色" width="145">
         <template #default="{ row }">
           <el-tag
             :type="row.role === 'ADMIN' ? 'warning' : 'info'"
@@ -166,13 +158,10 @@ onMounted(load);
       </el-table-column>
     </el-table>
     <el-pagination
-      v-model:current-page="page.current"
-      v-model:page-size="page.size"
-      :page-sizes="[10, 20, 50]"
+      v-model:current-page="currentPage"
+      :page-size="pageSize"
       :total="total"
-      layout="total, sizes, prev, pager, next"
-      @current-change="load"
-      @size-change="changeSize"
+      layout="total, prev, pager, next"
     />
   </div>
 </template>

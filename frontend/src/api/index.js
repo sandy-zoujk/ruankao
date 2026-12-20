@@ -1,10 +1,11 @@
+import { clearSession, getToken } from "../utils/session";
 import axios from "axios";
 import { ElMessage } from "element-plus";
 
 const http = axios.create({ baseURL: "/api", timeout: 10000 });
 
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem("ruankao_token");
+  const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -13,8 +14,7 @@ http.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("ruankao_token");
-      localStorage.removeItem("ruankao_user");
+      clearSession();
       if (window.location.pathname !== "/login")
         window.location.href = "/login";
     }

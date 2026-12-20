@@ -1,4 +1,10 @@
 <script setup>
+import {
+  clearSession,
+  getToken,
+  readProfile,
+  saveProfile,
+} from "./utils/session";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -20,21 +26,16 @@ import { authApi, softwareApi } from "./api";
 const route = useRoute();
 const router = useRouter();
 const pageTitle = computed(() => route.meta.title || "软考进阶台");
-let savedUser = {};
-try {
-  savedUser = JSON.parse(localStorage.getItem("ruankao_user") || "{}");
-} catch (_) {
-  /* 使用空用户 */
-}
-const currentUser = reactive({ ...savedUser });
-const username = computed(() => currentUser.username || "备考用户");
-const isAdmin = computed(() => currentUser.role === "ADMIN");
+const currentUser = ref(readProfile());
+const username = computed(() => currentUser.value.username || "备考用户");
+const isAdmin = computed(() => currentUser.value.role === "ADMIN");
 const roleLabel = computed(
-  () => currentUser.roleLabel || (isAdmin.value ? "管理员" : "普通用户"),
+  () => currentUser.value.roleLabel || (isAdmin.value ? "管理员" : "普通用户"),
 );
 const permissionSummary = computed(
   () =>
-    currentUser.permissionSummary || (isAdmin.value ? "全部权限" : "学习权限"),
+    currentUser.value.permissionSummary ||
+    (isAdmin.value ? "全部权限" : "学习权限"),
 );
 const softwareInfo = reactive({
   name: "知行软考学习与知识管理系统",
@@ -91,16 +92,13 @@ const menus = computed(() =>
     : baseMenus,
 );
 
-function clearLogin() {
-  localStorage.removeItem("ruankao_token");
-  localStorage.removeItem("ruankao_user");
-}
-
 async function refreshProfile() {
-  if (!localStorage.getItem("ruankao_token")) return;
-  const response = await authApi.me();
-  Object.assign(currentUser, response.data);
-  localStorage.setItem("ruankao_user", JSON.stringify({ ...currentUser }));
+  const token = getToken();
+  if (!token) return;
+  const { data } = await authApi.me();
+  if (token !== getToken()) return;
+  currentUser.value = data;
+  saveProfile(data);
 }
 
 async function refreshSoftwareInfo() {
@@ -114,7 +112,7 @@ async function logout() {
   } catch (_) {
     /* 本地仍需退出 */
   }
-  clearLogin();
+  clearSession();
   router.replace("/login");
 }
 
@@ -137,7 +135,7 @@ async function changePassword() {
     });
     ElMessage.success("密码修改成功，请重新登录");
     passwordVisible.value = false;
-    clearLogin();
+    clearSession();
     router.replace("/login");
   } finally {
     passwordLoading.value = false;
@@ -145,7 +143,6 @@ async function changePassword() {
 }
 
 onMounted(() => {
-  refreshProfile().catch(() => {});
   refreshSoftwareInfo().catch(() => {});
 });
 
@@ -154,6 +151,7 @@ watch(
   () => {
     if (!route.meta.public) refreshProfile().catch(() => {});
   },
+  { immediate: true },
 );
 </script>
 
@@ -166,7 +164,13 @@ watch(
         <div><strong>软考进阶台</strong><span>项目管理师备考</span></div>
       </div>
       <el-menu :default-active="route.path" router>
-        <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
+        <el-menu-item
+          v-for="item in menus"
+          :key="item.path"
+          :index="item.path"
+          :title="item.label"
+          :aria-label="item.label"
+        >
           <el-icon><component :is="item.icon" /></el-icon>
           <span>{{ item.label }}</span>
         </el-menu-item>

@@ -1,0 +1,19 @@
+export const optionKeys = ["A", "B", "C", "D"];
+
+export function availableQuestions(chapters, selectedChapter) {
+  if (selectedChapter) {
+    return (
+      chapters.find(({ chapter }) => chapter === selectedChapter)
+        ?.questionCount ?? 0
+    );
+  }
+  return chapters.reduce((count, chapter) => count + chapter.questionCount, 0);
+}
+
+// 按试卷顺序提交，漏答保留题号，未选的选项传 null。
+export function submissionFor(questions, selections) {
+  return questions.map(({ id }) => ({
+    questionId: id,
+    selectedOption: selections[id] || null,
+  }));
+}

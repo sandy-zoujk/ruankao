@@ -1,15 +1,22 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from "vue";
+import StudyHint from "../components/StudyHint.vue";
+import ScreenPages from "../components/ScreenPages.vue";
+import { useScreenRows } from "../composables/useScreenRows";
+import { computed, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { chapterApi, wrongQuestionApi } from "../api";
 
-const questions = ref([]),
-  chapters = ref([]),
-  loading = ref(false),
-  visible = ref(false),
-  filter = ref("all"),
-  formRef = ref();
-const newReview = () => ({
+const selected = ref(null);
+const detailOpen = ref(false);
+const tableRows = useScreenRows(254);
+
+const questions = ref([]);
+const chapters = ref([]);
+const loading = ref(false);
+const visible = ref(false);
+const filter = ref("all");
+const formRef = ref();
+const blankWrongQuestion = () => ({
   title: "",
   content: "",
   correctAnswer: "",
@@ -17,11 +24,13 @@ const newReview = () => ({
   errorReason: "知识点不熟",
   chapterId: null,
 });
-const form = reactive(newReview());
+const form = ref(blankWrongQuestion());
 const shown = computed(() => {
   if (filter.value === "all") return questions.value;
   const mastered = filter.value === "mastered";
-  return questions.value.filter((question) => Boolean(question.mastered) === mastered);
+  return questions.value.filter(
+    (question) => Boolean(question.mastered) === mastered,
+  );
 });
 
 async function load() {
@@ -37,23 +46,27 @@ async function load() {
     loading.value = false;
   }
 }
+
 function openCreate() {
-  Object.assign(form, newReview());
+  form.value = blankWrongQuestion();
   visible.value = true;
 }
+
 async function save() {
   await formRef.value.validate();
-  const { chapterId, ...payload } = form;
+  const { chapterId, ...payload } = form.value;
   await wrongQuestionApi.create(payload, chapterId);
   ElMessage.success("错题已加入复盘清单");
   visible.value = false;
   load();
 }
+
 async function review(row, mastered) {
   await wrongQuestionApi.review(row.id, mastered);
   ElMessage.success(mastered ? "已标记掌握" : "已安排 3 天后再复习");
   load();
 }
+
 async function remove(row) {
   await ElMessageBox.confirm(`确定删除“${row.title}”吗？`, "删除错题", {
     type: "warning",
@@ -62,6 +75,7 @@ async function remove(row) {
   ElMessage.success("已删除");
   load();
 }
+
 onMounted(load);
 </script>
 
@@ -69,8 +83,11 @@ onMounted(load);
   <div>
     <div class="page-actions">
       <div>
-        <strong>每道错题都要找到真正的错误原因</strong>
-        <p>重点记录判断路径、遗漏条件以及下次如何避免。</p>
+        <StudyHint
+          as="strong"
+          text="重点记录判断路径、遗漏条件以及下次如何避免。"
+          >每道错题都要找到真正的错误原因</StudyHint
+        >
       </div>
       <div>
         <el-radio-group v-model="filter" style="margin-right: 12px"
@@ -82,60 +99,77 @@ onMounted(load);
         ><el-button type="primary" @click="openCreate">录入错题</el-button>
       </div>
     </div>
-    <el-table v-loading="loading" :data="shown" class="panel" stripe>
-      <el-table-column prop="title" label="题目" min-width="220" />
-      <el-table-column label="章节" width="160"
-        ><template #default="{ row }">{{
-          row.chapter?.name || "未分类"
-        }}</template></el-table-column
-      >
-      <el-table-column prop="errorReason" label="错误原因" width="130"
-        ><template #default="{ row }"
-          ><el-tag type="warning" effect="plain">{{
-            row.errorReason
-          }}</el-tag></template
-        ></el-table-column
-      >
-      <el-table-column prop="reviewCount" label="复习次数" width="100" />
-      <el-table-column prop="nextReviewDate" label="下次复习" width="120"
-        ><template #default="{ row }">{{
-          row.nextReviewDate || "—"
-        }}</template></el-table-column
-      >
-      <el-table-column label="状态" width="95"
-        ><template #default="{ row }"
-          ><el-tag :type="row.mastered ? 'success' : 'danger'">{{
-            row.mastered ? "已掌握" : "待掌握"
-          }}</el-tag></template
-        ></el-table-column
-      >
-      <el-table-column type="expand"
-        ><template #default="{ row }"
-          ><div style="padding: 8px 30px">
-            <p class="question-body">
-              <strong>题目：</strong>{{ row.content }}
-            </p>
-            <p class="question-body">
-              <strong>我的答案：</strong>{{ row.myAnswer || "未记录" }}
-            </p>
-            <p class="question-body">
-              <strong>正确答案：</strong>{{ row.correctAnswer || "未记录" }}
-            </p>
-          </div></template
-        ></el-table-column
-      >
-      <el-table-column label="操作" width="210" fixed="right"
-        ><template #default="{ row }"
-          ><el-button link type="success" @click="review(row, true)"
-            >已掌握</el-button
-          ><el-button link type="primary" @click="review(row, false)"
-            >再复习</el-button
-          ><el-button link type="danger" @click="remove(row)"
-            >删除</el-button
-          ></template
-        ></el-table-column
-      >
-    </el-table>
+    <ScreenPages
+      :key="filter"
+      :items="shown"
+      :size="tableRows"
+      v-slot="{ rows }"
+    >
+      <el-table v-loading="loading" :data="rows" class="panel" stripe>
+        <el-table-column label="题目" min-width="180" show-overflow-tooltip>
+          <template #default="{ row }">
+            <el-link
+              type="primary"
+              @click="
+                selected = row;
+                detailOpen = true;
+              "
+              >{{ row.title }}</el-link
+            >
+          </template>
+        </el-table-column>
+        <el-table-column label="章节" width="160"
+          ><template #default="{ row }">{{
+            row.chapter?.name || "未分类"
+          }}</template></el-table-column
+        >
+        <el-table-column prop="errorReason" label="错误原因" width="130"
+          ><template #default="{ row }"
+            ><el-tag type="warning" effect="plain">{{
+              row.errorReason
+            }}</el-tag></template
+          ></el-table-column
+        >
+        <el-table-column prop="reviewCount" label="复习次数" width="100" />
+        <el-table-column prop="nextReviewDate" label="下次复习" width="120"
+          ><template #default="{ row }">{{
+            row.nextReviewDate || "—"
+          }}</template></el-table-column
+        >
+        <el-table-column label="状态" width="95"
+          ><template #default="{ row }"
+            ><el-tag :type="row.mastered ? 'success' : 'danger'">{{
+              row.mastered ? "已掌握" : "待掌握"
+            }}</el-tag></template
+          ></el-table-column
+        >
+        <el-table-column label="操作" width="210" fixed="right"
+          ><template #default="{ row }"
+            ><el-button link type="success" @click="review(row, true)"
+              >已掌握</el-button
+            ><el-button link type="primary" @click="review(row, false)"
+              >再复习</el-button
+            ><el-button link type="danger" @click="remove(row)"
+              >删除</el-button
+            ></template
+          ></el-table-column
+        >
+      </el-table>
+    </ScreenPages>
+
+    <el-dialog v-model="detailOpen" title="错题详情" width="640px"
+      ><div v-if="selected" style="padding: 8px 30px">
+        <p class="question-body">
+          <strong>题目：</strong>{{ selected.content }}
+        </p>
+        <p class="question-body">
+          <strong>我的答案：</strong>{{ selected.myAnswer || "未记录" }}
+        </p>
+        <p class="question-body">
+          <strong>正确答案：</strong>{{ selected.correctAnswer || "未记录" }}
+        </p>
+      </div></el-dialog
+    >
     <el-dialog v-model="visible" title="录入错题" width="620px">
       <el-form
         ref="formRef"

@@ -1,10 +1,11 @@
 <script setup>
+import StudyHint from "../components/StudyHint.vue";
 import { reactive, ref } from "vue";
 import { calculatorApi } from "../api";
 
 const form = reactive({ pv: 100, ev: 90, ac: 110, bac: 500 });
-const result = ref(null),
-  loading = ref(false);
+const result = ref(null);
+const loading = ref(false);
 async function calculate() {
   loading.value = true;
   try {
@@ -19,8 +20,11 @@ async function calculate() {
   <div>
     <div class="page-actions">
       <div>
-        <strong>高频计算题：挣值管理</strong>
-        <p>输入计划价值、挣值、实际成本和完工预算，快速核对计算过程。</p>
+        <StudyHint
+          as="strong"
+          text="输入计划价值、挣值、实际成本和完工预算，快速核对计算过程。"
+          >高频计算题：挣值管理</StudyHint
+        >
       </div>
     </div>
     <section class="calculator-layout">
@@ -83,10 +87,10 @@ async function calculate() {
               result.spi >= 1 ? "进度符合预期" : "进度需要追赶"
             }}</small>
           </div>
-          <div class="result-item">
-            <span>完工估算 EAC</span><strong>{{ result.eac }}</strong
-            ><small>按当前 CPI 预测</small>
-          </div>
+          <StudyHint as="div" class="result-item" text="按当前 CPI 预测"
+            ><span>完工估算 EAC</span
+            ><strong>{{ result.eac }}</strong></StudyHint
+          >
           <div class="result-item">
             <span>完工偏差 VAC</span><strong>{{ result.vac }}</strong
             ><small>{{

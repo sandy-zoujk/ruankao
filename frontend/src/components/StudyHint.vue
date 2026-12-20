@@ -1,0 +1,42 @@
+<script setup>
+defineOptions({ inheritAttrs: false });
+defineProps({
+  as: { type: String, default: "strong" },
+  text: String,
+});
+</script>
+
+<template>
+  <el-tooltip
+    :content="text"
+    :disabled="!text"
+    :trigger="['hover', 'focus']"
+    :show-after="150"
+    :hide-after="80"
+    placement="top-start"
+    popper-class="study-hint-popup"
+  >
+    <component
+      :is="as"
+      v-bind="$attrs"
+      class="study-hint"
+      :tabindex="text ? 0 : undefined"
+    >
+      <slot />
+    </component>
+  </el-tooltip>
+</template>
+
+<style>
+.study-hint {
+  cursor: help;
+}
+.study-hint:focus-visible {
+  outline: 2px solid #329d8b;
+  outline-offset: 3px;
+}
+.study-hint-popup {
+  max-width: min(340px, 85vw);
+  line-height: 1.65;
+}
+</style>

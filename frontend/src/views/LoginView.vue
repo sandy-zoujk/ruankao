@@ -1,4 +1,6 @@
 <script setup>
+import { startSession } from "../utils/session";
+import StudyHint from "../components/StudyHint.vue";
 import { onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
@@ -7,13 +9,13 @@ import SliderVerify from "../components/SliderVerify.vue";
 import { authApi, softwareApi } from "../api";
 
 const router = useRouter();
-const mode = ref("login"),
-  loading = ref(false),
-  loginFormRef = ref(),
-  registerFormRef = ref();
-const verifyVisible = ref(false),
-  verifyPassed = ref(false),
-  pendingAction = ref("");
+const mode = ref("login");
+const loading = ref(false);
+const loginFormRef = ref();
+const registerFormRef = ref();
+const verifyVisible = ref(false);
+const verifyPassed = ref(false);
+const pendingAction = ref("");
 const softwareInfo = reactive({
   name: "知行软考学习与知识管理系统",
   version: "V1.0",
@@ -71,8 +73,7 @@ async function submitLogin() {
   loading.value = true;
   try {
     const response = await authApi.login(loginForm);
-    localStorage.setItem("ruankao_token", response.data.token);
-    localStorage.setItem("ruankao_user", JSON.stringify(response.data));
+    startSession(response.data);
     ElMessage.success(`欢迎回来，${response.data.nickname}`);
     router.replace("/");
   } finally {
@@ -158,8 +159,11 @@ onMounted(async () => {
     <section class="auth-story">
       <div class="story-mark">软</div>
       <span class="story-kicker">RUANKAO STUDY WORKSPACE</span>
-      <h1>把每一天的积累，<br />变成上岸的底气。</h1>
-      <p>计划、章节、错题与计算练习集中管理，让备考进度清晰可见。</p>
+      <StudyHint
+        as="h1"
+        text="计划、章节、错题与计算练习集中管理，让备考进度清晰可见。"
+        >把每一天的积累，<br />变成上岸的底气。</StudyHint
+      >
       <div class="story-points">
         <span>✓ 重点章节追踪</span><span>✓ 错题周期复盘</span
         ><span>✓ 学习计划量化</span>
@@ -169,14 +173,16 @@ onMounted(async () => {
       <div class="auth-card">
         <div class="auth-heading">
           <span>{{ softwareInfo.name }}</span>
-          <h2>{{ mode === "login" ? "登录软考进阶台" : "创建备考账号" }}</h2>
-          <p>
-            {{
-              mode === "login"
-                ? "继续你的学习计划"
-                : "注册后即可保存个人学习数据"
-            }}
-          </p>
+          <StudyHint
+            as="h2"
+            :text="
+              mode === 'login'
+                ? '继续你的学习计划'
+                : '注册后即可保存个人学习数据'
+            "
+          >
+            {{ mode === "login" ? "登录软考进阶台" : "创建备考账号" }}
+          </StudyHint>
         </div>
         <div class="auth-tabs">
           <button
@@ -272,23 +278,36 @@ onMounted(async () => {
             >注册并开始学习</el-button
           >
         </el-form>
-        <div class="auth-foot">
-          {{ softwareInfo.name }} {{ softwareInfo.version }}<br />密码使用
-          BCrypt 加密保存 · 请妥善保管账号信息
-        </div>
+        <StudyHint
+          as="div"
+          class="auth-foot"
+          text="密码使用 BCrypt 加密保存 · 请妥善保管账号信息"
+        >
+          {{ softwareInfo.name }} {{ softwareInfo.version }}
+        </StudyHint>
       </div>
     </section>
 
     <el-dialog
       v-model="verifyVisible"
       title="安全验证"
-      width="400px"
+      class="verify-dialog"
+      width="396px"
+      destroy-on-close
       append-to-body
       align-center
       :close-on-click-modal="false"
       @closed="resetVerifyDialog"
     >
-      <p class="verify-tip">请按住滑块拖动到最右边，完成后将自动继续。</p>
+      <template #header="{ titleId }">
+        <div class="verify-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5Z" />
+            <path d="m8.5 11.5 2.5 2.5 4.5-5" />
+          </svg>
+          <strong :id="titleId">安全验证</strong>
+        </div>
+      </template>
       <SliderVerify
         :model-value="verifyPassed"
         @update:model-value="finishVerify"
@@ -310,7 +329,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 9vw;
+  padding: min(6vh, 52px) 7vw;
   background: #113b36;
   color: white;
 }
@@ -365,7 +384,7 @@ onMounted(async () => {
 .auth-panel {
   display: grid;
   place-items: center;
-  padding: 50px;
+  padding: min(3vh, 32px) 5vw;
 }
 .auth-card {
   width: min(440px, 100%);
@@ -424,11 +443,26 @@ onMounted(async () => {
   font-size: 11px;
   text-align: center;
 }
-.verify-tip {
-  margin: 0 0 18px;
-  color: #65756f;
-  font-size: 13px;
-  line-height: 1.7;
+:global(.el-dialog.verify-dialog) {
+  padding: 24px 26px 28px;
+  border-radius: 20px;
+  box-shadow: 0 22px 68px #081f2430;
+}
+.verify-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #153e37;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.verify-title svg {
+  width: 23px;
+  stroke: #16786b;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: #e1f4ee;
 }
 :deep(.el-form-item) {
   margin-bottom: 18px;
@@ -445,6 +479,23 @@ onMounted(async () => {
   }
   .auth-panel {
     padding: 25px;
+  }
+}
+@media (max-height: 760px) {
+  .auth-card {
+    padding: 18px 26px;
+  }
+  .auth-tabs {
+    margin: 12px 0 16px;
+  }
+  .auth-foot {
+    margin-top: 10px;
+  }
+  .story-mark {
+    margin-bottom: 16px;
+  }
+  .auth-story h1 {
+    font-size: clamp(34px, 4vw, 48px);
   }
 }
 </style>

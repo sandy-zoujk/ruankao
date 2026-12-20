@@ -1,20 +1,29 @@
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import StudyHint from "../components/StudyHint.vue";
+import ScreenPages from "../components/ScreenPages.vue";
+import { useScreenRows } from "../composables/useScreenRows";
+import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
-const tutorials = ref([]),
-  detail = ref(null),
-  summary = reactive({
-    sectionCount: 0,
-    completedCount: 0,
-    progress: 0,
-    chapters: [],
-  }),
-  chapter = ref(""),
-  loading = ref(false);
+
+const sectionIndex = ref(0);
+const cardRows = useScreenRows(273, 168);
+const tutorials = ref([]);
+const detail = ref(null);
+const summary = ref({
+  sectionCount: 0,
+  completedCount: 0,
+  progress: 0,
+  chapters: [],
+});
+const chapter = ref("");
+const loading = ref(false);
+const currentSection = computed(
+  () => detail.value?.sections[sectionIndex.value],
+);
 const chapters = computed(() => [
-  ...new Set(summary.chapters.map(({ chapter }) => chapter)),
+  ...new Set(summary.value.chapters.map(({ chapter }) => chapter)),
 ]);
 async function load() {
   loading.value = true;
@@ -24,26 +33,25 @@ async function load() {
       tutorialApi.progress(),
     ]);
     tutorials.value = list.data;
-    Object.assign(summary, progress.data);
+    summary.value = progress.data;
   } finally {
     loading.value = false;
   }
 }
-async function open(row) {
+
+async function openTutorial({ sourceId }) {
   loading.value = true;
   try {
-    detail.value = (await tutorialApi.detail(row.sourceId)).data;
-    await nextTick();
+    detail.value = (await tutorialApi.detail(sourceId)).data;
     resumeReading(detail.value.sections);
   } finally {
     loading.value = false;
   }
 }
+
 function resumeReading(sections) {
   const firstUnread = sections.findIndex((section) => !section.completed);
-  document
-    .getElementById(`tutorial-${Math.max(0, firstUnread)}`)
-    ?.scrollIntoView({ behavior: "smooth" });
+  sectionIndex.value = Math.max(0, firstUnread);
 }
 
 async function complete(section, value) {
@@ -56,6 +64,7 @@ async function complete(section, value) {
   ElMessage.success(value ? "小节已完成" : "已取消完成");
   await load();
 }
+
 onMounted(load);
 </script>
 <template>
@@ -66,8 +75,9 @@ onMounted(load);
           <el-button link type="primary" @click="detail = null"
             >← 返回教程列表</el-button
           >
-          <h2>{{ detail.title }}</h2>
-          <p>{{ detail.summary }}</p>
+          <StudyHint as="h2" :text="detail.summary">{{
+            detail.title
+          }}</StudyHint>
         </div>
         <a
           :href="detail.source.sourceUrl"
@@ -80,40 +90,55 @@ onMounted(load);
         <aside class="panel tutorial-toc">
           <strong>小节目录</strong
           ><a
-            v-for="(s, i) in detail.sections"
-            :key="s.sectionKey"
-            :href="`#tutorial-${i}`"
-            >{{ i + 1 }}. {{ s.title }}</a
+            v-for="(section, i) in detail.sections"
+            :key="section.sectionKey"
+            :class="{ active: sectionIndex === i }"
+            href="#"
+            @click.prevent="sectionIndex = i"
+            >{{ i + 1 }}. {{ section.title }}</a
           >
         </aside>
         <main>
           <article
-            v-for="(s, i) in detail.sections"
-            :id="`tutorial-${i}`"
-            :key="s.sectionKey"
+            v-if="currentSection"
+            :key="currentSection.sectionKey"
             class="panel tutorial-section"
           >
             <div class="tutorial-section-head">
-              <h3>{{ s.title }}</h3>
+              <h3>{{ currentSection.title }}</h3>
               <el-checkbox
-                :model-value="!!s.completed"
-                @change="(v) => complete(s, v)"
+                :model-value="!!currentSection.completed"
+                @change="complete(currentSection, $event)"
                 >已完成</el-checkbox
               >
             </div>
             <div
               class="tutorial-content"
-              v-html="sanitizeHtml(s.contentHtml)"
+              v-html="sanitizeHtml(currentSection.contentHtml)"
             ></div>
           </article>
+          <div class="section-nav">
+            <el-button :disabled="!sectionIndex" @click="sectionIndex--"
+              >上一节</el-button
+            >
+            <span>{{ sectionIndex + 1 }} / {{ detail.sections.length }}</span>
+            <el-button
+              :disabled="sectionIndex >= detail.sections.length - 1"
+              @click="sectionIndex++"
+              >下一节</el-button
+            >
+          </div>
         </main>
       </div>
     </template>
     <template v-else>
       <div class="page-actions">
         <div>
-          <strong>按章节学习公开授权教程</strong>
-          <p>完成小节后自动累计进度，教程内容均保留原始来源。</p>
+          <StudyHint
+            as="strong"
+            text="完成小节后自动累计进度，教程内容均保留原始来源。"
+            >按章节学习公开授权教程</StudyHint
+          >
         </div>
         <el-select
           v-model="chapter"
@@ -139,24 +164,33 @@ onMounted(load);
         v-if="!tutorials.length"
         description="暂无已发布教程，请联系管理员添加并发布来源"
       />
-      <div v-else class="tutorial-grid">
-        <article
-          v-for="t in tutorials"
-          :key="t.sourceId"
-          class="panel tutorial-card"
-        >
-          <el-tag effect="plain">{{ t.chapter }}</el-tag>
-          <h3>{{ t.title }}</h3>
-          <p>{{ t.summary }}</p>
-          <el-progress :percentage="t.progress" />
-          <div>
-            <small>来源：{{ t.sourceName }}</small
-            ><el-button link type="primary" @click="open(t)"
-              >继续学习</el-button
-            >
-          </div>
-        </article>
-      </div>
+      <ScreenPages
+        v-else
+        :key="chapter"
+        :items="tutorials"
+        :size="cardRows * 3"
+        v-slot="{ rows }"
+      >
+        <div class="tutorial-grid">
+          <article
+            v-for="tutorial in rows"
+            :key="tutorial.sourceId"
+            class="panel tutorial-card"
+          >
+            <el-tag effect="plain">{{ tutorial.chapter }}</el-tag>
+            <StudyHint as="h3" :text="tutorial.summary">{{
+              tutorial.title
+            }}</StudyHint>
+            <el-progress :percentage="tutorial.progress" />
+            <div>
+              <small>来源：{{ tutorial.sourceName }}</small
+              ><el-button link type="primary" @click="openTutorial(tutorial)"
+                >继续学习</el-button
+              >
+            </div>
+          </article>
+        </div>
+      </ScreenPages>
     </template>
   </div>
 </template>

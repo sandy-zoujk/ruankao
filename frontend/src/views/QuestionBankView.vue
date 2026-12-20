@@ -1,22 +1,19 @@
 <script setup>
-import { onMounted, reactive, ref } from "vue";
+import { optionKeys } from "../utils/practice";
+import StudyHint from "../components/StudyHint.vue";
+import { usePagedList } from "../composables/usePagedList";
+import { reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { questionBankApi } from "../api";
 
-const items = ref([]),
-  total = ref(0),
-  loading = ref(false),
-  visible = ref(false),
-  formRef = ref(),
-  uploadRef = ref();
-const query = reactive({
-  keyword: "",
-  chapter: "",
-  enabled: null,
-  page: 1,
-  size: 20,
-});
-const optionKeys = ["A", "B", "C", "D"];
+const visible = ref(false);
+const formRef = ref();
+const uploadRef = ref();
+const importing = ref(false);
+const query = reactive({ keyword: "", chapter: "", enabled: null });
+const { items, total, loading, currentPage, pageSize, reload, search } =
+  usePagedList((page) => questionBankApi.list({ ...query, ...page }), 316);
+
 const blankQuestion = () => ({
   id: null,
   questionCode: "",
@@ -27,34 +24,28 @@ const blankQuestion = () => ({
   explanation: "",
   enabled: true,
 });
-const form = reactive(blankQuestion());
-async function load() {
-  loading.value = true;
-  try {
-    const { data } = await questionBankApi.list(query);
-    items.value = data.items;
-    total.value = data.total;
-  } finally {
-    loading.value = false;
-  }
-}
+const form = ref(blankQuestion());
 function open(row) {
-  Object.assign(form, blankQuestion(), row || {});
+  form.value = row ? { ...row } : blankQuestion();
   visible.value = true;
 }
+
 async function save() {
   await formRef.value.validate();
-  if (form.id) await questionBankApi.update(form.id, form);
-  else await questionBankApi.create(form);
+  const question = form.value;
+  if (question.id) await questionBankApi.update(question.id, question);
+  else await questionBankApi.create(question);
   ElMessage.success("题目已保存");
   visible.value = false;
-  load();
+  reload();
 }
+
 async function toggle(row) {
   await questionBankApi.setEnabled(row.id, !row.enabled);
   ElMessage.success("状态已更新");
-  load();
+  reload();
 }
+
 async function remove(row) {
   await ElMessageBox.confirm(
     `确定删除“${row.questionCode}”吗？已有练习记录时将改为停用。`,
@@ -63,17 +54,19 @@ async function remove(row) {
   );
   await questionBankApi.remove(row.id);
   ElMessage.success("操作成功");
-  load();
+  reload();
 }
+
 async function download() {
   const template = await questionBankApi.template();
   const url = URL.createObjectURL(template);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "question-bank-template.xlsx";
-  a.click();
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "question-bank-template.xlsx";
+  link.click();
   URL.revokeObjectURL(url);
 }
+
 async function showImportResult({ inserted, updated, failed, errors }) {
   ElMessage.success(
     `导入完成：新增 ${inserted}，更新 ${updated}，失败 ${failed}`,
@@ -85,25 +78,25 @@ async function showImportResult({ inserted, updated, failed, errors }) {
 }
 
 async function importFile(file) {
-  loading.value = true;
+  importing.value = true;
   try {
     const { data } = await questionBankApi.importExcel(file.raw);
     await showImportResult(data);
-    await load();
+    await reload();
   } finally {
-    loading.value = false;
+    importing.value = false;
     uploadRef.value?.clearFiles();
   }
   return false;
 }
-onMounted(load);
 </script>
 
 <template>
   <div class="page-actions">
     <div>
-      <strong>公共选择题题库</strong>
-      <p>按唯一题号维护，停用后的题目不会进入新练习。</p>
+      <StudyHint as="strong" text="按唯一题号维护，停用后的题目不会进入新练习。"
+        >公共选择题题库</StudyHint
+      >
     </div>
     <div class="question-actions">
       <el-button @click="download">下载模板</el-button
@@ -123,32 +116,19 @@ onMounted(load);
         v-model="query.keyword"
         clearable
         placeholder="题号或题干"
-        @keyup.enter="
-          query.page = 1;
-          load();
-        "
+        @keyup.enter="search"
       /><el-input
         v-model="query.chapter"
         clearable
         placeholder="章节"
-        @keyup.enter="
-          query.page = 1;
-          load();
-        "
+        @keyup.enter="search"
       /><el-select v-model="query.enabled" clearable placeholder="全部状态"
         ><el-option label="启用" :value="true" /><el-option
           label="停用"
           :value="false" /></el-select
-      ><el-button
-        type="primary"
-        @click="
-          query.page = 1;
-          load();
-        "
-        >查询</el-button
-      >
+      ><el-button type="primary" @click="search">查询</el-button>
     </div>
-    <el-table v-loading="loading" :data="items"
+    <el-table v-loading="loading || importing" :data="items"
       ><el-table-column
         prop="questionCode"
         label="题号"
@@ -185,11 +165,10 @@ onMounted(load);
       ></el-table
     >
     <el-pagination
-      v-model:current-page="query.page"
-      v-model:page-size="query.size"
+      v-model:current-page="currentPage"
+      :page-size="pageSize"
       :total="total"
       layout="total, prev, pager, next"
-      @current-change="load"
     />
   </section>
   <el-dialog
@@ -219,7 +198,7 @@ onMounted(load);
             ><el-switch v-model="form.enabled" /></el-form-item></el-col
       ></el-row>
       <el-form-item label="题干" prop="content"
-        ><el-input v-model="form.content" type="textarea" :rows="3"
+        ><el-input v-model="form.content" type="textarea" :rows="2"
       /></el-form-item>
       <el-row :gutter="16"
         ><el-col v-for="key in optionKeys" :key="key" :span="12"
@@ -231,16 +210,13 @@ onMounted(load);
       ></el-row>
       <el-form-item label="正确答案"
         ><el-radio-group v-model="form.correctOption"
-          ><el-radio-button
-            v-for="key in optionKeys"
-            :key="key"
-            :value="key"
-            >{{ key }}</el-radio-button
-          ></el-radio-group
+          ><el-radio-button v-for="key in optionKeys" :key="key" :value="key">{{
+            key
+          }}</el-radio-button></el-radio-group
         ></el-form-item
       >
       <el-form-item label="解析"
-        ><el-input v-model="form.explanation" type="textarea" :rows="3"
+        ><el-input v-model="form.explanation" type="textarea" :rows="2"
       /></el-form-item> </el-form
     ><template #footer
       ><el-button @click="visible = false">取消</el-button

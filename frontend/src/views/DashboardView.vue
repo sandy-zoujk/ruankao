@@ -1,7 +1,12 @@
 <script setup>
+import StudyHint from "../components/StudyHint.vue";
+import ScreenPages from "../components/ScreenPages.vue";
+import { useScreenRows } from "../composables/useScreenRows";
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import * as echarts from "echarts";
 import { dashboardApi } from "../api";
+
+const planRows = useScreenRows(397, 55);
 
 const loading = ref(true);
 const data = ref({
@@ -66,6 +71,7 @@ function masteryChart(mastery) {
 function resize() {
   chart?.resize();
 }
+
 onMounted(() => {
   load();
   window.addEventListener("resize", resize);
@@ -80,8 +86,11 @@ onBeforeUnmount(() => {
   <div v-loading="loading">
     <div class="page-actions">
       <div>
-        <strong>今天也向证书迈进一步</strong>
-        <p>根据完成情况及时调整计划，重点突破高频章节。</p>
+        <StudyHint
+          as="strong"
+          text="根据完成情况及时调整计划，重点突破高频章节。"
+          >今天也向证书迈进一步</StudyHint
+        >
       </div>
       <el-button type="primary" @click="$router.push('/plans')"
         >安排学习</el-button
@@ -92,18 +101,26 @@ onBeforeUnmount(() => {
         <span>计划完成率</span><strong>{{ data.completionRate }}%</strong
         ><small>{{ data.completedPlans }} / {{ data.totalPlans }} 项</small>
       </article>
-      <article class="panel stat-card">
-        <span>累计学习计划</span><strong>{{ data.totalPlans }}</strong
-        ><small>拆成小目标更容易坚持</small>
-      </article>
-      <article class="panel stat-card">
-        <span>错题总数</span><strong>{{ data.wrongQuestions }}</strong
-        ><small>记录原因比记录答案更重要</small>
-      </article>
-      <article class="panel stat-card">
-        <span>待掌握错题</span><strong>{{ data.unmasteredQuestions }}</strong
-        ><small>建议本周完成复盘</small>
-      </article>
+      <StudyHint
+        as="article"
+        class="panel stat-card"
+        text="拆成小目标更容易坚持"
+      >
+        <span>累计学习计划</span
+        ><strong>{{ data.totalPlans }}</strong></StudyHint
+      >
+      <StudyHint
+        as="article"
+        class="panel stat-card"
+        text="记录原因比记录答案更重要"
+      >
+        <span>错题总数</span
+        ><strong>{{ data.wrongQuestions }}</strong></StudyHint
+      >
+      <StudyHint as="article" class="panel stat-card" text="建议本周完成复盘">
+        <span>待掌握错题</span
+        ><strong>{{ data.unmasteredQuestions }}</strong></StudyHint
+      >
     </section>
     <section class="dashboard-grid">
       <article class="panel chart-panel">
@@ -121,19 +138,26 @@ onBeforeUnmount(() => {
             >查看全部</el-link
           >
         </div>
-        <el-timeline v-if="data.weekPlans.length">
-          <el-timeline-item
-            v-for="plan in data.weekPlans"
-            :key="plan.id"
-            :timestamp="plan.planDate"
-            :type="plan.completed ? 'success' : 'primary'"
-          >
-            <strong>{{ plan.title }}</strong>
-            <div class="muted">
-              {{ plan.category }} · {{ plan.durationMinutes }} 分钟
-            </div>
-          </el-timeline-item>
-        </el-timeline>
+        <ScreenPages
+          v-if="data.weekPlans.length"
+          :items="data.weekPlans"
+          :size="planRows"
+          v-slot="{ rows }"
+        >
+          <el-timeline>
+            <el-timeline-item
+              v-for="plan in rows"
+              :key="plan.id"
+              :timestamp="plan.planDate"
+              :type="plan.completed ? 'success' : 'primary'"
+            >
+              <strong :title="plan.title">{{ plan.title }}</strong>
+              <div class="muted">
+                {{ plan.category }} · {{ plan.durationMinutes }} 分钟
+              </div>
+            </el-timeline-item>
+          </el-timeline>
+        </ScreenPages>
         <div v-else class="empty">未来一周还没有计划</div>
       </article>
     </section>

@@ -1,50 +1,44 @@
 <script setup>
-import { onMounted, reactive, ref } from "vue";
+import StudyHint from "../components/StudyHint.vue";
+import { usePagedList } from "../composables/usePagedList";
+import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { chapterApi } from "../api";
 
-const chapters = ref([]),
-  total = ref(0),
-  loading = ref(false),
-  visible = ref(false),
-  current = reactive({});
-const page = reactive({ current: 1, size: 10 });
-async function load() {
-  loading.value = true;
-  try {
-    const result = (
-      await chapterApi.list({ page: page.current, size: page.size })
-    ).data;
-    chapters.value = result.items;
-    total.value = result.total;
-  } finally {
-    loading.value = false;
-  }
-}
-function changeSize() {
-  page.current = 1;
-  load();
-}
+const {
+  items: chapters,
+  total,
+  loading,
+  currentPage,
+  pageSize,
+  reload,
+} = usePagedList(chapterApi.list, 254);
+const visible = ref(false);
+const current = reactive({});
+
 function edit(row) {
   Object.assign(current, row);
   visible.value = true;
 }
+
 async function save() {
   await chapterApi.update(current.id, current);
   ElMessage.success("掌握度已更新");
   visible.value = false;
-  load();
+  reload();
 }
 const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][value];
-onMounted(load);
 </script>
 
 <template>
   <div>
     <div class="page-actions">
       <div>
-        <strong>优先突破高频、高分、薄弱章节</strong>
-        <p>掌握度结合看书、刷题正确率和能否独立复述综合判断。</p>
+        <StudyHint
+          as="strong"
+          text="掌握度结合看书、刷题正确率和能否独立复述综合判断。"
+          >优先突破高频、高分、薄弱章节</StudyHint
+        >
       </div>
     </div>
     <el-table v-loading="loading" :data="chapters" class="panel" stripe>
@@ -93,13 +87,10 @@ onMounted(load);
       >
     </el-table>
     <el-pagination
-      v-model:current-page="page.current"
-      v-model:page-size="page.size"
-      :page-sizes="[5, 10, 20]"
+      v-model:current-page="currentPage"
+      :page-size="pageSize"
       :total="total"
-      layout="total, sizes, prev, pager, next"
-      @current-change="load"
-      @size-change="changeSize"
+      layout="total, prev, pager, next"
     />
     <el-dialog v-model="visible" title="更新章节进度" width="500px">
       <el-form label-position="top" class="dialog-form">

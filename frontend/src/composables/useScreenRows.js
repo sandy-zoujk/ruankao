@@ -1,0 +1,21 @@
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+
+// reserved 包括顶栏、筛选区、表头和分页栏，行高与 main.css 保持一致。
+export function useScreenRows(reserved, rowHeight = 44) {
+  const height = ref(window.innerHeight);
+  let timer;
+  function resize() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      height.value = window.innerHeight;
+    }, 100);
+  }
+  onMounted(() => window.addEventListener("resize", resize));
+  onBeforeUnmount(() => {
+    clearTimeout(timer);
+    window.removeEventListener("resize", resize);
+  });
+  return computed(() =>
+    Math.max(1, Math.floor((height.value - reserved) / rowHeight)),
+  );
+}
