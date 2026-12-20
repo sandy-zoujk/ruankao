@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：WebConfig.java 功能：注册请求拦截器 */
 package com.sandy.ruankao.config;
 
 import org.springframework.context.annotation.Configuration;

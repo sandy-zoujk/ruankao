@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialService.java 功能：教程学习服务 */
 package com.sandy.ruankao.service;
 
 import org.slf4j.Logger;
@@ -15,10 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class TutorialService {
   private static final Logger log = LoggerFactory.getLogger(TutorialService.class);
   private final JdbcTemplate jdbc;
+  private final TutorialQueries queries;
   private final TutorialFetchService fetcher;
 
   public TutorialService(JdbcTemplate jdbc, TutorialFetchService fetcher) {
     this.jdbc = jdbc;
+    this.queries = new TutorialQueries(jdbc);
     this.fetcher = fetcher;
   }
 
@@ -102,7 +105,7 @@ public class TutorialService {
   }
 
   public Map<String, Object> sync(Long sourceId) {
-    Map<String, Object> s = source(sourceId);
+    Map<String, Object> s = queries.source(sourceId);
     long start = System.currentTimeMillis();
     log.info("开始同步教程 sourceId={}", sourceId);
     try {
@@ -198,10 +201,10 @@ public class TutorialService {
 
   public Map<String, Object> preview(Long sourceId, Long versionId) {
     log.debug("预览教程");
-    Map<String, Object> s = source(sourceId);
-    Map<String, Object> v = version(versionId, sourceId, false);
+    Map<String, Object> s = queries.source(sourceId);
+    Map<String, Object> v = queries.version(versionId, sourceId, false);
     v.put("source", s);
-    v.put("sections", sections(versionId, null, sourceId));
+    v.put("sections", queries.sections(versionId, null, sourceId));
     return v;
   }
 
@@ -250,14 +253,14 @@ public class TutorialService {
 
   public Map<String, Object> detail(Long userId, Long sourceId) {
     log.debug("查询教程详情");
-    Map<String, Object> s = source(sourceId);
+    Map<String, Object> s = queries.source(sourceId);
     Object enabled = s.get("enabled");
     if ((enabled instanceof Boolean && !((Boolean) enabled))
         || (enabled instanceof Number && ((Number) enabled).intValue() == 0))
       throw new IllegalArgumentException("教程已下架");
-    Map<String, Object> v = version(null, sourceId, true);
+    Map<String, Object> v = queries.version(null, sourceId, true);
     v.put("source", s);
-    v.put("sections", sections(((Number) v.get("id")).longValue(), userId, sourceId));
+    v.put("sections", queries.sections(((Number) v.get("id")).longValue(), userId, sourceId));
     return v;
   }
 
@@ -336,78 +339,6 @@ public class TutorialService {
           sectionKey,
           completed);
     log.info("教程学习状态更新成功 userId={} sourceId={} completed={}", userId, sourceId, completed);
-  }
-
-  private Map<String, Object> source(Long id) {
-    List<Map<String, Object>> l =
-        jdbc.query(
-            "SELECT id,source_name AS sourceName,source_url AS sourceUrl,chapter,enabled,sync_status AS syncStatus,last_error AS lastError,last_synced_at AS lastSyncedAt,last_success_at AS lastSuccessAt FROM tutorial_source WHERE id=?",
-            (rs, n) -> {
-              Map<String, Object> m = new LinkedHashMap<>();
-              for (String c :
-                  new String[] {
-                    "id",
-                    "sourceName",
-                    "sourceUrl",
-                    "chapter",
-                    "enabled",
-                    "syncStatus",
-                    "lastError",
-                    "lastSyncedAt",
-                    "lastSuccessAt"
-                  }) m.put(c, rs.getObject(c));
-              return m;
-            },
-            id);
-    if (l.isEmpty()) throw new IllegalArgumentException("教程来源不存在");
-    return l.get(0);
-  }
-
-  private Map<String, Object> version(Long versionId, Long sourceId, boolean published) {
-    String sql =
-        "SELECT id,title,summary,status,fetched_at AS fetchedAt,published_at AS publishedAt FROM tutorial_version WHERE source_id=?"
-            + (versionId == null ? " AND status='PUBLISHED'" : " AND id=?")
-            + " ORDER BY published_at DESC LIMIT 1";
-    Object[] args =
-        versionId == null ? new Object[] {sourceId} : new Object[] {sourceId, versionId};
-    List<Map<String, Object>> l =
-        jdbc.query(
-            sql,
-            args,
-            (rs, n) -> {
-              Map<String, Object> m = new LinkedHashMap<>();
-              for (String c :
-                  new String[] {"id", "title", "summary", "status", "fetchedAt", "publishedAt"})
-                m.put(c, rs.getObject(c));
-              return m;
-            });
-    if (l.isEmpty()) throw new IllegalArgumentException(published ? "教程尚未发布" : "教程版本不存在");
-    return l.get(0);
-  }
-
-  private List<Map<String, Object>> sections(Long versionId, Long userId, Long sourceId) {
-    if (userId == null)
-      return jdbc.query(
-          "SELECT section_key AS sectionKey,title,content_html AS contentHtml,sequence_no AS sequenceNo FROM tutorial_section WHERE version_id=? ORDER BY sequence_no",
-          (rs, n) -> {
-            Map<String, Object> m = new LinkedHashMap<>();
-            for (String c : new String[] {"sectionKey", "title", "contentHtml", "sequenceNo"})
-              m.put(c, rs.getObject(c));
-            return m;
-          },
-          versionId);
-    return jdbc.query(
-        "SELECT sec.section_key AS sectionKey,sec.title,sec.content_html AS contentHtml,sec.sequence_no AS sequenceNo,CASE WHEN p.completed=1 THEN 1 ELSE 0 END AS completed FROM tutorial_section sec LEFT JOIN user_tutorial_progress p ON p.user_id=? AND p.source_id=? AND p.section_key=sec.section_key WHERE sec.version_id=? ORDER BY sec.sequence_no",
-        (rs, n) -> {
-          Map<String, Object> m = new LinkedHashMap<>();
-          for (String c :
-              new String[] {"sectionKey", "title", "contentHtml", "sequenceNo", "completed"})
-            m.put(c, rs.getObject(c));
-          return m;
-        },
-        userId,
-        sourceId,
-        versionId);
   }
 
   private static String req(Map<String, Object> m, String k, String label) {

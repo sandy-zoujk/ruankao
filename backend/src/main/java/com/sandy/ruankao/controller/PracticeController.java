@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PracticeController.java 功能：章节练习接口 */
 package com.sandy.ruankao.controller;
 
 import com.sandy.ruankao.dto.PracticeSubmission;

@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：SliderVerify.vue 功能：滑动验证 -->
 <script setup>
 import { ref, watch } from "vue";
 
@@ -10,13 +11,7 @@ let startX;
 let travel;
 
 function start(event) {
-  if (
-    props.modelValue ||
-    pointerId !== null ||
-    !event.isPrimary ||
-    event.button !== 0
-  )
-    return;
+  if (props.modelValue || pointerId !== null || !event.isPrimary || event.button !== 0) return;
   const handle = event.currentTarget;
   travel = handle.parentElement.clientWidth - handle.offsetWidth;
   if (travel <= 0) return;
@@ -52,13 +47,10 @@ function reset() {
 
 function step(event) {
   if (dragging.value || props.modelValue) return;
-  const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[
-    event.key
-  ];
+  const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
   if (!direction) return;
   event.preventDefault();
-  progress.value =
-    Math.max(0, Math.round(progress.value * 10) + direction) / 10;
+  progress.value = Math.max(0, Math.round(progress.value * 10) + direction) / 10;
   if (progress.value === 1) emit("update:modelValue", true);
 }
 
@@ -99,12 +91,7 @@ watch(
         @blur="!dragging && !modelValue && reset()"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            v-if="modelValue"
-            class="check"
-            pathLength="1"
-            d="M5 12l4.5 4.5L19 7"
-          />
+          <path v-if="modelValue" class="check" pathLength="1" d="M5 12l4.5 4.5L19 7" />
           <path v-else d="M4 12h15m-6-6 6 6-6 6" />
         </svg>
       </button>

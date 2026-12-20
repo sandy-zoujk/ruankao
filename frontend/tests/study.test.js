@@ -1,13 +1,9 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：study.test.js 功能：学习流程回归测试 */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { availableQuestions, submissionFor } from "../src/utils/practice.js";
 import { localPlanDate } from "../src/utils/plans.js";
-import {
-  startSession,
-  readProfile,
-  getToken,
-  clearSession,
-} from "../src/utils/session.js";
+import { startSession, readProfile, getToken, clearSession } from "../src/utils/session.js";
 
 test("选择章节、清空筛选和题库更新后的可用题量", () => {
   const chapters = [
@@ -53,4 +49,31 @@ test("登录凭据与资料分开保存，退出后两者都清空", (t) => {
   clearSession();
   assert.equal(getToken(), null);
   assert.deepEqual(readProfile(), {});
+});
+
+import {
+  weakestChapters,
+  upcomingPlans,
+  examCountdown,
+  groupPlans,
+} from "../src/utils/dashboard.js";
+test("优先显示最弱的十章，保留原章节顺序", () => {
+  const chapters = Array.from({ length: 12 }, (_, i) => ({ mastery: 90 - i }));
+  const visible = weakestChapters(chapters);
+  assert.equal(visible.length, 10);
+  assert.equal(visible[0].mastery, 79);
+  assert.equal(chapters[0].mastery, 90);
+});
+test("计划按本地自然日跨年分组，包含今天和其后六天", () => {
+  const dates = ["2027-01-05", "2026-12-30", "2027-01-06", "2026-12-30", "2026-12-29"];
+  const week = upcomingPlans(
+    dates.map((planDate) => ({ planDate })),
+    "2026-12-30",
+  );
+  assert.deepEqual(
+    groupPlans(week).map((g) => g.items.length),
+    [2, 1],
+  );
+  assert.equal(examCountdown("", "2026-12-30"), "");
+  assert.equal(examCountdown("2027-01-01", "2026-12-30"), "距考试还有 2 天");
 });

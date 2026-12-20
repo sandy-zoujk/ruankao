@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：UsersView.vue 功能：用户管理页面 -->
 <script setup>
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
@@ -67,9 +68,7 @@ async function updateRole(row) {
   <div>
     <div class="page-actions">
       <div>
-        <StudyHint
-          as="strong"
-          text="管理员可分配角色和管理账号状态，变更后该账号需要重新登录。"
+        <StudyHint as="strong" text="管理员可分配角色和管理账号状态，变更后该账号需要重新登录。"
           >用户权限管理</StudyHint
         >
       </div>
@@ -107,46 +106,38 @@ async function updateRole(row) {
       <el-button @click="resetFilters">重置</el-button>
     </div>
 
-    <el-table empty-text="没有符合条件的账号，请调整筛选条件" v-loading="loading" element-loading-text="正在读取账号列表" :data="users" class="panel user-table" stripe>
+    <el-table
+      empty-text="没有符合条件的账号，请调整筛选条件"
+      v-loading="loading"
+      element-loading-text="正在读取账号列表"
+      :data="users"
+      class="panel user-table"
+      stripe
+    >
       <el-table-column prop="username" label="用户名" min-width="160" />
       <el-table-column prop="nickname" label="昵称" min-width="150" />
       <el-table-column label="角色" width="145">
         <template #default="{ row }">
-          <el-tag
-            :type="row.role === 'ADMIN' ? 'warning' : 'info'"
-            effect="plain"
-          >
+          <el-tag :type="row.role === 'ADMIN' ? 'success' : 'info'" effect="plain">
             {{ row.role === "ADMIN" ? "管理员" : "普通用户" }}
           </el-tag>
-          <el-tag
-            v-if="row.defaultAdmin"
-            type="danger"
-            effect="plain"
-            style="margin-left: 8px"
+          <el-tag v-if="row.defaultAdmin" type="danger" effect="plain" style="margin-left: 8px"
             >默认</el-tag
           >
         </template>
       </el-table-column>
       <el-table-column label="状态" width="120">
         <template #default="{ row }">
-          <span
-            :class="['status-dot', row.enabled ? 'enabled' : 'disabled']"
-          ></span>
+          <span :class="['status-dot', row.enabled ? 'enabled' : 'disabled']"></span>
           {{ row.enabled ? "已启用" : "已停用" }}
         </template>
       </el-table-column>
       <el-table-column prop="createdAt" label="注册时间" min-width="180" />
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button
-            link
-            type="warning"
-            :disabled="row.defaultAdmin"
-            @click="updateRole(row)"
-            >{{
-              row.role === "ADMIN" ? "设为普通用户" : "设为管理员"
-            }}</el-button
-          >
+          <el-button link type="warning" :disabled="row.defaultAdmin" @click="updateRole(row)">{{
+            row.role === "ADMIN" ? "设为普通用户" : "设为管理员"
+          }}</el-button>
           <el-button
             link
             :type="row.enabled ? 'danger' : 'primary'"

@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：index.js 功能：后端接口调用 */
 import { clearSession, getToken } from "../utils/session";
 import axios from "axios";
 import { ElMessage } from "element-plus";
@@ -15,11 +16,13 @@ http.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       clearSession();
-      if (window.location.pathname !== "/login")
-        window.location.href = "/login";
+      if (window.location.pathname !== "/login") window.location.href = "/login";
     }
     ElMessage.error(
-      error.response?.data?.message || (error.response?.status === 401 ? "登录已过期，请重新登录" : "未能连接到服务，请检查网络后重试"),
+      error.response?.data?.message ||
+        (error.response?.status === 401
+          ? "登录已过期，请重新登录"
+          : "未能连接到服务，请检查网络后重试"),
     );
     return Promise.reject(error);
   },
@@ -39,8 +42,7 @@ export const softwareApi = {
 
 export const adminUserApi = {
   list: (params) => http.get("/admin/users", { params }),
-  updateStatus: (id, enabled) =>
-    http.patch(`/admin/users/${id}/status`, { enabled }),
+  updateStatus: (id, enabled) => http.patch(`/admin/users/${id}/status`, { enabled }),
   updateRole: (id, role) => http.patch(`/admin/users/${id}/role`, { role }),
 };
 
@@ -59,10 +61,8 @@ export const chapterApi = {
 };
 export const wrongQuestionApi = {
   list: () => http.get("/wrong-questions"),
-  create: (data, chapterId) =>
-    http.post("/wrong-questions", data, { params: { chapterId } }),
-  review: (id, mastered) =>
-    http.patch(`/wrong-questions/${id}/review`, { mastered }),
+  create: (data, chapterId) => http.post("/wrong-questions", data, { params: { chapterId } }),
+  review: (id, mastered) => http.patch(`/wrong-questions/${id}/review`, { mastered }),
   remove: (id) => http.delete(`/wrong-questions/${id}`),
 };
 export const calculatorApi = {
@@ -71,8 +71,7 @@ export const calculatorApi = {
 export const practiceApi = {
   chapters: () => http.get("/practice/chapters"),
   create: (data) => http.post("/practice/attempts", data),
-  submit: (id, answers) =>
-    http.post(`/practice/attempts/${id}/submit`, { answers }),
+  submit: (id, answers) => http.post(`/practice/attempts/${id}/submit`, { answers }),
   detail: (id) => http.get(`/practice/attempts/${id}`),
   history: () => http.get("/practice/history"),
   stats: () => http.get("/practice/stats"),
@@ -81,11 +80,9 @@ export const questionBankApi = {
   list: (params) => http.get("/admin/questions", { params }),
   create: (data) => http.post("/admin/questions", data),
   update: (id, data) => http.put(`/admin/questions/${id}`, data),
-  setEnabled: (id, enabled) =>
-    http.patch(`/admin/questions/${id}/status`, { enabled }),
+  setEnabled: (id, enabled) => http.patch(`/admin/questions/${id}/status`, { enabled }),
   remove: (id) => http.delete(`/admin/questions/${id}`),
-  template: () =>
-    http.get("/admin/questions/template", { responseType: "blob" }),
+  template: () => http.get("/admin/questions/template", { responseType: "blob" }),
   importExcel: (file) => {
     const data = new FormData();
     data.append("file", file);
@@ -93,8 +90,7 @@ export const questionBankApi = {
   },
 };
 export const tutorialApi = {
-  list: (chapter) =>
-    http.get("/tutorials", { params: { chapter: chapter || undefined } }),
+  list: (chapter) => http.get("/tutorials", { params: { chapter: chapter || undefined } }),
   progress: () => http.get("/tutorials/progress"),
   detail: (id) => http.get(`/tutorials/${id}`),
   setCompleted: (id, sectionKey, completed) =>
@@ -106,8 +102,7 @@ export const adminTutorialApi = {
   update: (id, data) => http.put(`/admin/tutorials/sources/${id}`, data),
   sync: (id) => http.post(`/admin/tutorials/sources/${id}/sync`),
   versions: (id) => http.get(`/admin/tutorials/sources/${id}/versions`),
-  preview: (id, versionId) =>
-    http.get(`/admin/tutorials/sources/${id}/versions/${versionId}`),
+  preview: (id, versionId) => http.get(`/admin/tutorials/sources/${id}/versions/${versionId}`),
   publish: (id, versionId) =>
     http.post(`/admin/tutorials/sources/${id}/versions/${versionId}/publish`),
   unpublish: (id) => http.post(`/admin/tutorials/sources/${id}/unpublish`),

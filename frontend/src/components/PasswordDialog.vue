@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PasswordDialog.vue 功能：密码修改 -->
 <script setup>
 import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
@@ -93,10 +94,7 @@ async function changePassword() {
     </el-form>
     <template #footer>
       <el-button @click="passwordVisible = false">取消</el-button>
-      <el-button
-        type="primary"
-        :loading="passwordLoading"
-        @click="changePassword"
+      <el-button type="primary" :loading="passwordLoading" @click="changePassword"
         >确认修改</el-button
       >
     </template>

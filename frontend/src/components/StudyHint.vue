@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：StudyHint.vue 功能：悬停说明 -->
 <script setup>
 defineOptions({ inheritAttrs: false });
 defineProps({
@@ -16,12 +17,7 @@ defineProps({
     placement="top-start"
     popper-class="study-hint-popup"
   >
-    <component
-      :is="as"
-      v-bind="$attrs"
-      class="study-hint"
-      :tabindex="text ? 0 : undefined"
-    >
+    <component :is="as" v-bind="$attrs" class="study-hint" :tabindex="text ? 0 : undefined">
       <slot />
     </component>
   </el-tooltip>

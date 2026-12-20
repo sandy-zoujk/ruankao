@@ -1,11 +1,9 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：practice.js 功能：组卷与交卷 */
 export const optionKeys = ["A", "B", "C", "D"];
 
 export function availableQuestions(chapters, selectedChapter) {
   if (selectedChapter) {
-    return (
-      chapters.find(({ chapter }) => chapter === selectedChapter)
-        ?.questionCount ?? 0
-    );
+    return chapters.find(({ chapter }) => chapter === selectedChapter)?.questionCount ?? 0;
   }
   return chapters.reduce((count, chapter) => count + chapter.questionCount, 0);
 }

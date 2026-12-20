@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PlansView.vue 功能：学习计划页面 -->
 <script setup>
 import { localPlanDate } from "../utils/plans";
 import StudyHint from "../components/StudyHint.vue";
@@ -11,9 +12,7 @@ const sortOrder = ref(null);
 const sortedPlans = computed(() => {
   if (!sortOrder.value) return plans.value;
   const direction = sortOrder.value === "ascending" ? 1 : -1;
-  return [...plans.value].sort(
-    (a, b) => direction * a.planDate.localeCompare(b.planDate),
-  );
+  return [...plans.value].sort((a, b) => direction * a.planDate.localeCompare(b.planDate));
 });
 const tableRows = useScreenRows(254);
 
@@ -89,17 +88,17 @@ onMounted(load);
   <div>
     <div class="page-actions">
       <div>
-        <StudyHint
-          as="strong"
-          text="建议工作日 60–90 分钟，周末安排成套练习与论文。"
+        <StudyHint as="strong" text="建议工作日 60–90 分钟，周末安排成套练习与论文。"
           >学习计划安排</StudyHint
         >
       </div>
       <el-button type="primary" @click="openCreate">新增计划</el-button>
     </div>
     <ScreenPages :items="sortedPlans" :size="tableRows" v-slot="{ rows }">
-      <el-table empty-text="还没有学习计划，点击“新增计划”安排第一项任务"
-        v-loading="loading" element-loading-text="正在读取学习计划"
+      <el-table
+        empty-text="还没有学习计划，点击“新增计划”安排第一项任务"
+        v-loading="loading"
+        element-loading-text="正在读取学习计划"
         :data="rows"
         @sort-change="sortOrder = $event.order"
         class="panel"
@@ -107,26 +106,12 @@ onMounted(load);
       >
         <el-table-column label="状态" width="78"
           ><template #default="{ row }"
-            ><el-checkbox
-              :model-value="row.completed"
-              @change="toggle(row)" /></template
+            ><el-checkbox :model-value="row.completed" @change="toggle(row)" /></template
         ></el-table-column>
-        <el-table-column
-          prop="planDate"
-          label="日期"
-          width="120"
-          sortable="custom"
-        />
-        <el-table-column
-          prop="title"
-          label="学习内容"
-          show-overflow-tooltip
-          min-width="220"
+        <el-table-column prop="planDate" label="日期" width="120" sortable="custom" />
+        <el-table-column prop="title" label="学习内容" show-overflow-tooltip min-width="220"
           ><template #default="{ row }"
-            ><span
-              :class="{ finished: row.completed }"
-              >{{ row.title }}</span
-            ></template
+            ><span :class="{ finished: row.completed }">{{ row.title }}</span></template
           ></el-table-column
         >
         <el-table-column prop="category" label="分类" width="130"
@@ -135,57 +120,29 @@ onMounted(load);
           ></el-table-column
         >
         <el-table-column prop="durationMinutes" label="时长" width="100"
-          ><template #default="{ row }"
-            >{{ row.durationMinutes }} 分钟</template
-          ></el-table-column
+          ><template #default="{ row }">{{ row.durationMinutes }} 分钟</template></el-table-column
         >
-        <el-table-column
-          prop="notes"
-          label="备注"
-          min-width="180"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="notes" label="备注" min-width="180" show-overflow-tooltip />
         <el-table-column label="操作" width="150" fixed="right"
           ><template #default="{ row }"
-            ><el-button link type="primary" @click="openEdit(row)"
-              >编辑</el-button
-            ><el-button link type="danger" @click="remove(row)"
-              >删除</el-button
-            ></template
+            ><el-button link type="primary" @click="openEdit(row)">编辑</el-button
+            ><el-button link type="danger" @click="remove(row)">删除</el-button></template
           ></el-table-column
         >
       </el-table>
     </ScreenPages>
 
-    <el-dialog
-      v-model="visible"
-      :title="editingId ? '编辑学习计划' : '新增学习计划'"
-      width="520px"
-    >
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-position="top"
-        class="dialog-form"
-      >
+    <el-dialog v-model="visible" :title="editingId ? '编辑学习计划' : '新增学习计划'" width="520px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="dialog-form">
         <el-form-item label="学习内容" prop="title"
-          ><el-input
-            v-model="form.title"
-            placeholder="例如：复习挣值管理并完成 20 道题"
+          ><el-input v-model="form.title" placeholder="例如：复习挣值管理并完成 20 道题"
         /></el-form-item>
         <el-row :gutter="16"
           ><el-col :span="12"
             ><el-form-item label="分类" prop="category"
               ><el-select v-model="form.category" style="width: 100%"
                 ><el-option
-                  v-for="x in [
-                    '综合知识',
-                    '项目管理',
-                    '案例分析',
-                    '论文',
-                    '刷题',
-                  ]"
+                  v-for="x in ['综合知识', '项目管理', '案例分析', '论文', '刷题']"
                   :key="x"
                   :label="x"
                   :value="x" /></el-select></el-form-item></el-col
@@ -198,19 +155,10 @@ onMounted(load);
                 style="width: 100%" /></el-form-item></el-col
         ></el-row>
         <el-form-item label="预计时长（分钟）"
-          ><el-input-number
-            v-model="form.durationMinutes"
-            :min="15"
-            :max="480"
-            :step="15"
+          ><el-input-number v-model="form.durationMinutes" :min="15" :max="480" :step="15"
         /></el-form-item>
         <el-form-item label="备注"
-          ><el-input
-            v-model="form.notes"
-            type="textarea"
-            :rows="3"
-            maxlength="500"
-            show-word-limit
+          ><el-input v-model="form.notes" type="textarea" :rows="3" maxlength="500" show-word-limit
         /></el-form-item>
       </el-form>
       <template #footer

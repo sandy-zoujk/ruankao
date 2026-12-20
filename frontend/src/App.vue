@@ -1,10 +1,6 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：App.vue 功能：应用布局与会话 -->
 <script setup>
-import {
-  clearSession,
-  getToken,
-  readProfile,
-  saveProfile,
-} from "./utils/session";
+import { clearSession, getToken, readProfile, saveProfile } from "./utils/session";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AppSidebar from "./components/AppSidebar.vue";
@@ -23,9 +19,7 @@ const roleLabel = computed(
   () => currentUser.value.roleLabel || (isAdmin.value ? "管理员" : "普通用户"),
 );
 const permissionSummary = computed(
-  () =>
-    currentUser.value.permissionSummary ||
-    (isAdmin.value ? "全部权限" : "学习权限"),
+  () => currentUser.value.permissionSummary || (isAdmin.value ? "全部权限" : "学习权限"),
 );
 const aboutVisible = ref(false);
 const passwordVisible = ref(false);
@@ -75,12 +69,7 @@ watch(
       <main class="main-content"><router-view /></main>
     </div>
     <PasswordDialog v-model="passwordVisible" @changed="returnToLogin" />
-    <el-dialog
-      v-model="aboutVisible"
-      title="关于系统"
-      width="680px"
-      append-to-body
-    >
+    <el-dialog v-model="aboutVisible" title="关于系统" width="680px" append-to-body>
       <AboutSystem />
       <template #footer>
         <el-button

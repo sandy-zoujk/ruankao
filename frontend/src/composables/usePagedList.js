@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：usePagedList.js 功能：分页查询 */
 import { onMounted, ref, watch } from "vue";
 import { useScreenRows } from "./useScreenRows";
 

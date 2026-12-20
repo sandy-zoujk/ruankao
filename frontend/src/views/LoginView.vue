@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：LoginView.vue 功能：登录页面 -->
 <script setup>
 import { startSession } from "../utils/session";
 import software from "../../software.json";
@@ -39,10 +40,7 @@ const loginRules = {
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
 };
 const registerRules = {
-  username: [
-    { required: true, message: "请输入用户名", trigger: "blur" },
-    usernameRule,
-  ],
+  username: [{ required: true, message: "请输入用户名", trigger: "blur" }, usernameRule],
   nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
   password: [
     { required: true, message: "请输入密码", trigger: "blur" },
@@ -52,9 +50,7 @@ const registerRules = {
     { required: true, message: "请再次输入密码", trigger: "blur" },
     {
       validator: (_, value, callback) =>
-        value === registerForm.password
-          ? callback()
-          : callback(new Error("两次密码不一致")),
+        value === registerForm.password ? callback() : callback(new Error("两次密码不一致")),
       trigger: "blur",
     },
   ],
@@ -154,15 +150,9 @@ function switchMode(value) {
       </header>
       <div class="auth-card">
         <div class="auth-tabs">
-          <button
-            :class="{ active: mode === 'login' }"
-            @click="switchMode('login')"
-          >
+          <button :class="{ active: mode === 'login' }" @click="switchMode('login')">
             账号登录</button
-          ><button
-            :class="{ active: mode === 'register' }"
-            @click="switchMode('register')"
-          >
+          ><button :class="{ active: mode === 'register' }" @click="switchMode('register')">
             注册账号
           </button>
         </div>
@@ -270,10 +260,7 @@ function switchMode(value) {
           <strong :id="titleId">安全验证</strong>
         </div>
       </template>
-      <SliderVerify
-        :model-value="verifyPassed"
-        @update:model-value="finishVerify"
-      />
+      <SliderVerify :model-value="verifyPassed" @update:model-value="finishVerify" />
     </el-dialog>
   </main>
 </template>

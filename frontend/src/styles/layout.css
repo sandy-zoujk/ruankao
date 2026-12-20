@@ -1,32 +1,150 @@
-.app-shell { display:grid; grid-template-columns:var(--nav-width) minmax(0,1fr); height:100dvh; }
-.sidebar { display:flex; flex-direction:column; background:var(--white); border-right:1px solid var(--line); padding:0 12px 16px; overflow:auto; }
-.sidebar svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.sidebar a { text-decoration:none; display:flex; align-items:center; gap:12px; }
-.sidebar .brand { height:var(--top-height); flex:none; padding:0 12px; font:700 20px var(--serif); color:var(--green); }
-.brand svg { width:28px; height:28px; stroke-width:2.4; }
-.sidebar nav { margin-bottom:12px; }
-.nav-heading { display:block; padding:8px 16px; font-size:12px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; }
-.sidebar nav a { color:var(--ink); padding:0 12px; height:clamp(32px,5dvh,48px); border-left:3px solid transparent; }
-.sidebar nav a:hover { background:var(--paper); }
-.sidebar nav a.active { background:var(--wash); border-left-color:var(--green); color:var(--green); font-weight:600; }
-.sidebar footer { margin-top:auto; padding:12px 12px 0; border-top:1px solid var(--line); font-size:12px; color:var(--muted); line-height:1.6; }
-.sidebar footer span { display:block; margin-bottom:8px; }
-.sidebar button,.topbar button { background:none; border:0; padding:0; font:inherit; cursor:pointer; color:var(--muted); }
-.sidebar button:hover,.topbar button:hover { color:var(--green); }
-.workspace { min-width:0; overflow:auto; }
-.topbar { height:var(--top-height); padding-inline:var(--gutter); display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); }
-.topbar h1 { margin:0; font:700 28px var(--serif); }
-.user-box { display:flex; align-items:center; gap:16px; }
-.user-box span { color:var(--muted); padding-right:16px; border-right:1px solid var(--line); }
-.main-content { padding:var(--gap) var(--gutter); min-width:0; }
-@media(max-height:700px) {
-  .sidebar nav { margin-bottom:4px; }
-  .nav-heading { padding-block:4px; }
-  .sidebar footer { padding-top:4px; }
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：layout.css 功能：工作区布局 */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  height: 100dvh;
 }
-@media(max-width:1160px) {
-  .sidebar { padding-inline:4px; }
-  .sidebar a { justify-content:center; }
-  .sidebar nav a span,.brand strong,.sidebar footer span { display:none; }
-  .sidebar footer { padding-inline:0; text-align:center; }
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-right: 1px solid var(--line);
+  padding: 0 12px 16px;
+  overflow: auto;
+}
+.sidebar svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sidebar a {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sidebar .brand {
+  height: var(--top-height);
+  flex: none;
+  padding: 0 12px;
+  font: 700 16px var(--serif);
+  color: var(--green);
+}
+.brand svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+.sidebar nav {
+  margin-bottom: 12px;
+}
+.nav-heading {
+  display: block;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sidebar nav a {
+  color: var(--ink);
+  padding: 0 12px;
+  height: clamp(32px, 5dvh, 48px);
+  border-left: 3px solid transparent;
+}
+.sidebar nav a:hover {
+  background: var(--paper);
+}
+.sidebar nav a.active {
+  background: var(--wash);
+  border-left-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+.sidebar footer {
+  margin-top: auto;
+  padding: 12px 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sidebar footer span {
+  display: block;
+  margin-bottom: 8px;
+}
+.sidebar button,
+.topbar button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  color: var(--muted);
+}
+.sidebar button:hover,
+.topbar button:hover {
+  color: var(--green);
+}
+.workspace {
+  min-width: 0;
+  overflow: auto;
+}
+.topbar {
+  height: var(--top-height);
+  padding-inline: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 {
+  margin: 0;
+  font: 700 28px var(--serif);
+}
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.user-box span {
+  color: var(--muted);
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+}
+.main-content {
+  padding: var(--gap) var(--gutter);
+  min-width: 0;
+}
+@media (max-height: 700px) {
+  .sidebar nav {
+    margin-bottom: 4px;
+  }
+  .nav-heading {
+    padding-block: 4px;
+  }
+  .sidebar footer {
+    padding-top: 4px;
+  }
+}
+@media (max-width: 1160px) {
+  .sidebar {
+    padding-inline: 4px;
+  }
+  .sidebar a {
+    justify-content: center;
+  }
+  .sidebar nav a span,
+  .brand strong,
+  .sidebar footer span {
+    display: none;
+  }
+  .sidebar footer {
+    padding-inline: 0;
+    text-align: center;
+  }
 }

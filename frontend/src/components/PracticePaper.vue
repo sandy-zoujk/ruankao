@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PracticePaper.vue 功能：试卷答题 -->
 <script setup>
 import { optionKeys } from "../utils/practice";
 import ScreenPages from "./ScreenPages.vue";
@@ -10,11 +11,7 @@ const selections = defineModel("selections", { type: Object });
 </script>
 
 <template>
-  <ScreenPages
-    :items="paper.questions"
-    :size="1"
-    v-slot="{ rows: [question], start }"
-  >
+  <ScreenPages :items="paper.questions" :size="1" v-slot="{ rows: [question], start }">
     <article
       v-if="question"
       class="panel practice-question"
@@ -30,9 +27,7 @@ const selections = defineModel("selections", { type: Object });
             question.correctOption
           }}
         </p>
-        <p class="explanation">
-          <strong>解析：</strong>{{ question.explanation || "暂无解析" }}
-        </p>
+        <p class="explanation"><strong>解析：</strong>{{ question.explanation || "暂无解析" }}</p>
       </template>
       <el-radio-group
         v-else

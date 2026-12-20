@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PracticeView.vue 功能：章节练习页面 -->
 <script setup>
 import PracticePaper from "../components/PracticePaper.vue";
 import { availableQuestions, submissionFor } from "../utils/practice";
@@ -19,9 +20,7 @@ const loading = ref(false);
 const attempt = ref(null);
 const answers = ref({});
 const result = ref(null);
-const available = computed(() =>
-  availableQuestions(chapters.value, setup.chapter),
-);
+const available = computed(() => availableQuestions(chapters.value, setup.chapter));
 
 async function loadSummary() {
   const [catalog, attempts, statistics] = await Promise.all([
@@ -96,11 +95,7 @@ onMounted(loadSummary);
         >
         <el-form label-position="top" style="max-width: 520px">
           <el-form-item label="章节"
-            ><el-select
-              v-model="setup.chapter"
-              clearable
-              placeholder="全部章节"
-              style="width: 100%"
+            ><el-select v-model="setup.chapter" clearable placeholder="全部章节" style="width: 100%"
               ><el-option
                 v-for="{ chapter, questionCount } in chapters"
                 :key="chapter"
@@ -108,11 +103,8 @@ onMounted(loadSummary);
                 :value="chapter" /></el-select
           ></el-form-item>
           <el-form-item label="题量"
-            ><el-input-number
-              v-model="setup.questionCount"
-              :min="1"
-              :max="100"
-            /><span class="form-tip"
+            ><el-input-number v-model="setup.questionCount" :min="1" :max="100" /><span
+              class="form-tip"
               >当前可用 {{ available }} 题</span
             ></el-form-item
           >
@@ -121,7 +113,7 @@ onMounted(loadSummary);
             :loading="loading"
             :disabled="available < setup.questionCount"
             @click="start"
-            >{{ setup.chapter ? '开始本章练习' : '开始综合练习' }}</el-button
+            >{{ setup.chapter ? "开始本章练习" : "开始综合练习" }}</el-button
           >
         </el-form>
       </section>
@@ -134,17 +126,12 @@ onMounted(loadSummary);
           </div>
           <el-button type="primary" @click="submit">交卷</el-button>
         </div>
-        <PracticePaper
-          :key="attempt.id"
-          :paper="attempt"
-          v-model:selections="answers"
-        />
+        <PracticePaper :key="attempt.id" :paper="attempt" v-model:selections="answers" />
       </div>
       <div v-else-if="result">
         <section class="panel result-summary">
           <strong>{{ result.score }} 分</strong
-          ><span
-            >答对 {{ result.correctCount }}/{{ result.questionCount }} 题</span
+          ><span>答对 {{ result.correctCount }}/{{ result.questionCount }} 题</span
           ><el-button @click="reset">再练一次</el-button>
         </section>
         <PracticePaper :key="result.id" :paper="result" reviewing />
@@ -165,19 +152,15 @@ onMounted(loadSummary);
       <section class="panel">
         <ScreenPages :items="history" :size="historyRows" v-slot="{ rows }">
           <el-table empty-text="尚未交卷，完成一次练习后可查看成绩" :data="rows"
-            ><el-table-column
-              prop="submittedAt"
-              label="交卷时间"
-              min-width="180"
-            /><el-table-column prop="chapter" label="章节"
+            ><el-table-column prop="submittedAt" label="交卷时间" min-width="180" /><el-table-column
+              prop="chapter"
+              label="章节"
               ><template #default="{ row }">{{
                 row.chapter || "全部章节"
               }}</template></el-table-column
             ><el-table-column label="成绩"
               ><template #default="{ row }"
-                >{{ row.score }} 分（{{ row.correctCount }}/{{
-                  row.questionCount
-                }}）</template
+                >{{ row.score }} 分（{{ row.correctCount }}/{{ row.questionCount }}）</template
               ></el-table-column
             ><el-table-column width="100"
               ><template #default="{ row }"

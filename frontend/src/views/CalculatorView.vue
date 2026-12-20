@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：CalculatorView.vue 功能：挣值计算页面 -->
 <script setup>
 import StudyHint from "../components/StudyHint.vue";
 import { reactive, ref } from "vue";
@@ -20,9 +21,7 @@ async function calculate() {
   <div>
     <div class="page-actions">
       <div>
-        <StudyHint
-          as="strong"
-          text="输入计划价值、挣值、实际成本和完工预算，快速核对计算过程。"
+        <StudyHint as="strong" text="输入计划价值、挣值、实际成本和完工预算，快速核对计算过程。"
           >挣值与完工预测</StudyHint
         >
       </div>
@@ -53,16 +52,14 @@ async function calculate() {
           >
         </el-form>
         <div class="formula">
-          CV = EV − AC　　SV = EV − PV<br />CPI = EV ÷ AC　　SPI = EV ÷ PV<br />EAC
-          = BAC ÷ CPI　　VAC = BAC − EAC
+          CV = EV − AC　　SV = EV − PV<br />CPI = EV ÷ AC　　SPI = EV ÷ PV<br />EAC = BAC ÷
+          CPI　　VAC = BAC − EAC
         </div>
       </article>
       <article class="panel calculator-card">
         <div class="panel-title">
           <h3>计算结果</h3>
-          <el-tag
-            v-if="result"
-            :type="result.cpi >= 1 && result.spi >= 1 ? 'success' : 'warning'"
+          <el-tag v-if="result" :type="result.cpi >= 1 && result.spi >= 1 ? 'success' : 'warning'"
             >项目状态</el-tag
           >
         </div>
@@ -77,25 +74,18 @@ async function calculate() {
           </div>
           <div class="result-item">
             <span>成本绩效指数 CPI</span><strong>{{ result.cpi }}</strong
-            ><small>{{
-              result.cpi >= 1 ? "成本效率良好" : "成本效率偏低"
-            }}</small>
+            ><small>{{ result.cpi >= 1 ? "成本效率良好" : "成本效率偏低" }}</small>
           </div>
           <div class="result-item">
             <span>进度绩效指数 SPI</span><strong>{{ result.spi }}</strong
-            ><small>{{
-              result.spi >= 1 ? "进度符合预期" : "进度需要追赶"
-            }}</small>
+            ><small>{{ result.spi >= 1 ? "进度符合预期" : "进度需要追赶" }}</small>
           </div>
           <StudyHint as="div" class="result-item" text="按当前 CPI 预测"
-            ><span>完工估算 EAC</span
-            ><strong>{{ result.eac }}</strong></StudyHint
+            ><span>完工估算 EAC</span><strong>{{ result.eac }}</strong></StudyHint
           >
           <div class="result-item">
             <span>完工偏差 VAC</span><strong>{{ result.vac }}</strong
-            ><small>{{
-              result.vac >= 0 ? "预计有预算结余" : "预计超过预算"
-            }}</small>
+            ><small>{{ result.vac >= 0 ? "预计有预算结余" : "预计超过预算" }}</small>
           </div>
         </div>
         <div v-else class="empty">填写左侧数据并计算挣值指标</div>

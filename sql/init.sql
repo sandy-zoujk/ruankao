@@ -1,3 +1,4 @@
+-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：init.sql 功能：初始化数据库
 CREATE DATABASE IF NOT EXISTS ruankao_study
   DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;

@@ -1,68 +1,310 @@
-* { box-sizing:border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.5 var(--sans); }
-button,input,textarea { font-family:inherit; }
-h2,h3,.page-actions strong,.panel-title { font:700 16px/1.5 var(--serif); }
-h2,h3 { margin:0; }
-.page-actions,.panel-title,.section-nav { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.page-actions { min-height:32px; margin-bottom:12px; }
-.page-actions h2 { margin:4px 0; }
-.panel,.user-filter { border:1px solid var(--line); border-radius:var(--radius); background:var(--white); }
-.panel-title { padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:16px; }
-.muted,.form-tip { color:var(--muted); }
-.empty { display:grid; place-content:center; min-height:180px; color:var(--muted); gap:12px; }
-.dialog-form .el-input-number { width:100%; }
-.calculator-layout { display:grid; grid-template-columns:minmax(360px, .85fr) 1.5fr; gap:24px; }
-.calculator-card { padding:20px 24px; }
-.calculator-card .el-form-item { margin-bottom:12px; }
-.formula,.explanation { margin-top:16px; padding:12px 16px; background:var(--paper); line-height:1.8; }
-.result-grid { display:grid; grid-template-columns:repeat(2,1fr); }
-.result-item { padding:20px 16px; border-bottom:1px solid var(--line); }
-.result-item span,.result-item small { display:block; color:var(--muted); }
-.result-item small { font-size:12px; }
-.result-item strong,.stat-card strong,.result-summary strong { display:block; color:var(--green); font:700 28px/1.5 var(--serif); }
-.question-body { white-space:pre-wrap; line-height:1.7; }
-.practice-setup,.practice-question { padding:24px 28px; }
-.practice-setup h2,.practice-question h3 { margin-bottom:20px; }
-.form-tip { margin-left:16px; }
-.option-list { display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
-.option-list .el-radio { height:auto; white-space:normal; line-height:1.5; }
-.result-summary { display:flex; align-items:center; gap:24px; padding:16px 24px; margin-bottom:16px; }
-.result-summary .el-button { margin-left:auto; }
-.answer-correct { border-left:4px solid var(--green); }
-.answer-wrong { border-left:4px solid var(--action); }
-.stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:12px; }
-.stat-card { padding:8px 16px; }
-.question-actions,.filter-row,.user-filter { display:flex; align-items:center; gap:12px; }
-.filter-row,.user-filter { padding:12px; }
-.user-filter { margin-bottom:12px; }
-.filter-row .el-input,.filter-row .el-select { width:220px; }
-.tutorial-progress { display:grid; grid-template-columns:200px 1fr; gap:24px; align-items:center; padding:12px 20px; margin-bottom:16px; }
-.tutorial-progress span,.tutorial-progress strong { display:block; }
-.tutorial-progress strong { font:700 16px var(--serif); margin-top:4px; }
-.tutorial-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
-.tutorial-card { padding:16px; }
-.tutorial-card h3 { margin:12px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.tutorial-card > div:last-child { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
-.tutorial-card small { font-size:12px; color:var(--muted); }
-.tutorial-layout { display:grid; grid-template-columns:236px minmax(0,1fr); gap:20px; align-items:start; }
-.tutorial-toc { padding:16px; max-height:calc(100dvh - 208px); overflow:auto; }
-.tutorial-toc a { display:block; margin-top:12px; color:var(--muted); text-decoration:none; }
-.tutorial-toc .active,.tutorial-toc a:hover { color:var(--green); font-weight:600; }
-.tutorial-section { padding:16px 24px; margin-bottom:12px; }
-.tutorial-section-head { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:8px; }
-.tutorial-content,.tutorial-preview { line-height:1.8; overflow-wrap:anywhere; }
-.tutorial-content p { margin:12px 0; }
-.tutorial-content img,.tutorial-preview img { max-width:100%; height:auto; }
-.tutorial-content table,.tutorial-preview table { width:100%; border-collapse:collapse; }
-:is(.tutorial-content,.tutorial-preview) :is(td,th) { padding:4px 8px; border:1px solid var(--line); }
-.status-dot { display:inline-block; width:8px; height:8px; margin-right:8px; background:var(--muted); }
-.status-dot.enabled { background:var(--green); }
-.error-text { border-left:3px solid var(--action); padding-left:8px; }
-@media(max-height:790px) {
-  .calculator-layout { grid-template-columns:1fr 1.15fr; }
-  .calculator-layout .dialog-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .calculator-layout .dialog-form > .el-button { grid-column:1/-1; }
-  .result-item { padding:8px 12px; }
-  .calculator-card { padding:12px 16px; }
-  .tutorial-section { padding:8px 16px; }
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：main.css 功能：各功能页面布局 */
+* {
+  box-sizing: border-box;
 }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.5 var(--sans);
+}
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+h2,
+h3,
+.page-actions strong,
+.panel-title {
+  font: 700 16px/1.5 var(--serif);
+}
+h2,
+h3 {
+  margin: 0;
+}
+.page-actions,
+.panel-title,
+.section-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.page-actions {
+  min-height: 32px;
+  margin-bottom: 12px;
+}
+.page-actions h2 {
+  margin: 4px 0;
+}
+.panel,
+.user-filter {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.panel-title {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.muted,
+.form-tip {
+  color: var(--muted);
+}
+.empty {
+  display: grid;
+  place-content: center;
+  min-height: 180px;
+  color: var(--muted);
+  gap: 12px;
+}
+.dialog-form .el-input-number {
+  width: 100%;
+}
+.calculator-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.85fr) 1.5fr;
+  gap: 24px;
+}
+.calculator-card {
+  padding: 20px 24px;
+}
+.calculator-card .el-form-item {
+  margin-bottom: 12px;
+}
+.formula,
+.explanation {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--paper);
+  line-height: 1.8;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.result-item {
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.result-item span,
+.result-item small {
+  display: block;
+  color: var(--muted);
+}
+.result-item small {
+  font-size: 12px;
+}
+.result-item strong,
+.stat-card strong,
+.result-summary strong {
+  display: block;
+  color: var(--green);
+  font: 700 28px/1.5 var(--serif);
+}
+.question-body {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+.practice-setup,
+.practice-question {
+  padding: 24px 28px;
+}
+.practice-setup h2,
+.practice-question h3 {
+  margin-bottom: 20px;
+}
+.form-tip {
+  margin-left: 16px;
+}
+.option-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.option-list .el-radio {
+  height: auto;
+  white-space: normal;
+  line-height: 1.5;
+}
+.result-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+}
+.result-summary .el-button {
+  margin-left: auto;
+}
+.answer-correct {
+  border-left: 4px solid var(--green);
+}
+.answer-wrong {
+  border-left: 4px solid var(--action);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.stat-card {
+  padding: 8px 16px;
+}
+.question-actions,
+.filter-row,
+.user-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.filter-row,
+.user-filter {
+  padding: 12px;
+}
+.user-filter {
+  margin-bottom: 12px;
+}
+.filter-row .el-input,
+.filter-row .el-select {
+  width: 220px;
+}
+.tutorial-progress {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 12px 20px;
+  margin-bottom: 16px;
+}
+.tutorial-progress span,
+.tutorial-progress strong {
+  display: block;
+}
+.tutorial-progress strong {
+  font: 700 16px var(--serif);
+  margin-top: 4px;
+}
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tutorial-card {
+  padding: 16px;
+}
+.tutorial-card h3 {
+  margin: 12px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tutorial-card > div:last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+.tutorial-card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tutorial-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.tutorial-toc {
+  padding: 16px;
+  max-height: calc(100dvh - 208px);
+  overflow: auto;
+}
+.tutorial-toc a {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.tutorial-toc .active,
+.tutorial-toc a:hover {
+  color: var(--green);
+  font-weight: 600;
+}
+.tutorial-section {
+  padding: 16px 24px;
+  margin-bottom: 12px;
+}
+.tutorial-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.tutorial-content,
+.tutorial-preview {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.tutorial-content p {
+  margin: 12px 0;
+}
+.tutorial-content img,
+.tutorial-preview img {
+  max-width: 100%;
+  height: auto;
+}
+.tutorial-content table,
+.tutorial-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+:is(.tutorial-content, .tutorial-preview) :is(td, th) {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+}
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--muted);
+}
+.status-dot.enabled {
+  background: var(--green);
+}
+.error-text {
+  border-left: 3px solid var(--action);
+  padding-left: 8px;
+}
+@media (max-height: 790px) {
+  .calculator-layout {
+    grid-template-columns: 1fr 1.15fr;
+  }
+  .calculator-layout .dialog-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .calculator-layout .dialog-form > .el-button {
+    grid-column: 1/-1;
+  }
+  .result-item {
+    padding: 8px 12px;
+  }
+  .calculator-card {
+    padding: 12px 16px;
+  }
+  .tutorial-section {
+    padding: 8px 16px;
+  }
+}
+a {
+  color: var(--green);
+}
+.page-actions > .el-select { width: 240px; }

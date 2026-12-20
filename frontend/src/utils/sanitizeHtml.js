@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：sanitizeHtml.js 功能：清洗教程正文 */
 export function sanitizeHtml(html) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const allowed = new Set([
@@ -32,8 +33,7 @@ export function sanitizeHtml(html) {
     }
     [...el.attributes].forEach((a) => {
       const ok =
-        (el.tagName === "A" &&
-          ["href", "target", "rel", "title"].includes(a.name)) ||
+        (el.tagName === "A" && ["href", "target", "rel", "title"].includes(a.name)) ||
         (el.tagName === "IMG" && ["src", "alt", "title"].includes(a.name));
       if (!ok) el.removeAttribute(a.name);
     });

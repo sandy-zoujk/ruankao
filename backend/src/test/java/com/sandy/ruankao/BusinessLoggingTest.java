@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：BusinessLoggingTest.java 功能：业务日志测试 */
 package com.sandy.ruankao;
 
 import ch.qos.logback.classic.Level;

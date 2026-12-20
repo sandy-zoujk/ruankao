@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：ScreenPages.vue 功能：按屏分页 -->
 <script setup>
 import { computed, ref, watch } from "vue";
 const props = defineProps({
@@ -6,9 +7,7 @@ const props = defineProps({
 });
 const page = ref(1);
 const start = computed(() => (page.value - 1) * props.size);
-const rows = computed(() =>
-  props.items.slice(start.value, start.value + props.size),
-);
+const rows = computed(() => props.items.slice(start.value, start.value + props.size));
 watch(
   () => props.size,
   (size, old) => {
@@ -18,10 +17,7 @@ watch(
 watch(
   () => props.items.length,
   (total) => {
-    page.value = Math.max(
-      1,
-      Math.min(page.value, Math.ceil(total / props.size)),
-    );
+    page.value = Math.max(1, Math.min(page.value, Math.ceil(total / props.size)));
   },
 );
 </script>

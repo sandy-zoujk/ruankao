@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialsView.vue 功能：在线教程页面 -->
 <script setup>
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
@@ -7,7 +8,8 @@ import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 
-const displaySource = (tutorial) => tutorial.sourceUrl?.startsWith('/notes/') ? '知行软考自编' : tutorial.sourceName;
+const displaySource = (tutorial) =>
+  tutorial.sourceUrl?.startsWith("/notes/") ? "知行软考自编" : tutorial.sourceName;
 const sectionIndex = ref(0);
 const cardRows = useScreenRows(273, 168);
 const tutorials = ref([]);
@@ -20,12 +22,8 @@ const summary = ref({
 });
 const chapter = ref("");
 const loading = ref(false);
-const currentSection = computed(
-  () => detail.value?.sections[sectionIndex.value],
-);
-const chapters = computed(() => [
-  ...new Set(summary.value.chapters.map(({ chapter }) => chapter)),
-]);
+const currentSection = computed(() => detail.value?.sections[sectionIndex.value]);
+const chapters = computed(() => [...new Set(summary.value.chapters.map(({ chapter }) => chapter))]);
 async function load() {
   loading.value = true;
   try {
@@ -56,11 +54,7 @@ function resumeReading(sections) {
 }
 
 async function complete(section, value) {
-  await tutorialApi.setCompleted(
-    detail.value.source.id,
-    section.sectionKey,
-    value,
-  );
+  await tutorialApi.setCompleted(detail.value.source.id, section.sectionKey, value);
   section.completed = value;
   ElMessage.success(value ? "小节已完成" : "已取消完成");
   await load();
@@ -73,17 +67,10 @@ onMounted(load);
     <template v-if="detail">
       <div class="page-actions">
         <div>
-          <el-button link type="primary" @click="detail = null"
-            >← 返回教程列表</el-button
-          >
-          <StudyHint as="h2" :text="detail.summary">{{
-            detail.title
-          }}</StudyHint>
+          <el-button link type="primary" @click="detail = null">← 返回教程列表</el-button>
+          <StudyHint as="h2" :text="detail.summary">{{ detail.title }}</StudyHint>
         </div>
-        <a
-          :href="detail.source.sourceUrl"
-          target="_blank"
-          rel="noopener noreferrer"
+        <a :href="detail.source.sourceUrl" target="_blank" rel="noopener noreferrer"
           ><el-button>查看原文</el-button></a
         >
       </div>
@@ -113,15 +100,10 @@ onMounted(load);
                 >已完成</el-checkbox
               >
             </div>
-            <div
-              class="tutorial-content"
-              v-html="sanitizeHtml(currentSection.contentHtml)"
-            ></div>
+            <div class="tutorial-content" v-html="sanitizeHtml(currentSection.contentHtml)"></div>
           </article>
           <div class="section-nav">
-            <el-button :disabled="!sectionIndex" @click="sectionIndex--"
-              >上一节</el-button
-            >
+            <el-button :disabled="!sectionIndex" @click="sectionIndex--">上一节</el-button>
             <span>{{ sectionIndex + 1 }} / {{ detail.sections.length }}</span>
             <el-button
               :disabled="sectionIndex >= detail.sections.length - 1"
@@ -135,59 +117,31 @@ onMounted(load);
     <template v-else>
       <div class="page-actions">
         <div>
-          <StudyHint
-            as="strong"
-            text="完成小节后自动累计进度，教程内容均保留原始来源。"
+          <StudyHint as="strong" text="完成小节后自动累计进度，教程内容均保留原始来源。"
             >按章节阅读</StudyHint
           >
         </div>
-        <el-select
-          v-model="chapter"
-          clearable
-          placeholder="全部章节"
-          @change="load"
+        <el-select v-model="chapter" clearable placeholder="全部章节" @change="load"
           ><el-option v-for="c in chapters" :key="c" :label="c" :value="c"
         /></el-select>
       </div>
       <section class="panel tutorial-progress">
         <div>
           <span>整体学习进度</span
-          ><strong
-            >{{ summary.completedCount }}/{{
-              summary.sectionCount
-            }}
-            小节</strong
-          >
+          ><strong>{{ summary.completedCount }}/{{ summary.sectionCount }} 小节</strong>
         </div>
         <el-progress :percentage="summary.progress" />
       </section>
-      <el-empty
-        v-if="!tutorials.length"
-        description="暂无已发布教程，请联系管理员添加并发布来源"
-      />
-      <ScreenPages
-        v-else
-        :key="chapter"
-        :items="tutorials"
-        :size="cardRows * 3"
-        v-slot="{ rows }"
-      >
+      <el-empty v-if="!tutorials.length" description="暂无已发布教程，请联系管理员添加并发布来源" />
+      <ScreenPages v-else :key="chapter" :items="tutorials" :size="cardRows * 3" v-slot="{ rows }">
         <div class="tutorial-grid">
-          <article
-            v-for="tutorial in rows"
-            :key="tutorial.sourceId"
-            class="panel tutorial-card"
-          >
+          <article v-for="tutorial in rows" :key="tutorial.sourceId" class="panel tutorial-card">
             <el-tag effect="plain">{{ tutorial.chapter }}</el-tag>
-            <StudyHint as="h3" :text="tutorial.summary">{{
-              tutorial.title
-            }}</StudyHint>
+            <StudyHint as="h3" :text="tutorial.summary">{{ tutorial.title }}</StudyHint>
             <el-progress :percentage="tutorial.progress" />
             <div>
               <small>来源：{{ displaySource(tutorial) }}</small
-              ><el-button link type="primary" @click="openTutorial(tutorial)"
-                >继续学习</el-button
-              >
+              ><el-button link type="primary" @click="openTutorial(tutorial)">继续学习</el-button>
             </div>
           </article>
         </div>

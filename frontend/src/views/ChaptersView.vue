@@ -1,3 +1,4 @@
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：ChaptersView.vue 功能：章节掌握页面 -->
 <script setup>
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
@@ -34,14 +35,19 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
   <div>
     <div class="page-actions">
       <div>
-        <StudyHint
-          as="strong"
-          text="掌握度结合看书、刷题正确率和能否独立复述综合判断。"
+        <StudyHint as="strong" text="掌握度结合看书、刷题正确率和能否独立复述综合判断。"
           >章节掌握情况</StudyHint
         >
       </div>
     </div>
-    <el-table empty-text="暂无章节，请核对当前账号的章节记录" v-loading="loading" element-loading-text="正在读取章节记录" :data="chapters" class="panel" stripe>
+    <el-table
+      empty-text="暂无章节，请核对当前账号的章节记录"
+      v-loading="loading"
+      element-loading-text="正在读取章节记录"
+      :data="chapters"
+      class="panel"
+      stripe
+    >
       <el-table-column prop="name" label="章节" min-width="210" />
       <el-table-column prop="category" label="科目" width="120"
         ><template #default="{ row }"
@@ -49,9 +55,8 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
         ></el-table-column
       >
       <el-table-column prop="priority" label="重要度" width="120"
-        ><template #default="{ row }"
-          >{{ priorityText(row.priority) }}</template
-      ></el-table-column>
+        ><template #default="{ row }">{{ priorityText(row.priority) }}</template></el-table-column
+      >
       <el-table-column label="掌握度" min-width="220"
         ><template #default="{ row }"
           ><el-progress
@@ -61,9 +66,7 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
       <el-table-column label="刷题正确率" width="130"
         ><template #default="{ row }"
           >{{
-            row.questionCount
-              ? Math.round((row.correctCount * 100) / row.questionCount)
-              : 0
+            row.questionCount ? Math.round((row.correctCount * 100) / row.questionCount) : 0
           }}%（{{ row.correctCount }}/{{ row.questionCount }}）</template
         ></el-table-column
       >
@@ -74,9 +77,7 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
       >
       <el-table-column label="操作" width="100"
         ><template #default="{ row }"
-          ><el-button link type="primary" @click="edit(row)"
-            >更新进度</el-button
-          ></template
+          ><el-button link type="primary" @click="edit(row)">更新进度</el-button></template
         ></el-table-column
       >
     </el-table>
@@ -88,20 +89,22 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
     />
     <el-dialog v-model="visible" title="更新章节进度" width="500px">
       <el-form label-position="top" class="dialog-form">
-        <el-form-item label="章节"
-          ><el-input :model-value="current.name" disabled
-        /></el-form-item>
+        <el-form-item label="章节"><el-input :model-value="current.name" disabled /></el-form-item>
         <el-form-item :label="`重要度：${priorityText(current.priority)}`"
-          ><el-select v-model="current.priority"><el-option v-for="level in 5" :key="level" :value="level" :label="priorityText(level)" /></el-select></el-form-item>
+          ><el-select v-model="current.priority"
+            ><el-option
+              v-for="level in 5"
+              :key="level"
+              :value="level"
+              :label="priorityText(level)" /></el-select
+        ></el-form-item>
         <el-form-item :label="`掌握度：${current.mastery}%`"
           ><el-slider v-model="current.mastery" show-input
         /></el-form-item>
         <el-row :gutter="16"
           ><el-col :span="12"
             ><el-form-item label="累计做题"
-              ><el-input-number
-                v-model="current.questionCount"
-                :min="0" /></el-form-item></el-col
+              ><el-input-number v-model="current.questionCount" :min="0" /></el-form-item></el-col
           ><el-col :span="12"
             ><el-form-item label="答对题数"
               ><el-input-number

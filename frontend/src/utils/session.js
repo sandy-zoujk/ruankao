@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：session.js 功能：登录会话 */
 const tokenKey = "ruankao_token";
 const profileKey = "ruankao_user";
 

@@ -1,3 +1,4 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：pages.js 功能：笔记分页阅读 */
 const article = document.querySelector("article");
 const sections = Array.from(article.querySelectorAll("h2"), (heading) => {
   const section = document.createElement("section");
