@@ -20,6 +20,10 @@ public class QuestionBankService {
   public static final String[] HEADERS = {
     "题目编号", "章节", "题干", "选项A", "选项B", "选项C", "选项D", "正确答案", "解析", "是否启用"
   };
+  private static final String QUESTION_FIELDS =
+      "chapter=:chapter,content=:content,option_a=:optionA,option_b=:optionB,"
+          + "option_c=:optionC,option_d=:optionD,correct_option=:correctOption,"
+          + "explanation=:explanation,enabled=:enabled";
   private final JdbcTemplate jdbc;
   private final NamedParameterJdbcTemplate namedJdbc;
 
@@ -71,21 +75,23 @@ public class QuestionBankService {
   public Map<String, Object> save(Long id, Map<String, Object> input) {
     Map<String, Object> question = normalize(input);
     if (id == null) {
-      namedJdbc.update(
-          "INSERT INTO question_bank(question_code,chapter,content,option_a,option_b,option_c,"
-              + "option_d,correct_option,explanation,enabled) VALUES(:questionCode,:chapter,"
-              + ":content,:optionA,:optionB,:optionC,:optionD,:correctOption,:explanation,:enabled)",
-          question);
+      insertQuestion(question);
     } else {
       int changed = namedJdbc.update(
-          "UPDATE question_bank SET question_code=:questionCode,chapter=:chapter,content=:content,"
-              + "option_a=:optionA,option_b=:optionB,option_c=:optionC,option_d=:optionD,"
-              + "correct_option=:correctOption,explanation=:explanation,enabled=:enabled WHERE id=:id",
+          "UPDATE question_bank SET question_code=:questionCode," + QUESTION_FIELDS + " WHERE id=:id",
           new MapSqlParameterSource(question).addValue("id", id));
       if (changed == 0) throw new IllegalArgumentException("题目不存在");
     }
     log.info("题目已保存 questionId={} created={}", id, id == null);
     return question;
+  }
+
+  private void insertQuestion(Map<String, Object> question) {
+    namedJdbc.update(
+        "INSERT INTO question_bank(question_code,chapter,content,option_a,option_b,option_c,"
+            + "option_d,correct_option,explanation,enabled) VALUES(:questionCode,:chapter,"
+            + ":content,:optionA,:optionB,:optionC,:optionD,:correctOption,:explanation,:enabled)",
+        question);
   }
 
   public void setEnabled(Long id, boolean enabled) {
@@ -157,12 +163,20 @@ public class QuestionBankService {
         if (String.valueOf(question.get("questionCode")).trim().isEmpty()
             && String.valueOf(question.get("content")).trim().isEmpty()) continue;
         try {
-          List<Long> ids = jdbc.queryForList(
-              "SELECT id FROM question_bank WHERE question_code=?", Long.class, question.get("questionCode"));
-          Long id = ids.isEmpty() ? null : ids.get(0);
-          save(id, question);
-          if (id == null) inserted++;
-          else updated++;
+          question = normalize(question);
+          Integer existing = jdbc.queryForObject(
+              "SELECT COUNT(*) FROM question_bank WHERE question_code=?",
+              Integer.class, question.get("questionCode"));
+          if (existing != null && existing > 0) {
+            // 题号是导入匹配条件，保留库中原有的大小写。
+            namedJdbc.update(
+                "UPDATE question_bank SET " + QUESTION_FIELDS + " WHERE question_code=:questionCode",
+                question);
+            updated++;
+          } else {
+            insertQuestion(question);
+            inserted++;
+          }
         } catch (Exception e) {
           errors.add("第 " + (r + 1) + " 行：" + e.getMessage());
         }
