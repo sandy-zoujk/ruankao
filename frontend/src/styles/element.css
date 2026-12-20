@@ -1,94 +1,9 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：element.css 功能：组件主题 */
-html .el-button {
-  border-radius: var(--radius);
-  font-weight: 600;
-}
-html .el-button--primary:not(.is-link, .is-text) {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
-}
-html .el-button--primary:not(.is-link, .is-text):hover {
-  background: var(--primary-hover);
-}
-html .el-button.is-disabled {
-  opacity: 0.56;
-}
-html .el-button.is-link {
-  color: var(--primary);
-}
-html .el-button--danger.is-link {
-  color: var(--muted);
-}
-html .el-button.is-link:hover,
-html .el-link:hover {
-  text-decoration: underline;
-  color: var(--primary);
-}
-html :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper) {
-  box-shadow: none !important;
-  outline: 1px solid var(--line);
-  outline-offset: -1px;
-  border-radius: var(--radius);
-}
-html
-  :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper):is(
-    :focus-within,
-    .is-focus,
-    .is-focused
-  ) {
-  outline-color: var(--primary);
-}
-html .is-error :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper) {
-  outline-color: var(--action);
-}
-html .el-table {
-  --el-table-header-bg-color: var(--el-fill-color-lighter);
-  --el-table-header-text-color: var(--muted);
-  --el-table-row-hover-bg-color: var(--wash);
-  font-size: 14px;
-}
-html .el-table .el-table__cell {
-  height: var(--row);
-  padding: 4px 0;
-}
-html .el-table th.el-table__cell {
-  font-size: 12px;
-  font-weight:600;
-}
-html .el-table .cell {
-  padding: 0 8px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-html .el-table .el-link {
-  max-width: 100%;
-}
-html .el-table .el-link__inner {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background: var(--white);
-}
-html .el-pagination {
-  margin-top: 12px;
-  justify-content: flex-end;
-}
-html .panel > .el-pagination {
-  margin: 8px 12px;
-}
-html .el-pagination .el-pager li.is-active {
-  color: var(--white);
-  background: var(--primary);
-  border-radius: var(--radius);
-}
 html .el-tag {
   color: var(--primary);
   background: var(--wash);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--tag-radius);
   font-size: 12px;
 }
 html .el-tag--info {
@@ -96,9 +11,8 @@ html .el-tag--info {
   background: var(--paper);
 }
 html .el-tag--warning {
-  color: var(--ink);
-  background: var(--el-color-warning-light-9);
-  border-left: 3px solid var(--action);
+  color: var(--action);
+  background: var(--action-bg);
 }
 html .el-progress-bar__inner,
 html .el-progress-bar__outer {
@@ -115,12 +29,14 @@ html .el-dialog,
 html .el-message-box,
 html .el-popper,
 html .el-message {
-  box-shadow: none;
+  box-shadow: var(--floating);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--panel-radius);
+}
+html .el-dialog:not(.is-align-center) {
+  margin-block: 3dvh;
 }
 html .el-dialog {
-  margin-block: 3dvh;
   max-height: 94dvh;
   overflow: auto;
   max-width: 96vw;
@@ -148,10 +64,7 @@ html .el-message {
 html .el-message .el-message__content {
   color: var(--ink);
 }
-html .el-loading-spinner .el-loading-text {
-  color: var(--primary);
-  font-size: 14px;
-}
+
 @media (max-height: 700px) {
   html .el-dialog {
     padding: 12px;
@@ -165,4 +78,34 @@ html .el-loading-spinner .el-loading-text {
   .el-dialog .el-form-item--label-top .el-form-item__label {
     line-height: 16px;
   }
+}
+
+html .el-dropdown-menu__item {
+  font-size: 14px;
+  color: var(--ink);
+}
+html .el-dropdown-menu__item.is-disabled {
+  color: var(--weak);
+}
+html .el-dropdown-menu__item:not(.is-disabled):focus {
+  background: var(--hover);
+  color: var(--primary);
+}
+html .el-select-dropdown__item.is-selected {
+  background: var(--selected);
+  color: var(--primary);
+  font-weight: 600;
+}
+html .el-overlay {
+  background: rgba(31, 35, 41, 0.32);
+}
+html .el-tag--success {
+  background: var(--el-color-success-light-9);
+  color: var(--success);
+}
+html .el-dialog__header {
+  padding-bottom: 20px;
+}
+html .el-radio-button__inner {
+  border-radius: var(--radius);
 }

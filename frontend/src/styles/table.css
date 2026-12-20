@@ -1,0 +1,74 @@
+/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：table.css 功能：表格行与分页 */
+html .el-table {
+  --el-table-header-bg-color: var(--paper);
+  --el-table-header-text-color: var(--muted);
+  --el-table-row-hover-bg-color: var(--table-hover);
+  font-size: 14px;
+}
+html .el-table .el-table__cell {
+  height: var(--row);
+  padding: 4px 0;
+}
+html .el-table th.el-table__cell {
+  font-size: 12px;
+  font-weight: 600;
+}
+html .el-table .cell {
+  padding: 0 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html .el-table .el-link {
+  max-width: 100%;
+}
+html .el-table .el-link__inner {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html
+  .el-table--striped
+  .el-table__body
+  tr.el-table__row--striped
+  td.el-table__cell {
+  background: var(--white);
+}
+html .el-pagination {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+html .panel > .el-pagination {
+  margin: 8px 12px;
+}
+html .el-pagination .el-pager li.is-active {
+  color: var(--white);
+  background: var(--primary);
+  border-radius: var(--radius);
+}
+
+html .el-table th.el-table__cell {
+  height: 40px;
+}
+html .el-table {
+  --el-table-border-color: var(--line);
+  --el-table-text-color: var(--ink);
+}
+html .el-table__inner-wrapper:before {
+  display: none;
+}
+html .el-table :is(td, th).el-table__cell {
+  border-right: none;
+}
+html .el-table__empty-block {
+  min-height: 196px;
+}
+html .el-pagination :is(button, .el-pager li) {
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+html .el-table .el-button + .el-button {
+  margin-left: 8px;
+}
+html .el-table .el-button.is-link {
+  font-weight: 400;
+}
