@@ -48,6 +48,14 @@ class StudyApiIntegrationTest {
         .andExpect(jsonPath("$.data.correctOption").value("B"))
         .andExpect(jsonPath("$.data.updatedAt").doesNotHaveJsonPath());
 
+    mvc.perform(get("/admin/questions").header("Authorization", admin).param("keyword", "TEST-1"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.page").value(1))
+        .andExpect(jsonPath("$.data.size").value(20))
+        .andExpect(jsonPath("$.data.total").value(1))
+        .andExpect(jsonPath("$.data.items[0].questionCode").value("TEST-1"))
+        .andExpect(jsonPath("$.data.items[0].correctOption").value("B"));
+
     String response = mvc.perform(post("/practice/attempts").header("Authorization", learner)
         .contentType(MediaType.APPLICATION_JSON).content("{\"chapter\":\"成本\",\"questionCount\":1}"))
         .andExpect(status().isOk()).andExpect(jsonPath("$.data.questions[0].optionB").value("AC"))
@@ -78,5 +86,18 @@ class StudyApiIntegrationTest {
         .andExpect(jsonPath("$.data.progress").value(0.0))
         .andExpect(jsonPath("$.data.chapters").isArray())
         .andExpect(jsonPath("$.data.chapters").isEmpty());
+  }
+
+  @Test
+  void dashboardKeepsNumericCountsAndChapterSeries() throws Exception {
+    mvc.perform(get("/dashboard").header("Authorization", signIn("overview")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.data.totalPlans").isNumber())
+        .andExpect(jsonPath("$.data.completedPlans").isNumber())
+        .andExpect(jsonPath("$.data.completionRate").isNumber())
+        .andExpect(jsonPath("$.data.wrongQuestions").isNumber())
+        .andExpect(jsonPath("$.data.unmasteredQuestions").isNumber())
+        .andExpect(jsonPath("$.data.weekPlans").isArray())
+        .andExpect(jsonPath("$.data.mastery").isArray());
   }
 }
