@@ -13,7 +13,7 @@ final class WrongAnswerReview {
 
   void schedule(Long userId, GradedAnswer answer, LocalDate submittedOn) {
     // 再次答错时保留复习次数，重新安排次日复习。
-    LocalDate nextReview = submittedOn.plusDays(1);
+    LocalDate nextReview = ReviewSchedule.afterMistake(submittedOn);
     Integer count =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND source_question_id=?",

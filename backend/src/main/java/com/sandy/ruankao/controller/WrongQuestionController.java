@@ -9,6 +9,7 @@ import com.sandy.ruankao.entity.WrongQuestion;
 import com.sandy.ruankao.mapper.KnowledgeChapterMapper;
 import com.sandy.ruankao.mapper.WrongQuestionMapper;
 import com.sandy.ruankao.service.AuthService;
+import com.sandy.ruankao.service.ReviewSchedule;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -61,7 +62,7 @@ public class WrongQuestionController {
     }
     // 未指定复习日期时默认次日复习，确保新错题及时进入复习队列。
     if (question.getNextReviewDate() == null) {
-      question.setNextReviewDate(LocalDate.now().plusDays(1));
+      question.setNextReviewDate(ReviewSchedule.afterMistake(LocalDate.now()));
     }
     mapper.insert(question);
     log.info("已新增错题 userId={} id={}", session.getUserId(), question.getId());
@@ -78,11 +79,8 @@ public class WrongQuestionController {
     if (question == null) {
       return ResponseEntity.notFound().build();
     }
-    // 已掌握的错题不再安排复习；未掌握的错题三天后再次出现。
     boolean mastered = Boolean.TRUE.equals(body.get("mastered"));
-    question.setMastered(mastered);
-    question.setReviewCount(question.getReviewCount() + 1);
-    question.setNextReviewDate(mastered ? null : LocalDate.now().plusDays(3));
+    ReviewSchedule.recordReview(question, mastered, LocalDate.now());
     mapper.updateReview(question);
     log.info("错题复习 userId={} id={} mastered={} reviewCount={}",
         session.getUserId(), id, mastered, question.getReviewCount());

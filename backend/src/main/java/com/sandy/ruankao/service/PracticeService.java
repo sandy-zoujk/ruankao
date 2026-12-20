@@ -16,8 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 /** @author zoujunke */
 public class PracticeService {
-  private static final int MIN_QUESTION_COUNT = 1;
-  private static final int MAX_QUESTION_COUNT = 100;
   private static final Logger log = LoggerFactory.getLogger(PracticeService.class);
   private final JdbcTemplate jdbc;
   private final WrongAnswerReview reviews;
@@ -47,9 +45,16 @@ public class PracticeService {
 
   @Transactional(rollbackFor = Exception.class)
   public PracticeAttempt.Detail create(Long userId, String chapter, int count) {
-    List<Long> ids = drawQuestions(chapter, count);
+    PaperSelection selection = new PaperSelection(chapter, count);
+    List<Long> ids = selection.draw(jdbc);
+    long attemptId = createAttempt(userId, selection);
+    saveQuestionOrder(attemptId, ids);
+    log.info("已组卷 userId={} attemptId={} questionCount={}", userId, attemptId, count);
+    return detail(userId, attemptId, false);
+  }
+
+  private long createAttempt(Long userId, PaperSelection selection) {
     KeyHolder kh = new GeneratedKeyHolder();
-    String finalChapter = chapter == null || chapter.trim().isEmpty() ? null : chapter.trim();
     jdbc.update(
         c -> {
           PreparedStatement ps =
@@ -57,12 +62,15 @@ public class PracticeService {
                   "INSERT INTO practice_attempt(user_id,chapter,question_count,submitted) VALUES(?,?,?,0)",
                   new String[] {"id"});
           ps.setLong(1, userId);
-          ps.setString(2, finalChapter);
-          ps.setInt(3, count);
+          ps.setString(2, selection.chapter);
+          ps.setInt(3, selection.count);
           return ps;
         },
         kh);
-    long attemptId = Objects.requireNonNull(kh.getKey()).longValue();
+    return Objects.requireNonNull(kh.getKey()).longValue();
+  }
+
+  private void saveQuestionOrder(long attemptId, List<Long> ids) {
     for (int i = 0; i < ids.size(); i++) {
       jdbc.update(
           "INSERT INTO practice_answer(attempt_id,question_id,sequence_no) VALUES(?,?,?)",
@@ -70,9 +78,6 @@ public class PracticeService {
           ids.get(i),
           i + 1);
     }
-    PracticeAttempt.Detail result = detail(userId, attemptId, false);
-    log.info("已组卷 userId={} attemptId={} questionCount={}", userId, attemptId, count);
-    return result;
   }
 
   @Transactional(rollbackFor = Exception.class)
@@ -97,24 +102,6 @@ public class PracticeService {
     PracticeAttempt.Detail result = detail(userId, attemptId, true);
     log.info("已交卷 userId={} attemptId={} questionCount={}", userId, attemptId, paper.answers.size());
     return result;
-  }
-
-  private List<Long> drawQuestions(String chapter, int count) {
-    if (count < MIN_QUESTION_COUNT || count > MAX_QUESTION_COUNT) {
-      throw new IllegalArgumentException("题量必须在 1 到 100 之间");
-    }
-    String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND chapter=?";
-    Object[] args =
-        condition.isEmpty() ? new Object[] {count} : new Object[] {chapter.trim(), count};
-    List<Long> ids =
-        jdbc.query(
-            "SELECT id FROM question_bank WHERE enabled=1" + condition + " ORDER BY RAND() LIMIT ?",
-            args,
-            (rs, n) -> rs.getLong(1));
-    if (ids.size() < count) {
-      throw new IllegalArgumentException("当前条件仅有 " + ids.size() + " 道可用题目");
-    }
-    return ids;
   }
 
   private void recordAnswer(Long userId, Long attemptId, GradedAnswer answer, LocalDate submittedOn) {
