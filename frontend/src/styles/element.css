@@ -1,21 +1,21 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：element.css 功能：组件主题 */
 html .el-button {
   border-radius: var(--radius);
-  font-weight: 500;
+  font-weight: 600;
 }
 html .el-button--primary:not(.is-link, .is-text) {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--primary);
+  border-color: var(--primary);
   color: white;
 }
 html .el-button--primary:not(.is-link, .is-text):hover {
-  background: var(--el-color-primary-dark-2);
+  background: var(--primary-hover);
 }
 html .el-button.is-disabled {
   opacity: 0.56;
 }
 html .el-button.is-link {
-  color: var(--green);
+  color: var(--primary);
 }
 html .el-button--danger.is-link {
   color: var(--muted);
@@ -23,7 +23,7 @@ html .el-button--danger.is-link {
 html .el-button.is-link:hover,
 html .el-link:hover {
   text-decoration: underline;
-  color: var(--green);
+  color: var(--primary);
 }
 html :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper) {
   box-shadow: none !important;
@@ -37,7 +37,7 @@ html
     .is-focus,
     .is-focused
   ) {
-  outline-color: var(--green);
+  outline-color: var(--primary);
 }
 html .is-error :is(.el-input__wrapper, .el-textarea__inner, .el-select__wrapper) {
   outline-color: var(--action);
@@ -54,7 +54,7 @@ html .el-table .el-table__cell {
 }
 html .el-table th.el-table__cell {
   font-size: 12px;
-  letter-spacing: 0.1em;
+  font-weight:600;
 }
 html .el-table .cell {
   padding: 0 8px;
@@ -81,11 +81,11 @@ html .panel > .el-pagination {
 }
 html .el-pagination .el-pager li.is-active {
   color: var(--white);
-  background: var(--green);
+  background: var(--primary);
   border-radius: var(--radius);
 }
 html .el-tag {
-  color: var(--green);
+  color: var(--primary);
   background: var(--wash);
   border: 0;
   border-radius: var(--radius);
@@ -127,7 +127,7 @@ html .el-dialog {
 }
 html .el-dialog__title,
 html .el-message-box__title {
-  font: 700 16px var(--serif);
+  font: 600 16px var(--sans);
 }
 .el-dialog .el-form-item {
   margin-bottom: 16px;
@@ -149,7 +149,7 @@ html .el-message .el-message__content {
   color: var(--ink);
 }
 html .el-loading-spinner .el-loading-text {
-  color: var(--green);
+  color: var(--primary);
   font-size: 14px;
 }
 @media (max-height: 700px) {

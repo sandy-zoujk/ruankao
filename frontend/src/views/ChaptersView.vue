@@ -61,7 +61,7 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
         ><template #default="{ row }"
           ><el-progress
             :percentage="row.mastery"
-            :color="row.mastery < 60 ? 'var(--action)' : 'var(--sage)'" /></template
+            :color="row.mastery < 60 ? 'var(--action)' : 'var(--bar)'" /></template
       ></el-table-column>
       <el-table-column label="刷题正确率" width="130"
         ><template #default="{ row }"

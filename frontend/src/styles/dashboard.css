@@ -3,7 +3,7 @@
   min-height: 240px;
 }
 .overview a {
-  color: var(--green);
+  color: var(--primary);
   text-decoration: none;
 }
 .overview a:hover {
@@ -28,12 +28,12 @@
 }
 .metrics strong {
   color: var(--ink);
-  font: 700 28px/40px var(--serif);
+  font: 600 28px/40px var(--sans);
   margin-right: 12px;
   font-variant-numeric: tabular-nums;
 }
 .metrics div:first-child strong {
-  color: var(--green);
+  color: var(--primary);
   font-size: 32px;
 }
 .metrics strong.pending {
@@ -58,7 +58,7 @@
 }
 .dashboard-grid h2 {
   margin: 0;
-  font: 700 16px/24px var(--serif);
+  font: 600 16px/24px var(--sans);
 }
 .legend {
   color: var(--muted);
@@ -85,7 +85,7 @@
   background: var(--wash);
 }
 .day time {
-  color: var(--green);
+  color: var(--primary);
   font-weight: 600;
 }
 .task {

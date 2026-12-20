@@ -4,9 +4,10 @@
 }
 body {
   margin: 0;
+  font-variant-numeric: tabular-nums;
   background: var(--paper);
   color: var(--ink);
-  font: 14px/1.5 var(--sans);
+  font: 14px/22px var(--sans);
 }
 button,
 input,
@@ -17,7 +18,7 @@ h2,
 h3,
 .page-actions strong,
 .panel-title {
-  font: 700 16px/1.5 var(--serif);
+  font: 600 16px/1.5 var(--sans);
 }
 h2,
 h3 {
@@ -41,7 +42,7 @@ h3 {
 .panel,
 .user-filter {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--panel-radius);
   background: var(--white);
 }
 .panel-title {
@@ -101,8 +102,8 @@ h3 {
 .stat-card strong,
 .result-summary strong {
   display: block;
-  color: var(--green);
-  font: 700 28px/1.5 var(--serif);
+  color: var(--primary);
+  font: 600 28px/1.5 var(--sans);
 }
 .question-body {
   white-space: pre-wrap;
@@ -141,7 +142,7 @@ h3 {
   margin-left: auto;
 }
 .answer-correct {
-  border-left: 4px solid var(--green);
+  border-left: 4px solid var(--primary);
 }
 .answer-wrong {
   border-left: 4px solid var(--action);
@@ -186,7 +187,7 @@ h3 {
   display: block;
 }
 .tutorial-progress strong {
-  font: 700 16px var(--serif);
+  font: 600 16px var(--sans);
   margin-top: 4px;
 }
 .tutorial-grid {
@@ -232,7 +233,7 @@ h3 {
 }
 .tutorial-toc .active,
 .tutorial-toc a:hover {
-  color: var(--green);
+  color: var(--primary);
   font-weight: 600;
 }
 .tutorial-section {
@@ -276,7 +277,7 @@ h3 {
   background: var(--muted);
 }
 .status-dot.enabled {
-  background: var(--green);
+  background: var(--primary);
 }
 .error-text {
   border-left: 3px solid var(--action);
@@ -305,6 +306,6 @@ h3 {
   }
 }
 a {
-  color: var(--green);
+  color: var(--primary);
 }
 .page-actions > .el-select { width: 240px; }

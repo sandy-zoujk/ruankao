@@ -28,7 +28,7 @@ defineProps({
   cursor: help;
 }
 .study-hint:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 .study-hint-popup {

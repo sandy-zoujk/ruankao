@@ -1,72 +1,109 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：tokens.css 功能：界面样式变量 */
 :root {
-  --green: #1f5f4a;
-  --paper: #f6f4ee;
+  --primary: #3370ff;
+  --primary-hover: #2b5fd9;
+  --primary-active: #245bdb;
+  --wash: #eef3ff;
+  --bar: #8cb0ff;
+  --success: #00b42a;
+  --action: #ff8800;
+  --action-bg: #fff3e8;
+  --danger: #f54a45;
+  --paper: #f5f6f7;
   --white: #ffffff;
-  --line: #e4e0d5;
-  --ink: #1b2b26;
-  --muted: #6b7770;
-  --action: #c98a1b;
-  --sage: #7fa595;
-  --wash: #eaf1ec;
-  --radius: 4px;
-  --serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", SimSun, serif;
-  --sans: "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --line: #dee0e3;
+  --hover: #f2f3f5;
+  --table-hover: #f7f8fa;
+  --selected: #e1eaff;
+  --focus: #bacefd;
+  --ink: #1f2329;
+  --muted: #646a73;
+  --weak: #8f959e;
+  --disabled: #bbbfc4;
+  --radius: 6px;
+  --panel-radius: 8px;
+  --tag-radius: 4px;
+  --floating: 0 4px 16px rgba(31, 35, 41, 0.12);
+  --sans: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue",
+    sans-serif;
   --gap: 16px;
-  --gutter: clamp(16px, 2.5vw, 48px);
-  --nav-width: 224px;
-  --top-height: 76px;
-  --row: 44px;
-  --el-color-primary: var(--green);
-  --el-color-primary-dark-2: #154332;
-  --el-color-primary-light-3: #39765e;
-  --el-color-primary-light-5: var(--sage);
-  --el-color-primary-light-7: #bfd3c8;
-  --el-color-primary-light-8: #d9e6de;
+  --gutter: 24px;
+  --nav-width: 220px;
+  --top-height: 56px;
+  --row: 48px;
+  --el-color-primary: var(--primary);
+  --el-color-primary-dark-2: var(--primary-active);
+  --el-color-primary-light-3: var(--primary-hover);
+  --el-color-primary-light-5: var(--bar);
+  --el-color-primary-light-7: var(--focus);
+  --el-color-primary-light-8: var(--selected);
   --el-color-primary-light-9: var(--wash);
-  --el-color-success: var(--green);
-  --el-color-success-light-8: var(--el-color-primary-light-8);
-  --el-color-success-light-9: var(--wash);
+  --el-color-info: var(--weak);
+  --el-color-info-light-3: color-mix(in srgb, var(--weak) 70%, white);
+  --el-color-info-light-5: color-mix(in srgb, var(--weak) 50%, white);
+  --el-color-info-light-7: color-mix(in srgb, var(--weak) 30%, white);
+  --el-color-info-light-8: color-mix(in srgb, var(--weak) 20%, white);
+  --el-color-info-light-9: color-mix(in srgb, var(--weak) 10%, white);
+  --el-color-info-dark-2: color-mix(in srgb, var(--weak) 85%, black);
   --el-color-warning: var(--action);
-  --el-color-warning-light-9: #fcf5e6;
-  --el-color-danger: var(--ink);
-  --el-color-error: var(--ink);
-  --el-color-info: var(--muted);
+  --el-color-warning-light-3: color-mix(in srgb, var(--action) 70%, white);
+  --el-color-warning-light-5: color-mix(in srgb, var(--action) 50%, white);
+  --el-color-warning-light-7: color-mix(in srgb, var(--action) 30%, white);
+  --el-color-warning-light-8: color-mix(in srgb, var(--action) 20%, white);
+  --el-color-warning-light-9: color-mix(in srgb, var(--action) 10%, white);
+  --el-color-warning-dark-2: color-mix(in srgb, var(--action) 85%, black);
+  --el-color-success: var(--success);
+  --el-color-success-light-3: color-mix(in srgb, var(--success) 70%, white);
+  --el-color-success-light-5: color-mix(in srgb, var(--success) 50%, white);
+  --el-color-success-light-7: color-mix(in srgb, var(--success) 30%, white);
+  --el-color-success-light-8: color-mix(in srgb, var(--success) 20%, white);
+  --el-color-success-light-9: color-mix(in srgb, var(--success) 10%, white);
+  --el-color-success-dark-2: color-mix(in srgb, var(--success) 85%, black);
+  --el-color-danger: var(--danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--danger) 70%, white);
+  --el-color-danger-light-5: color-mix(in srgb, var(--danger) 50%, white);
+  --el-color-danger-light-7: color-mix(in srgb, var(--danger) 30%, white);
+  --el-color-danger-light-8: color-mix(in srgb, var(--danger) 20%, white);
+  --el-color-danger-light-9: color-mix(in srgb, var(--danger) 10%, white);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--danger) 85%, black);
+  --el-color-error: var(--danger);
+  --el-color-error-light-3: color-mix(in srgb, var(--danger) 70%, white);
+  --el-color-error-light-5: color-mix(in srgb, var(--danger) 50%, white);
+  --el-color-error-light-7: color-mix(in srgb, var(--danger) 30%, white);
+  --el-color-error-light-8: color-mix(in srgb, var(--danger) 20%, white);
+  --el-color-error-light-9: color-mix(in srgb, var(--danger) 10%, white);
+  --el-color-error-dark-2: color-mix(in srgb, var(--danger) 85%, black);
   --el-text-color-primary: var(--ink);
   --el-text-color-regular: var(--ink);
   --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--weak);
+  --el-text-color-disabled: var(--disabled);
+  --el-disabled-text-color: var(--disabled);
   --el-border-color: var(--line);
   --el-border-color-light: var(--line);
   --el-border-color-lighter: var(--line);
-  --el-fill-color-light: var(--paper);
-  --el-fill-color-lighter: #faf9f6;
   --el-bg-color-page: var(--paper);
+  --el-fill-color-light: var(--hover);
+  --el-fill-color-lighter: var(--paper);
   --el-font-family: var(--sans);
   --el-font-size-small: 12px;
-  --el-font-size-extra-small: 12px;
   --el-border-radius-base: var(--radius);
   --el-border-radius-small: var(--radius);
   --el-border-radius-round: var(--radius);
-  --el-border-radius-circle: var(--radius);
   --el-box-shadow: none;
-  --el-box-shadow-light: none;
-  --el-box-shadow-dark: none;
+  --el-box-shadow-light: var(--floating);
   --el-box-shadow-lighter: none;
-}
-@media (max-width: 1320px) {
-  :root {
-    --nav-width: 192px;
-    --gutter: 16px;
-  }
+  --el-box-shadow-dark: none;
 }
 @media (max-width: 1160px) {
   :root {
-    --nav-width: 68px;
+    --nav-width: 72px;
+    --gutter: 16px;
   }
 }
-@media (max-height: 790px) {
+@media (max-height: 780px) {
   :root {
-    --top-height: 60px;
+    --gutter: 16px;
     --gap: 12px;
   }
 }

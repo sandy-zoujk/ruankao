@@ -140,7 +140,7 @@ watch(
 .verify-target {
   right: 0;
   width: var(--diameter);
-  border: 1.5px dashed var(--sage);
+  border: 1.5px dashed var(--bar);
 }
 .verify-handle {
   left: calc((100% - var(--diameter)) * var(--progress));
@@ -151,12 +151,12 @@ watch(
   cursor: grab;
   touch-action: none;
   color: white;
-  background: var(--green);
+  background: var(--primary);
 
   transition: left var(--motion);
 }
 .verify-handle:focus-visible {
-  outline: 3px solid var(--sage);
+  outline: 3px solid var(--bar);
   outline-offset: 2px;
 }
 .verify-handle svg {
@@ -174,14 +174,14 @@ watch(
 }
 .dragging {
   --motion: 0s;
-  border-color: var(--sage);
+  border-color: var(--bar);
 }
 .dragging .verify-handle {
   cursor: grabbing;
 }
 .passed {
   background: var(--wash);
-  border-color: var(--sage);
+  border-color: var(--bar);
 }
 .passed .verify-fill {
   background: transparent;
@@ -189,7 +189,7 @@ watch(
 .passed .verify-label {
   opacity: 1;
   font-weight: 600;
-  color: var(--green);
+  color: var(--primary);
 }
 .passed .verify-handle {
   cursor: default;

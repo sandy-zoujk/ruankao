@@ -21,7 +21,7 @@
   justify-items: start;
   padding: 48px;
   background: var(--wash);
-  color: var(--green);
+  color: var(--primary);
 }
 .auth-panel svg,
 .verify-title svg {
@@ -31,7 +31,7 @@
   stroke-width: 1.6;
 }
 .auth-panel h1 {
-  font: 700 28px/1.6 var(--serif);
+  font: 600 28px/1.6 var(--sans);
   max-width: 7em;
   margin: 24px 0 12px;
   overflow-wrap: anywhere;
@@ -56,11 +56,11 @@
   border: none;
   color: var(--muted);
   padding: 0 0 12px;
-  font: 700 16px var(--serif);
+  font: 600 16px var(--sans);
   cursor: pointer;
 }
 .auth-tabs .active {
-  color: var(--green);
+  color: var(--primary);
   border-bottom: 2px solid;
 }
 .auth-card .el-form-item {
@@ -73,11 +73,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 16px var(--serif);
+  font: 600 16px var(--sans);
 }
 .verify-title svg {
   width: 24px;
-  color: var(--green);
+  color: var(--primary);
 }
 @media (max-width: 800px) {
   .auth-panel {
