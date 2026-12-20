@@ -1,5 +1,7 @@
 package com.sandy.ruankao.logging;
 
+import com.sandy.ruankao.config.AuthInterceptor;
+import com.sandy.ruankao.service.AuthService;
 import java.io.IOException;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -26,6 +28,11 @@ public class TraceIdFilter extends OncePerRequestFilter {
     MDC.clear();
     MDC.put(TraceContext.KEY, id);
     response.setHeader(TraceContext.HEADER, id);
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("X-Frame-Options", "DENY");
+    response.setHeader("Referrer-Policy", "no-referrer");
+    if (request.isSecure()) response.setHeader("Strict-Transport-Security", "max-age=31536000");
     long start = System.nanoTime();
     boolean failed = false;
     try {
@@ -38,9 +45,13 @@ public class TraceIdFilter extends OncePerRequestFilter {
       throw e;
     } finally {
       try {
-        log.info("request dispatch end method={} path={} status={} async={} durationMs={}",
+        Object principal = request.getAttribute(
+            AuthInterceptor.CURRENT_USER_ATTRIBUTE);
+        Long actor = principal instanceof AuthService.UserSession
+            ? ((AuthService.UserSession) principal).getUserId() : null;
+        log.info("request dispatch end method={} path={} status={} async={} durationMs={} userId={} remoteAddr={}",
             request.getMethod(), request.getRequestURI(), failed ? 500 : response.getStatus(),
-            request.isAsyncStarted(), (System.nanoTime() - start) / 1_000_000);
+            request.isAsyncStarted(), (System.nanoTime() - start) / 1_000_000, actor, request.getRemoteAddr());
       } finally { MDC.clear(); }
     }
   }

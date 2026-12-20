@@ -28,7 +28,7 @@ public class JwtTokenService {
 
   public JwtTokenService(
       @Value("${app.jwt.secret}") String secret,
-      @Value("${app.jwt.expiration-minutes:120}") long expirationMinutes) {
+      @Value("${app.jwt.expiration-minutes:15}") long expirationMinutes) {
     byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
     if (secretBytes.length < 32) {
       throw new IllegalArgumentException("JWT 密钥长度不能少于 32 字节");

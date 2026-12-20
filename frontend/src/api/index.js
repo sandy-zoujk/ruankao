@@ -3,7 +3,11 @@ import { clearSession, getToken } from "../utils/session";
 import axios from "axios";
 import { ElMessage } from "element-plus";
 
-const http = axios.create({ baseURL: "/api", timeout: 10000 });
+const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
+if (baseURL !== "/api" && new URL(baseURL).protocol !== "https:") {
+  throw new Error("独立部署的接口地址必须使用 HTTPS");
+}
+const http = axios.create({ baseURL, timeout: 10000 });
 
 http.interceptors.request.use((config) => {
   const token = getToken();

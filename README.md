@@ -33,10 +33,10 @@ mysql -uroot -p < sql/init.sql
 export MYSQL_HOST=localhost
 export MYSQL_PORT=3306
 export MYSQL_DATABASE=ruankao_study
-export MYSQL_USERNAME=root
+export MYSQL_USERNAME=ruankao_app
 export MYSQL_PASSWORD=你的密码
 export APP_ADMIN_USERNAME=admin
-export JWT_SECRET=至少32字节的生产密钥
+export JWT_SECRET="$(openssl rand -hex 32)"
 # 以下软件身份信息会同步显示在登录页和“关于软件”中
 export APP_SOFTWARE_NAME=知行软考学习与知识管理系统
 export APP_SOFTWARE_VERSION=V1.0
@@ -83,4 +83,4 @@ Vite 会把 `/api` 请求代理到 `http://localhost:8080`。
 - 挣值计算器
 - 统计接口与图表
 
-首次使用请注册与 `APP_ADMIN_USERNAME` 相同的用户名（默认 `admin`）作为管理员，其他账号自动成为普通用户。修改后端代码后需要重新启动 Spring Boot，启动时会自动升级旧数据库结构并将旧学习数据归属管理员。
+公开注册只创建普通用户，配置的管理员名称不可注册。已有管理员保留当前权限。首次部署、存量库升级和密钥配置请参阅[安全部署说明](docs/security-deployment.md)。

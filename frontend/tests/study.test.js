@@ -30,8 +30,8 @@ test("元旦凌晨新建计划仍使用本地日期", () => {
 
 test("登录凭据与资料分开保存，退出后两者都清空", (t) => {
   const values = new Map();
-  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  Object.defineProperty(globalThis, "localStorage", {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
     configurable: true,
     value: {
       getItem: (key) => values.get(key) ?? null,
@@ -40,8 +40,8 @@ test("登录凭据与资料分开保存，退出后两者都清空", (t) => {
     },
   });
   t.after(() => {
-    if (original) Object.defineProperty(globalThis, "localStorage", original);
-    else delete globalThis.localStorage;
+    if (original) Object.defineProperty(globalThis, "sessionStorage", original);
+    else delete globalThis.sessionStorage;
   });
   startSession({ token: "sample", role: "ADMIN" });
   assert.equal(getToken(), "sample");
@@ -80,4 +80,19 @@ test("计划按本地自然日跨年分组，包含今天和其后六天", () =>
   );
   assert.equal(examCountdown("", "2026-12-30"), "");
   assert.equal(examCountdown("2027-01-01", "2026-12-30"), "距考试还有 2 天");
+});
+
+import { validatePassword } from "../src/utils/password.js";
+
+test("注册和改密执行一致的长度、字符类别及字节限制", () => {
+  const check = value => {
+    let error;
+    validatePassword({}, value, reason => { error = reason; });
+    return error;
+  };
+  assert.ok(check("OnlyLetters"));
+  assert.ok(check("Abc123!"));
+  assert.ok(check("Aa1!" + "学".repeat(24)));
+  assert.ok(check("Aa1 23456789"));
+  assert.equal(check("Aa1!23456789"), undefined);
 });

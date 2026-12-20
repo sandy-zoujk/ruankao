@@ -1,0 +1,19 @@
+# 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：application-prod.yml 功能：生产环境数据源和会话策略
+server:
+  port: ${APP_PORT:8080}
+spring:
+  sql:
+    init:
+      mode: never
+  datasource:
+    url: ${MYSQL_JDBC_URL}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+app:
+  database-migration:
+    enabled: false
+  web:
+    origins: ${APP_WEB_ORIGINS:}
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: 15

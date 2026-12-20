@@ -34,7 +34,7 @@ class AuthServiceTest {
   @Test
   void shouldRejectDisabledUserAfterPasswordIsVerified() {
     SysUser user = user("student", "password123", false, 0);
-    when(userMapper.findByUsername("student")).thenReturn(user);
+    when(userMapper.lockByUsername("student")).thenReturn(user);
 
     IllegalArgumentException exception =
         assertThrows(
@@ -57,13 +57,13 @@ class AuthServiceTest {
   @Test
   void shouldHashNewPasswordAndIncrementTokenVersion() {
     SysUser user = user("student", "oldPassword", true, 0);
-    when(userMapper.findById(1L)).thenReturn(user);
+    when(userMapper.lockById(1L)).thenReturn(user);
 
-    authService.changePassword(1L, "oldPassword", "newPassword");
+    authService.changePassword(1L, "oldPassword", "newPassword8!");
 
     verify(userMapper)
         .updatePassword(
-            eq(1L), argThat(hash -> new BCryptPasswordEncoder().matches("newPassword", hash)));
+            eq(1L), argThat(hash -> new BCryptPasswordEncoder().matches("newPassword8!", hash)));
   }
 
   private SysUser user(String username, String password, boolean enabled, int tokenVersion) {

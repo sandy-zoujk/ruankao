@@ -13,7 +13,7 @@ public class ChangePasswordRequest {
   private String oldPassword;
 
   @NotBlank(message = "请输入新密码")
-  @Size(min = 6, max = 50, message = "新密码长度须为6-50位")
+  @Size(min = 10, max = 50, message = "新密码长度须为10-50位")
   private String newPassword;
 
   public String getOldPassword() {

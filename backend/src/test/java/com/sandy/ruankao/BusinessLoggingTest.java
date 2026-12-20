@@ -83,7 +83,7 @@ class BusinessLoggingTest {
     user.setTokenVersion(0);
     String hash = new BCryptPasswordEncoder().encode("private-password");
     user.setPasswordHash(hash);
-    when(users.findByUsername("private-user")).thenReturn(user);
+    when(users.lockByUsername("private-user")).thenReturn(user);
     when(jwt.createToken(anyLong(), anyString(), anyString(), anyString(), anyInt()))
         .thenReturn("private-jwt");
     auth.login("private-user", "private-password");

@@ -7,7 +7,8 @@ import com.sandy.ruankao.dto.LoginRequest;
 import com.sandy.ruankao.dto.RegisterRequest;
 import com.sandy.ruankao.entity.SysUser;
 import com.sandy.ruankao.service.AuthService;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javax.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,8 +43,9 @@ public class AuthController {
   }
 
   @PostMapping("/logout")
-  public ApiResponse<Void> logout() {
-    // JWT 为无状态令牌，退出时由前端删除本地 Token，无需清理服务端会话。
+  public ApiResponse<Void> logout(
+      @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session) {
+    authService.logout(session);
     return ApiResponse.ok("已退出登录", null);
   }
 

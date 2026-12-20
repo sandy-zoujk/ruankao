@@ -25,14 +25,17 @@ class StudyApiIntegrationTest {
   @Autowired AuthService auth;
   @Autowired ObjectMapper json;
 
+  @Autowired com.sandy.ruankao.mapper.SysUserMapper users;
+
   private String signIn(String name) {
-    auth.register(name, "Study123!", name);
-    return "Bearer " + auth.login(name, "Study123!").get("token");
+    Long id = auth.register(name, "Study12345!", name).getId();
+    if (name.equals("operator")) users.updateRole(id, "ADMIN");
+    return "Bearer " + auth.login(name, "Study12345!").get("token");
   }
 
   @Test
   void questionIsGradedOnlyAfterSubmission() throws Exception {
-    String admin = signIn("admin");
+    String admin = signIn("operator");
     String learner = signIn("learner");
     String draft = "{\"questionCode\":\" TEST-1 \",\"chapter\":\"成本\",\"content\":\"成本指标\","
         + "\"optionA\":\"PV\",\"optionB\":\"AC\",\"optionC\":\"EV\",\"optionD\":\"BAC\","

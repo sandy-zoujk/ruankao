@@ -1,6 +1,7 @@
 package com.sandy.ruankao.entity;
 
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
  * 系统用户实体，密码字段只保存 BCrypt 摘要。
@@ -19,6 +20,15 @@ public class SysUser {
   private Boolean enabled;
   private Integer tokenVersion;
   private LocalDateTime createdAt;
+  private int failedAttempts;
+  private LocalDateTime lockedUntil;
+
+  @JsonIgnore
+  public int getFailedAttempts() { return failedAttempts; }
+
+  @JsonIgnore
+  public LocalDateTime getLockedUntil() { return lockedUntil; }
+
 
   public Long getId() {
     return id;
@@ -36,6 +46,7 @@ public class SysUser {
     this.username = username;
   }
 
+  @JsonIgnore
   public String getPasswordHash() {
     return passwordHash;
   }

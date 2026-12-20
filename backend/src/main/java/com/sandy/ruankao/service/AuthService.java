@@ -7,6 +7,9 @@ import com.sandy.ruankao.mapper.SysUserMapper;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,39 +40,52 @@ public class AuthService {
     this.adminUsername = adminUsername.trim();
   }
 
+  @Transactional
   public SysUser register(String username, String password, String nickname) {
     // 去掉用户名两端空格后再查重，避免同一用户名产生视觉重复账号。
     String normalized = username.trim();
-    if (userMapper.findByUsername(normalized) != null) {
-      throw new IllegalArgumentException("用户名已存在");
+    validatePassword(password);
+    if (normalized.equalsIgnoreCase(adminUsername) || userMapper.findByUsername(normalized) != null) {
+      throw new IllegalArgumentException("该用户名不可用，请更换用户名");
     }
     SysUser user = new SysUser();
     user.setUsername(normalized);
     user.setPasswordHash(passwordEncoder.encode(password));
     user.setNickname(nickname.trim());
-    user.setRole(
-        normalized.equalsIgnoreCase(adminUsername) ? SysUser.ROLE_ADMIN : SysUser.ROLE_USER);
+    user.setRole(SysUser.ROLE_USER);
     user.setEnabled(true);
     user.setTokenVersion(0);
     userMapper.insert(user);
-    userDataService.provision(user.getId(), SysUser.ROLE_ADMIN.equals(user.getRole()));
+    userDataService.provision(user.getId(), false);
     log.info("用户注册成功 userId={} role={}", user.getId(), user.getRole());
     return user;
   }
 
+  private static final int FAILURE_LIMIT = 5;
+  private static final int LOCK_MINUTES = 15;
+  private final String dummyHash = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
+
+  private static final class CredentialFailure extends IllegalArgumentException {
+    CredentialFailure(String message) { super(message); }
+  }
+
+  private static void validatePassword(String password) {
+    if (password == null || password.length() < 10 || password.length() > 50
+        || password.getBytes(StandardCharsets.UTF_8).length > 72
+        || password.codePoints().anyMatch(ch -> Character.isWhitespace(ch) || Character.isSpaceChar(ch))
+        || password.codePoints().map(ch -> Character.getType(ch) == Character.LOWERCASE_LETTER ? 1 :
+            Character.getType(ch) == Character.UPPERCASE_LETTER ? 2 : Character.isDigit(ch) ? 3 : 4)
+            .distinct().count() < 3) {
+      throw new IllegalArgumentException("密码须为10至50位，至少包含大写、小写、数字、其他字符中的三类，不含空白且不超过72字节");
+    }
+  }
+
+  // 失败次数与锁定时间必须提交，不能随鉴别失败异常回滚。
+  @Transactional(noRollbackFor = CredentialFailure.class)
   public Map<String, Object> login(String username, String password) {
-    SysUser user = userMapper.findByUsername(username.trim());
-    // 使用 BCrypt 对输入密码进行摘要比对，不读取或保存明文密码。
-    if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
-      log.warn("登录失败 reason=凭证不匹配");
-      throw new IllegalArgumentException("用户名或密码错误");
-    }
-    if (!Boolean.TRUE.equals(user.getEnabled())) {
-      log.warn("登录失败 reason=账号停用 userId={}", user.getId());
-      throw new IllegalArgumentException("账号已停用，请联系管理员");
-    }
+    SysUser user = userMapper.lockByUsername(username.trim());
+    verifyPassword(user, password, "用户名或密码错误");
     UserSession session = toSession(user);
-    // 登录成功后签发带有效期的 JWT，后端不再保存内存会话。
     String token =
         jwtTokenService.createToken(
             user.getId(),
@@ -101,11 +117,41 @@ public class AuthService {
     return toSession(user);
   }
 
-  public void changePassword(Long userId, String oldPassword, String newPassword) {
-    SysUser user = userMapper.findById(userId);
-    if (user == null || !passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
-      throw new IllegalArgumentException("当前密码不正确");
+  private void verifyPassword(SysUser user, String password, String message) {
+    LocalDateTime now = LocalDateTime.now();
+    if (user == null) {
+      passwordEncoder.matches(password, dummyHash);
+      log.warn("登录失败 reason=凭证不匹配");
+      throw new CredentialFailure(message);
     }
+    if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
+      log.warn("登录失败 reason=暂时锁定 userId={}", user.getId());
+      throw new CredentialFailure("尝试次数过多，请稍后重试");
+    }
+    if (!passwordEncoder.matches(password, user.getPasswordHash())) {
+      int attempts = user.getLockedUntil() == null ? user.getFailedAttempts() + 1 : 1;
+      boolean locked = attempts >= FAILURE_LIMIT;
+      userMapper.recordFailures(user.getId(), attempts, locked ? now.plusMinutes(LOCK_MINUTES) : null);
+      log.warn("登录失败 userId={} attempts={} locked={}", user.getId(), attempts, locked);
+      throw new CredentialFailure(message);
+    }
+    if (!Boolean.TRUE.equals(user.getEnabled())) {
+      log.warn("登录失败 reason=账号停用 userId={}", user.getId());
+      throw new CredentialFailure("账号已停用，请联系管理员");
+    }
+    if (user.getFailedAttempts() > 0) userMapper.recordFailures(user.getId(), 0, null);
+  }
+
+  public void logout(UserSession session) {
+    userMapper.revokeSessions(session.getUserId(), session.getTokenVersion());
+    log.info("退出登录 userId={}", session.getUserId());
+  }
+
+  @Transactional(noRollbackFor = CredentialFailure.class)
+  public void changePassword(Long userId, String oldPassword, String newPassword) {
+    SysUser user = userMapper.lockById(userId);
+    verifyPassword(user, oldPassword, "当前密码不正确");
+    validatePassword(newPassword);
     if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
       throw new IllegalArgumentException("新密码不能与当前密码相同");
     }

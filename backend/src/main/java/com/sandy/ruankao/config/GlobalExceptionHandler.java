@@ -30,4 +30,11 @@ public class GlobalExceptionHandler {
     String message = exception.getBindingResult().getAllErrors().get(0).getDefaultMessage();
     return ResponseEntity.badRequest().body(ApiResponse.error(message));
   }
+
+  @ExceptionHandler(org.springframework.dao.DataAccessException.class)
+  public ResponseEntity<ApiResponse<Void>> handleStorageError(Exception error) {
+    log.error("数据访问失败", com.sandy.ruankao.logging.LogExceptions.withoutMessages(error));
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(ApiResponse.error("数据处理失败，请稍后重试"));
+  }
 }

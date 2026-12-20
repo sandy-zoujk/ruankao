@@ -13,7 +13,6 @@ public class LoginRequest {
 
   @NotBlank(message = "请输入密码")
   private String password;
-  // AssertTrue 保证请求提交前已经完成前端滑块验证。
   @AssertTrue(message = "请完成滑块验证")
   private boolean sliderVerified;
 

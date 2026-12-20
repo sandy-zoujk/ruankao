@@ -43,5 +43,12 @@ public interface SysUserMapper {
 
   int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
-  int assignConfiguredAdmin(@Param("adminUsername") String adminUsername);
+  SysUser lockByUsername(@Param("username") String username);
+
+  SysUser lockById(@Param("id") Long id);
+
+  int recordFailures(@Param("id") Long id, @Param("attempts") int attempts,
+      @Param("until") java.time.LocalDateTime until);
+
+  int revokeSessions(@Param("id") Long id, @Param("version") Integer version);
 }

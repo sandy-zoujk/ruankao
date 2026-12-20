@@ -158,8 +158,11 @@ public class QuestionBankService {
         try {
           question.normalize();
           saveImported(question, report);
-        } catch (Exception error) {
+        } catch (IllegalArgumentException error) {
           report.errors.add("第 " + (index + 1) + " 行：" + error.getMessage());
+        } catch (org.springframework.dao.DataAccessException error) {
+          log.warn("题库写入失败 row={} reason={}", index + 1, error.getClass().getSimpleName());
+          report.errors.add("第 " + (index + 1) + " 行：写入失败，请核对题号及字段长度");
         }
       }
     }

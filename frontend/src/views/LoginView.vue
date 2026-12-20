@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：LoginView.vue 功能：登录页面 -->
 <script setup>
+import { validatePassword } from "../utils/password";
 import { startSession } from "../utils/session";
 import software from "../../software.json";
 import "../styles/login.css";
@@ -44,7 +45,7 @@ const registerRules = {
   nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
   password: [
     { required: true, message: "请输入密码", trigger: "blur" },
-    { min: 6, max: 50, message: "密码长度为6-50位", trigger: "blur" },
+    { validator: validatePassword, trigger: "blur" },
   ],
   confirmPassword: [
     { required: true, message: "请再次输入密码", trigger: "blur" },
@@ -210,7 +211,7 @@ function switchMode(value) {
               :prefix-icon="Lock"
               type="password"
               show-password
-              placeholder="密码（至少6位）"
+              placeholder="10至50位，含至少三类字符"
               autocomplete="new-password"
           /></el-form-item>
           <el-form-item label="确认密码" prop="confirmPassword"

@@ -2,8 +2,6 @@ package com.sandy.ruankao.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.util.List;
-import java.util.Map;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -34,8 +32,10 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
   public void run(ApplicationArguments args) {
     long start = System.nanoTime();
     log.info("开始数据库结构迁移检查");
-    // 本项目由业务层负责数据归属与删除规则，不在数据库层保留外键约束。
-    dropAllForeignKeys();
+    addColumnIfMissing("sys_user", "failed_attempts",
+        "ALTER TABLE sys_user ADD COLUMN failed_attempts INT NOT NULL DEFAULT 0");
+    addColumnIfMissing("sys_user", "locked_until",
+        "ALTER TABLE sys_user ADD COLUMN locked_until DATETIME NULL");
     addColumnIfMissing(
         "sys_user",
         "role",
@@ -89,25 +89,6 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
         "uk_chapter_user_name",
         "ALTER TABLE knowledge_chapter ADD UNIQUE INDEX uk_chapter_user_name (user_id, name)");
     log.info("数据库结构迁移检查完成 durationMs={}", (System.nanoTime() - start) / 1_000_000);
-  }
-
-  private void dropAllForeignKeys() {
-    List<Map<String, Object>> foreignKeys =
-        jdbcTemplate.queryForList(
-            "SELECT TABLE_NAME, CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS "
-                + "WHERE TABLE_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY'");
-    log.debug("待移除外键 count={}", foreignKeys.size());
-    for (Map<String, Object> foreignKey : foreignKeys) {
-      String table = String.valueOf(foreignKey.get("TABLE_NAME"));
-      String constraint = String.valueOf(foreignKey.get("CONSTRAINT_NAME"));
-      // 名称来自 information_schema，并通过反引号转义后用于 DDL。
-      jdbcTemplate.execute(
-          "ALTER TABLE `"
-              + table.replace("`", "``")
-              + "` DROP FOREIGN KEY `"
-              + constraint.replace("`", "``")
-              + "`");
-    }
   }
 
   private void addColumnIfMissing(String table, String column, String sql) {

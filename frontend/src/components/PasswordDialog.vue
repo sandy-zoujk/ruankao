@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：PasswordDialog.vue 功能：密码修改 -->
 <script setup>
+import { validatePassword } from "../utils/password";
 import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { authApi } from "../api";
@@ -16,7 +17,7 @@ const passwordRules = {
   oldPassword: [{ required: true, message: "请输入当前密码", trigger: "blur" }],
   newPassword: [
     { required: true, message: "请输入新密码", trigger: "blur" },
-    { min: 6, max: 50, message: "新密码长度为6-50位", trigger: "blur" },
+    { validator: validatePassword, trigger: "blur" },
   ],
   confirmPassword: [
     {

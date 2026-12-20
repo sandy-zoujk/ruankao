@@ -69,9 +69,17 @@
         WHERE id = #{id}
     </update>
 
-    <update id="assignConfiguredAdmin">
-        UPDATE sys_user
-        SET role = 'ADMIN', token_version = token_version + CASE WHEN role = 'ADMIN' THEN 0 ELSE 1 END
-        WHERE username = #{adminUsername}
+    <select id="lockByUsername" resultType="com.sandy.ruankao.entity.SysUser">
+        SELECT * FROM sys_user WHERE username = #{username} FOR UPDATE
+    </select>
+    <select id="lockById" resultType="com.sandy.ruankao.entity.SysUser">
+        SELECT * FROM sys_user WHERE id = #{id} FOR UPDATE
+    </select>
+    <update id="recordFailures">
+        UPDATE sys_user SET failed_attempts = #{attempts}, locked_until = #{until} WHERE id = #{id}
+    </update>
+    <update id="revokeSessions">
+        UPDATE sys_user SET token_version = token_version + 1
+        WHERE id = #{id} AND token_version = #{version}
     </update>
 </mapper>

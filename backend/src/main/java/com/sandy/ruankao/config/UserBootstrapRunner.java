@@ -12,7 +12,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * 确保配置账号拥有管理员角色，并初始化其历史学习数据。
+ * 仅为已授权的管理员初始化历史学习数据。
  *
  * @author zoujunke
  */
@@ -35,11 +35,13 @@ public class UserBootstrapRunner implements ApplicationRunner {
 
   @Override
   public void run(ApplicationArguments args) {
-    log.info("开始用户启动初始化");
-    // 仅提升配置账号，不覆盖其他由管理员授权的管理员角色。
-    userMapper.assignConfiguredAdmin(adminUsername);
+    // 启动时不得根据用户名提升权限，也不能将旧数据交给同名普通账号。
     SysUser admin = userMapper.findByUsername(adminUsername);
-    if (admin != null) userDataService.provision(admin.getId(), true);
-    log.info("用户启动初始化完成 processedCount={}", admin == null ? 0 : 1);
+    if (admin != null && SysUser.ROLE_ADMIN.equals(admin.getRole())
+        && Boolean.TRUE.equals(admin.getEnabled())) {
+      userDataService.provision(admin.getId(), true);
+    } else {
+      log.warn("未配置已启用的管理员，跳过历史数据归属");
+    }
   }
 }

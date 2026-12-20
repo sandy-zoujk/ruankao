@@ -2,28 +2,34 @@
 const tokenKey = "ruankao_token";
 const profileKey = "ruankao_user";
 
+// 清除旧版持久保存的登录信息，升级后需要重新登录。
+if (typeof window !== "undefined") {
+  localStorage.removeItem(tokenKey);
+  localStorage.removeItem(profileKey);
+}
+
 export function getToken() {
-  return localStorage.getItem(tokenKey);
+  return sessionStorage.getItem(tokenKey);
 }
 
 export function readProfile() {
   try {
-    return JSON.parse(localStorage.getItem(profileKey)) || {};
+    return JSON.parse(sessionStorage.getItem(profileKey)) || {};
   } catch {
     return {};
   }
 }
 
 export function saveProfile({ token, ...profile }) {
-  localStorage.setItem(profileKey, JSON.stringify(profile));
+  sessionStorage.setItem(profileKey, JSON.stringify(profile));
 }
 
 export function startSession(data) {
-  localStorage.setItem(tokenKey, data.token);
+  sessionStorage.setItem(tokenKey, data.token);
   saveProfile(data);
 }
 
 export function clearSession() {
-  localStorage.removeItem(tokenKey);
-  localStorage.removeItem(profileKey);
+  sessionStorage.removeItem(tokenKey);
+  sessionStorage.removeItem(profileKey);
 }

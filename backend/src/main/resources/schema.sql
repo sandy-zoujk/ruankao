@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS sys_user (
   role VARCHAR(10) NOT NULL DEFAULT 'USER',
   enabled TINYINT(1) NOT NULL DEFAULT 1,
   token_version INT NOT NULL DEFAULT 0,
+  failed_attempts INT NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uk_sys_user_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

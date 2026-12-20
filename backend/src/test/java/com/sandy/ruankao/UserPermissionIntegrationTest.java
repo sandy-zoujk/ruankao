@@ -36,9 +36,11 @@ class UserPermissionIntegrationTest {
 
   @Test
   void shouldEnforcePermissionsAndUserDataIsolation() {
-    SysUser admin = authService.register("admin", "Admin123!", "管理员");
-    SysUser userA = authService.register("integration_a", "User123!", "用户A");
-    SysUser userB = authService.register("integration_b", "User123!", "用户B");
+    SysUser candidate = authService.register("operator", "Admin12345!", "管理员");
+    userMapper.updateRole(candidate.getId(), SysUser.ROLE_ADMIN);
+    SysUser admin = userMapper.findById(candidate.getId());
+    SysUser userA = authService.register("integration_a", "User12345!", "用户A");
+    SysUser userB = authService.register("integration_b", "User12345!", "用户B");
     assertEquals(SysUser.ROLE_ADMIN, admin.getRole());
     assertEquals(14, chapterMapper.count(userA.getId()));
     assertEquals(14, chapterMapper.count(userB.getId()));
@@ -54,13 +56,13 @@ class UserPermissionIntegrationTest {
                     true,
                     0))
             .get("roleLabel"));
-    assertEquals("全部权限", authService.login("admin", "Admin123!").get("permissionSummary"));
+    assertEquals("全部权限", authService.login("operator", "Admin12345!").get("permissionSummary"));
 
-    String userBToken = (String) authService.login("integration_b", "User123!").get("token");
+    String userBToken = (String) authService.login("integration_b", "User12345!").get("token");
     userAdminService.updateRole(admin.getId(), userB.getId(), SysUser.ROLE_ADMIN);
     assertNull(authService.authenticateToken(userBToken));
     assertEquals(SysUser.ROLE_ADMIN, userMapper.findById(userB.getId()).getRole());
-    userMapper.assignConfiguredAdmin("admin");
+    assertThrows(IllegalArgumentException.class, () -> authService.register("ADMIN", "Admin12345!", "管理员"));
     assertEquals(SysUser.ROLE_ADMIN, userMapper.findById(userB.getId()).getRole());
 
     StudyPlan plan = new StudyPlan();
@@ -84,7 +86,7 @@ class UserPermissionIntegrationTest {
     assertNotNull(wrongQuestionMapper.findById(question.getId(), userB.getId()));
     assertNull(wrongQuestionMapper.findById(question.getId(), userA.getId()));
 
-    Map<String, Object> login = authService.login("integration_a", "User123!");
+    Map<String, Object> login = authService.login("integration_a", "User12345!");
     String oldToken = (String) login.get("token");
     assertNotNull(authService.authenticateToken(oldToken));
 
@@ -92,11 +94,11 @@ class UserPermissionIntegrationTest {
     assertNull(authService.authenticateToken(oldToken));
     userAdminService.updateStatus(admin.getId(), userA.getId(), true);
 
-    String passwordToken = (String) authService.login("integration_a", "User123!").get("token");
-    authService.changePassword(userA.getId(), "User123!", "User456!");
+    String passwordToken = (String) authService.login("integration_a", "User12345!").get("token");
+    authService.changePassword(userA.getId(), "User12345!", "User45678!");
     assertNull(authService.authenticateToken(passwordToken));
     assertThrows(
-        IllegalArgumentException.class, () -> authService.login("integration_a", "User123!"));
-    assertNotNull(authService.login("integration_a", "User456!").get("token"));
+        IllegalArgumentException.class, () -> authService.login("integration_a", "User12345!"));
+    assertNotNull(authService.login("integration_a", "User45678!").get("token"));
   }
 }

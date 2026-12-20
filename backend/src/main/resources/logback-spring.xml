@@ -3,7 +3,7 @@
 <configuration>
   <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
   <springProperty scope="context" name="MAX_SIZE" source="logging.logback.rollingpolicy.max-file-size" defaultValue="20MB"/>
-  <springProperty scope="context" name="HISTORY" source="logging.logback.rollingpolicy.max-history" defaultValue="14"/>
+  <springProperty scope="context" name="HISTORY" source="logging.logback.rollingpolicy.max-history" defaultValue="186"/>
   <springProperty scope="context" name="TOTAL_SIZE" source="logging.logback.rollingpolicy.total-size-cap" defaultValue="1GB"/>
   <property name="PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai} %-5level [traceId=%X{traceId:--}] [%thread] %class.%method - %msg%n%ex"/>
   <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
@@ -18,5 +18,5 @@
     </rollingPolicy>
     <encoder><pattern>${PATTERN}</pattern><charset>UTF-8</charset></encoder>
   </appender>
-  <root level="debug"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/></root>
+  <root level="info"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/></root>
 </configuration>

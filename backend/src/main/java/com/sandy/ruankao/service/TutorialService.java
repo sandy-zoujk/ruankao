@@ -86,10 +86,10 @@ public class TutorialService {
           com.sandy.ruankao.logging.LogExceptions.withoutMessages(e));
       jdbc.update(
           "UPDATE tutorial_source SET sync_status='FAILED',last_error=?,last_duration_ms=?,last_synced_at=CURRENT_TIMESTAMP WHERE id=?",
-          truncate(e.getMessage(), 1000),
+          "同步失败，请核对来源网址及访问权限",
           System.currentTimeMillis() - start,
           sourceId);
-      throw new IllegalArgumentException("同步失败：" + e.getMessage());
+      throw new IllegalArgumentException("同步失败，请核对来源网址及访问权限");
     }
   }
 
@@ -289,10 +289,5 @@ public class TutorialService {
           sectionKey,
           completed);
     log.info("教程学习状态更新成功 userId={} sourceId={} completed={}", userId, sourceId, completed);
-  }
-
-  private static String truncate(String s, int max) {
-    if (s == null) return "未知错误";
-    return s.length() > max ? s.substring(0, max) : s;
   }
 }

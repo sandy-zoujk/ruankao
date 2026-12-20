@@ -13,7 +13,7 @@ public class RegisterRequest {
   private String username;
 
   @NotBlank(message = "请输入密码")
-  @Size(min = 6, max = 50, message = "密码长度须为6-50位")
+  @Size(min = 10, max = 50, message = "密码长度须为10-50位")
   private String password;
 
   @NotBlank(message = "请输入昵称")

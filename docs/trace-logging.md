@@ -45,7 +45,7 @@ try (TraceContext.Scope ignored = TraceContext.open(null)) {
 
 当前没有 MQ，不引入 MQ 依赖。未来 MQ 适配必须在发送时把 `TraceContext.current()` 写入消息头 X-Trace-Id；消费时 `try (TraceContext.Scope ignored = TraceContext.open(messageHeader)) { ... }`，头缺失则生成。重试/批量消费需要对每条消息分别建立作用域，不能整批共用一个消息的 ID。
 
-文件默认 `logs/application.log`，按日和 20MB 滚动，保留 14 天，总量 1GB。可覆盖 `logging.file.path`、`logging.logback.rollingpolicy.max-file-size`、`max-history`、`total-size-cap`。时间为 Asia/Shanghai。日志包含方法定位信息，有一定调用栈开销；不使用异步 Logback appender，因此无需另行配置 includeCallerData。
+文件默认 `logs/application.log`，按日和 20MB 滚动，按最多 186 天及 1GB 总量双重限制轮转，达到容量上限可能提前清理。正式审计需另行集中留存。可覆盖 `logging.file.path`、`logging.logback.rollingpolicy.max-file-size`、`max-history`、`total-size-cap`。时间为 Asia/Shanghai。日志包含方法定位信息，有一定调用栈开销；不使用异步 Logback appender，因此无需另行配置 includeCallerData。
 
 ## 验证方法
 
