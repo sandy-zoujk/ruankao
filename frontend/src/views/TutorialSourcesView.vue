@@ -48,10 +48,10 @@ async function sync(row) {
   );
   loading.value = true;
   try {
-    const r = await adminTutorialApi.sync(row.id);
+    const { data } = await adminTutorialApi.sync(row.id);
     ElMessage.success(
-      r.data.changed
-        ? `已生成草稿，共 ${r.data.sectionCount} 个小节`
+      data.changed
+        ? `已生成草稿，共 ${data.sectionCount} 个小节`
         : "网页内容没有变化",
     );
     await load();
@@ -60,21 +60,25 @@ async function sync(row) {
     loading.value = false;
   }
 }
+async function refreshVersions() {
+  versions.value = (await adminTutorialApi.versions(selected.value.id)).data;
+}
+
 async function showVersions(row) {
   selected.value = row;
-  versions.value = (await adminTutorialApi.versions(row.id)).data;
+  await refreshVersions();
   versionVisible.value = true;
 }
-async function showPreview(v) {
+async function showPreview(version) {
   preview.value = (
-    await adminTutorialApi.preview(selected.value.id, v.id)
+    await adminTutorialApi.preview(selected.value.id, version.id)
   ).data;
   previewVisible.value = true;
 }
-async function publish(v) {
-  await adminTutorialApi.publish(selected.value.id, v.id);
+async function publish(version) {
+  await adminTutorialApi.publish(selected.value.id, version.id);
   ElMessage.success("教程已发布");
-  versions.value = (await adminTutorialApi.versions(selected.value.id)).data;
+  await refreshVersions();
   load();
 }
 async function unpublish(row) {

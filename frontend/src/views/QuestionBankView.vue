@@ -16,32 +16,30 @@ const query = reactive({
   page: 1,
   size: 20,
 });
-const empty = () => ({
+const optionKeys = ["A", "B", "C", "D"];
+const blankQuestion = () => ({
   id: null,
   questionCode: "",
   chapter: "",
   content: "",
-  optionA: "",
-  optionB: "",
-  optionC: "",
-  optionD: "",
+  ...Object.fromEntries(optionKeys.map((key) => [`option${key}`, ""])),
   correctOption: "A",
   explanation: "",
   enabled: true,
 });
-const form = reactive(empty());
+const form = reactive(blankQuestion());
 async function load() {
   loading.value = true;
   try {
-    const r = await questionBankApi.list(query);
-    items.value = r.data.items;
-    total.value = r.data.total;
+    const { data } = await questionBankApi.list(query);
+    items.value = data.items;
+    total.value = data.total;
   } finally {
     loading.value = false;
   }
 }
 function open(row) {
-  Object.assign(form, empty(), row || {});
+  Object.assign(form, blankQuestion(), row || {});
   visible.value = true;
 }
 async function save() {
@@ -68,26 +66,29 @@ async function remove(row) {
   load();
 }
 async function download() {
-  const r = await questionBankApi.template();
-  const url = URL.createObjectURL(r);
+  const template = await questionBankApi.template();
+  const url = URL.createObjectURL(template);
   const a = document.createElement("a");
   a.href = url;
   a.download = "question-bank-template.xlsx";
   a.click();
   URL.revokeObjectURL(url);
 }
+async function showImportResult({ inserted, updated, failed, errors }) {
+  ElMessage.success(
+    `导入完成：新增 ${inserted}，更新 ${updated}，失败 ${failed}`,
+  );
+  if (errors?.length)
+    await ElMessageBox.alert(errors.slice(0, 20).join("\n"), "导入错误", {
+      customClass: "import-errors",
+    });
+}
+
 async function importFile(file) {
   loading.value = true;
   try {
-    const r = await questionBankApi.importExcel(file.raw);
-    const d = r.data;
-    ElMessage.success(
-      `导入完成：新增 ${d.inserted}，更新 ${d.updated}，失败 ${d.failed}`,
-    );
-    if (d.errors?.length)
-      await ElMessageBox.alert(d.errors.slice(0, 20).join("\n"), "导入错误", {
-        customClass: "import-errors",
-      });
+    const { data } = await questionBankApi.importExcel(file.raw);
+    await showImportResult(data);
     await load();
   } finally {
     loading.value = false;
@@ -221,7 +222,7 @@ onMounted(load);
         ><el-input v-model="form.content" type="textarea" :rows="3"
       /></el-form-item>
       <el-row :gutter="16"
-        ><el-col v-for="key in ['A', 'B', 'C', 'D']" :key="key" :span="12"
+        ><el-col v-for="key in optionKeys" :key="key" :span="12"
           ><el-form-item
             :label="`选项 ${key}`"
             :prop="`option${key}`"
@@ -231,7 +232,7 @@ onMounted(load);
       <el-form-item label="正确答案"
         ><el-radio-group v-model="form.correctOption"
           ><el-radio-button
-            v-for="key in ['A', 'B', 'C', 'D']"
+            v-for="key in optionKeys"
             :key="key"
             :value="key"
             >{{ key }}</el-radio-button

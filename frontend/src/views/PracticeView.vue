@@ -19,31 +19,43 @@ const setup = reactive({ chapter: "", questionCount: 10 }),
   tab = ref("practice");
 const available = computed(() =>
   setup.chapter
-    ? chapters.value.find((x) => x.chapter === setup.chapter)?.questionCount ||
+    ? chapters.value.find((item) => item.chapter === setup.chapter)?.questionCount ||
       0
-    : chapters.value.reduce((n, x) => n + x.questionCount, 0),
+    : chapters.value.reduce((total, item) => total + item.questionCount, 0),
 );
 async function loadSummary() {
-  const [c, h, s] = await Promise.all([
+  const [catalog, attempts, statistics] = await Promise.all([
     practiceApi.chapters(),
     practiceApi.history(),
     practiceApi.stats(),
   ]);
-  chapters.value = c.data;
-  history.value = h.data;
-  Object.assign(stats, s.data);
+  chapters.value = catalog.data;
+  history.value = attempts.data;
+  Object.assign(stats, statistics.data);
 }
 async function start() {
   loading.value = true;
   try {
-    const r = await practiceApi.create(setup);
-    attempt.value = r.data;
+    const { data } = await practiceApi.create(setup);
+    attempt.value = data;
     result.value = null;
     Object.keys(answers).forEach((k) => delete answers[k]);
   } finally {
     loading.value = false;
   }
 }
+function collectAnswers() {
+  return attempt.value.questions.map(({ id }) => ({
+    questionId: id,
+    selectedOption: answers[id] || null,
+  }));
+}
+
+function showResult(report) {
+  result.value = report;
+  attempt.value = null;
+}
+
 async function submit() {
   await ElMessageBox.confirm(
     `已作答 ${Object.keys(answers).length}/${attempt.value.questionCount} 题，确定交卷吗？`,
@@ -52,13 +64,8 @@ async function submit() {
   );
   loading.value = true;
   try {
-    const list = attempt.value.questions.map((q) => ({
-      questionId: q.id,
-      selectedOption: answers[q.id] || null,
-    }));
-    const r = await practiceApi.submit(attempt.value.id, list);
-    result.value = r.data;
-    attempt.value = null;
+    const { data } = await practiceApi.submit(attempt.value.id, collectAnswers());
+    showResult(data);
     ElMessage.success("交卷成功，错题已自动加入复盘");
     await loadSummary();
   } finally {
@@ -66,9 +73,8 @@ async function submit() {
   }
 }
 async function review(row) {
-  const r = await practiceApi.detail(row.id);
-  result.value = r.data;
-  attempt.value = null;
+  const { data } = await practiceApi.detail(row.id);
+  showResult(data);
   tab.value = "practice";
 }
 function reset() {

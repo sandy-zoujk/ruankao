@@ -9,7 +9,7 @@ const questions = ref([]),
   visible = ref(false),
   filter = ref("all"),
   formRef = ref();
-const form = reactive({
+const newReview = () => ({
   title: "",
   content: "",
   correctAnswer: "",
@@ -17,35 +17,28 @@ const form = reactive({
   errorReason: "知识点不熟",
   chapterId: null,
 });
-const shown = computed(() =>
-  filter.value === "all"
-    ? questions.value
-    : questions.value.filter((q) =>
-        filter.value === "mastered" ? q.mastered : !q.mastered,
-      ),
-);
+const form = reactive(newReview());
+const shown = computed(() => {
+  if (filter.value === "all") return questions.value;
+  const mastered = filter.value === "mastered";
+  return questions.value.filter((question) => Boolean(question.mastered) === mastered);
+});
+
 async function load() {
   loading.value = true;
   try {
-    const [q, c] = await Promise.all([
+    const [reviews, options] = await Promise.all([
       wrongQuestionApi.list(),
       chapterApi.options(),
     ]);
-    questions.value = q.data;
-    chapters.value = c.data;
+    questions.value = reviews.data;
+    chapters.value = options.data;
   } finally {
     loading.value = false;
   }
 }
 function openCreate() {
-  Object.assign(form, {
-    title: "",
-    content: "",
-    correctAnswer: "",
-    myAnswer: "",
-    errorReason: "知识点不熟",
-    chapterId: null,
-  });
+  Object.assign(form, newReview());
   visible.value = true;
 }
 async function save() {

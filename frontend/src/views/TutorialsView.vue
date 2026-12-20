@@ -14,17 +14,17 @@ const tutorials = ref([]),
   chapter = ref(""),
   loading = ref(false);
 const chapters = computed(() => [
-  ...new Set(summary.chapters.map((x) => x.chapter)),
+  ...new Set(summary.chapters.map(({ chapter }) => chapter)),
 ]);
 async function load() {
   loading.value = true;
   try {
-    const [list, p] = await Promise.all([
+    const [list, progress] = await Promise.all([
       tutorialApi.list(chapter.value),
       tutorialApi.progress(),
     ]);
     tutorials.value = list.data;
-    Object.assign(summary, p.data);
+    Object.assign(summary, progress.data);
   } finally {
     loading.value = false;
   }
@@ -34,14 +34,18 @@ async function open(row) {
   try {
     detail.value = (await tutorialApi.detail(row.sourceId)).data;
     await nextTick();
-    const first = detail.value.sections.findIndex((s) => !s.completed);
-    document
-      .getElementById(`tutorial-${Math.max(0, first)}`)
-      ?.scrollIntoView({ behavior: "smooth" });
+    resumeReading(detail.value.sections);
   } finally {
     loading.value = false;
   }
 }
+function resumeReading(sections) {
+  const firstUnread = sections.findIndex((section) => !section.completed);
+  document
+    .getElementById(`tutorial-${Math.max(0, firstUnread)}`)
+    ?.scrollIntoView({ behavior: "smooth" });
+}
+
 async function complete(section, value) {
   await tutorialApi.setCompleted(
     detail.value.source.id,

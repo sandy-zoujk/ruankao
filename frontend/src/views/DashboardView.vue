@@ -31,8 +31,12 @@ function renderChart() {
   if (!chartRef.value || !data.value.mastery.length) return;
   chart?.dispose();
   chart = echarts.init(chartRef.value);
-  const items = data.value.mastery.slice(0, 10).reverse();
-  chart.setOption({
+  chart.setOption(masteryChart(data.value.mastery));
+}
+
+function masteryChart(mastery) {
+  const items = mastery.slice(0, 10).reverse();
+  return {
     grid: { top: 10, right: 28, bottom: 25, left: 95 },
     xAxis: {
       type: "value",
@@ -56,7 +60,7 @@ function renderChart() {
         itemStyle: { color: "#2f887c", borderRadius: 8 },
       },
     ],
-  });
+  };
 }
 
 function resize() {
