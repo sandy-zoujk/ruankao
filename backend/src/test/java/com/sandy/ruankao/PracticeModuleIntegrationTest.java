@@ -59,7 +59,13 @@ class PracticeModuleIntegrationTest {
       assertEquals(1, jdbc.queryForObject(
           "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND mastered=0 AND my_answer IS NULL",
           Integer.class, user));
-      jdbc.update("UPDATE wrong_question SET mastered=1 WHERE user_id=?", user);
+      if (round == 0) {
+        jdbc.update("UPDATE wrong_question SET mastered=1,review_count=3,next_review_date=NULL WHERE user_id=?", user);
+      } else {
+        assertEquals(3, jdbc.queryForObject(
+            "SELECT review_count FROM wrong_question WHERE user_id=? AND next_review_date=?",
+            Integer.class, user, java.time.LocalDate.now().plusDays(1)));
+      }
     }
     assertEquals(1, jdbc.queryForObject(
         "SELECT COUNT(*) FROM wrong_question WHERE user_id=?", Integer.class, user));

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
+import com.sandy.ruankao.service.GradedPaper.GradedAnswer;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -18,9 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class PracticeService {
   private static final Logger log = LoggerFactory.getLogger(PracticeService.class);
   private final JdbcTemplate jdbc;
+  private final WrongAnswerReview reviews;
 
   public PracticeService(JdbcTemplate jdbc) {
     this.jdbc = jdbc;
+    reviews = new WrongAnswerReview(jdbc);
   }
 
   public static final class Chapter {
@@ -75,23 +78,19 @@ public class PracticeService {
     PracticeAttempt.Detail attempt = findAttempt(userId, attemptId, true);
     if (attempt.submitted)
       return detail(userId, attemptId, true);
-    Map<Long, String> choices = submission.choicesByQuestion();
-    List<PracticeQuestion.Review> questions = reviewQuestions(attemptId);
-    int correct = 0;
-    for (PracticeQuestion.Review question : questions) {
-      GradedAnswer answer = new GradedAnswer(question, choices.get(question.id));
-      recordAnswer(userId, attemptId, answer);
-      if (answer.correct) correct++;
+    GradedPaper paper = new GradedPaper(reviewQuestions(attemptId), submission.choicesByQuestion());
+    LocalDate submittedOn = LocalDate.now();
+    for (GradedAnswer answer : paper.answers) {
+      recordAnswer(userId, attemptId, answer, submittedOn);
     }
-    double score = StudyRate.percent(correct, questions.size());
     jdbc.update(
         "UPDATE practice_attempt SET correct_count=?,score=?,submitted=1,submitted_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND submitted=0",
-        correct,
-        score,
+        paper.correctCount,
+        paper.score,
         attemptId,
         userId);
     PracticeAttempt.Detail result = detail(userId, attemptId, true);
-    log.info("已交卷 userId={} attemptId={} questionCount={}", userId, attemptId, questions.size());
+    log.info("已交卷 userId={} attemptId={} questionCount={}", userId, attemptId, paper.answers.size());
     return result;
   }
 
@@ -109,24 +108,12 @@ public class PracticeService {
     return ids;
   }
 
-  private static final class GradedAnswer {
-    final PracticeQuestion.Review question;
-    final String selected;
-    final boolean correct;
-
-    GradedAnswer(PracticeQuestion.Review question, String selected) {
-      this.question = question;
-      this.selected = selected;
-      this.correct = question.correctOption.equals(selected);
-    }
-  }
-
-  private void recordAnswer(Long userId, Long attemptId, GradedAnswer answer) {
+  private void recordAnswer(Long userId, Long attemptId, GradedAnswer answer, LocalDate submittedOn) {
     jdbc.update(
         "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
         answer.selected, answer.correct, attemptId, answer.question.id);
-    updateChapter(userId, answer.question.chapter, answer.correct);
-    if (!answer.correct) syncWrongQuestion(userId, answer);
+    updateChapter(userId, answer.question.chapter, answer.correct, submittedOn);
+    if (!answer.correct) reviews.schedule(userId, answer, submittedOn);
   }
 
   public PracticeAttempt.Detail detail(Long userId, Long attemptId, boolean includeAnswers) {
@@ -203,51 +190,12 @@ public class PracticeService {
         (row, index) -> new PracticeQuestion.Review(row), attemptId);
   }
 
-  private void updateChapter(Long userId, String chapter, boolean correct) {
+  private void updateChapter(Long userId, String chapter, boolean correct, LocalDate submittedOn) {
     jdbc.update(
         "UPDATE knowledge_chapter SET question_count=question_count+1,correct_count=correct_count+?,last_review_date=? WHERE user_id=? AND name=?",
         correct ? 1 : 0,
-        LocalDate.now(),
+        submittedOn,
         userId,
         chapter);
-  }
-
-  private void syncWrongQuestion(Long userId, GradedAnswer answer) {
-    // 再次答错时保留复习次数，重新安排次日复习。
-    LocalDate nextReview = LocalDate.now().plusDays(1);
-    Integer count =
-        jdbc.queryForObject(
-            "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND source_question_id=?",
-            Integer.class,
-            userId,
-            answer.question.id);
-    if (count != null && count > 0) {
-      reopenReview(userId, answer, nextReview);
-    } else {
-      addReview(userId, answer, nextReview);
-    }
-  }
-
-  private void reopenReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
-    jdbc.update(
-        "UPDATE wrong_question SET content=?,correct_answer=?,my_answer=?,error_reason='练习答错',mastered=0,next_review_date=? WHERE user_id=? AND source_question_id=?",
-        answer.question.reviewPrompt(),
-        answer.question.solution(),
-        answer.selected,
-        nextReview,
-        userId,
-        answer.question.id);
-  }
-
-  private void addReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
-    jdbc.update(
-        "INSERT INTO wrong_question(user_id,title,content,correct_answer,my_answer,error_reason,review_count,mastered,next_review_date,source_question_id) VALUES(?,?,?,?,?,'练习答错',0,0,?,?)",
-        userId,
-        "选择题：" + answer.question.questionCode,
-        answer.question.reviewPrompt(),
-        answer.question.solution(),
-        answer.selected,
-        nextReview,
-        answer.question.id);
   }
 }
