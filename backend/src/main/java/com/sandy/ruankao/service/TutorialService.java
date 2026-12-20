@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialService.java 功能：教程学习服务 */
 package com.sandy.ruankao.service;
 
 import com.sandy.ruankao.service.TutorialData.*;
@@ -67,6 +66,7 @@ public class TutorialService {
     long start = System.currentTimeMillis();
     try {
       TutorialFetchService.FetchResult result = fetcher.fetch(source.sourceUrl);
+      // 同一来源的内容即使回退到旧版，也复用已有版本，不重复生成草稿。
       List<Long> matches = jdbc.queryForList(
           "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
           Long.class, sourceId, result.hash);
@@ -265,6 +265,7 @@ public class TutorialService {
             sourceId,
             sectionKey);
     if (valid == null || valid == 0) throw new IllegalArgumentException("教程小节不存在");
+    // 进度按来源和小节标识关联，换版后标识未变的小节沿用原进度。
     Integer count =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM user_tutorial_progress WHERE user_id=? AND source_id=? AND section_key=?",

@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PlansView.vue 功能：学习计划页面 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：PlansView.vue 功能：学习计划页面 -->
 <script setup>
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";

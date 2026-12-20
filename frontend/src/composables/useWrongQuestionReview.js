@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：useWrongQuestionReview.js 功能：筛选错题与安排复习 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useWrongQuestionReview.js 功能：筛选错题与安排复习 */
 import { computed, onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { chapterApi, wrongQuestionApi } from "../api";

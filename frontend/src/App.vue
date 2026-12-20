@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：App.vue 功能：应用布局与会话 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：App.vue 功能：应用布局与会话 -->
 <script setup>
 import { clearSession, getToken, readProfile, saveProfile } from "./utils/session";
 import { computed, ref, watch } from "vue";

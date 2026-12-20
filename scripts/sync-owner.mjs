@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：sync-owner.mjs 功能：同步自写源码的著作权人 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：sync-owner.mjs 功能：同步自写源码的著作权人 */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

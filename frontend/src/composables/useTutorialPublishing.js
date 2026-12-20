@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：useTutorialPublishing.js 功能：教程同步、版本预览及发布 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useTutorialPublishing.js 功能：教程同步、版本预览及发布 */
 import { ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { adminTutorialApi } from "../api";

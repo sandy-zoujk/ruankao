@@ -1,4 +1,4 @@
--- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：schema.sql 功能：学习数据表结构
+-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：schema.sql 功能：学习数据表结构
 CREATE TABLE IF NOT EXISTS sys_user (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   username VARCHAR(30) NOT NULL,

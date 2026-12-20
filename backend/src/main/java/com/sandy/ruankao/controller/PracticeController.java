@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PracticeController.java 功能：章节练习接口 */
 package com.sandy.ruankao.controller;
 
 import com.sandy.ruankao.dto.PracticeSubmission;
@@ -50,6 +49,7 @@ public class PracticeController {
   public ApiResponse<PracticeAttempt.Detail> detail(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
       @PathVariable Long id) {
+    // 同一入口用于继续答题和交卷后复盘，只有已交卷的试卷才返回答案。
     return ApiResponse.ok(service.detail(user.getUserId(), id, true));
   }
 

@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：AdminTutorialController.java 功能：教程管理接口 */
 package com.sandy.ruankao.controller;
 
 import com.sandy.ruankao.service.TutorialData.*;
@@ -47,6 +46,7 @@ public class AdminTutorialController {
   @GetMapping("/sources/{id}/versions/{versionId}")
   public ApiResponse<Edition> preview(
       @PathVariable Long id, @PathVariable Long versionId) {
+    // 审核时按指定版本预览，避免草稿被当前发布版替代。
     return ApiResponse.ok(service.preview(id, versionId));
   }
 

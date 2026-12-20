@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：usePracticeSession.js 功能：组卷、提交答案及成绩回看 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：usePracticeSession.js 功能：组卷、提交答案及成绩回看 */
 import { availableQuestions, submissionFor } from "../utils/practice";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";

@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：AppHeader.vue 功能：页面标题和账号操作 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：AppHeader.vue 功能：页面标题和账号操作 -->
 <script setup>
 defineProps({
   title: String,

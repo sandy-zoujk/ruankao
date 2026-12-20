@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：LoginView.vue 功能：登录页面 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：LoginView.vue 功能：登录页面 -->
 <script setup>
 import { startSession } from "../utils/session";
 import software from "../../software.json";

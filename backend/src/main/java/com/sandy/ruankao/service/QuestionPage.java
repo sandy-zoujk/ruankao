@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：QuestionPage.java 功能：题库检索结果及分页信息 */
 package com.sandy.ruankao.service;
 
 import java.sql.ResultSet;

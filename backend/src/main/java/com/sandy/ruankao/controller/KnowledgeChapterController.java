@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：KnowledgeChapterController.java 功能：章节掌握度接口 */
 package com.sandy.ruankao.controller;
 
 import org.slf4j.Logger;

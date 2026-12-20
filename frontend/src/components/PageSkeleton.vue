@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PageSkeleton.vue 功能：数据加载时的行占位 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：PageSkeleton.vue 功能：数据加载时的行占位 -->
 <script setup>
 defineProps({ label: { type: String, default: "正在加载" } });
 </script>

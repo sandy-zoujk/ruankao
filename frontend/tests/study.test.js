@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：study.test.js 功能：学习流程回归测试 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：study.test.js 功能：学习流程回归测试 */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { availableQuestions, submissionFor } from "../src/utils/practice.js";

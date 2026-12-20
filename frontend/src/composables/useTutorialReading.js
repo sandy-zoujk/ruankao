@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：useTutorialReading.js 功能：定位未读小节与维护个人阅读进度 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useTutorialReading.js 功能：定位未读小节与维护个人阅读进度 */
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";

@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：MasteryChart.vue 功能：章节掌握度图 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：MasteryChart.vue 功能：章节掌握度图 -->
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { init, use } from "echarts/core";

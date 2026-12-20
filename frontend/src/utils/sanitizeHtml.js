@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：sanitizeHtml.js 功能：清洗教程正文 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：sanitizeHtml.js 功能：清洗教程正文 */
 export function sanitizeHtml(html) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const allowed = new Set([

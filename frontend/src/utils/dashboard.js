@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：dashboard.js 功能：概览数据与排版 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：dashboard.js 功能：概览数据与排版 */
 import { localPlanDate } from "./plans.js";
 
 export function weakestChapters(chapters, limit = 10) {

@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：index.js 功能：页面路由和访问权限 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：index.js 功能：页面路由和访问权限 */
 import { getToken, readProfile } from "../utils/session";
 import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";

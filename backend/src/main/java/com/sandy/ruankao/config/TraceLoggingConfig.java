@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TraceLoggingConfig.java 功能：配置请求追踪 */
 package com.sandy.ruankao.config;
 
 import com.sandy.ruankao.logging.*;

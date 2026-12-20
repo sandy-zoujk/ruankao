@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：useScreenRows.js 功能：计算可见行数 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useScreenRows.js 功能：计算可见行数 */
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 // reserved 包括顶栏、筛选区、表头和分页栏，行高与 tokens.css 保持一致。

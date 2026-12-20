@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：AppSidebar.vue 功能：模块导航 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：AppSidebar.vue 功能：模块导航 -->
 <script setup>
 import { useRoute } from "vue-router";
 import software from "../../software.json";

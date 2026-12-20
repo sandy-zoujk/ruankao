@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：EmptyState.vue 功能：空列表说明与操作入口 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：EmptyState.vue 功能：空列表说明与操作入口 -->
 <script setup>
 defineProps({ message: String, action: String });
 defineEmits(["proceed"]);

@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：ScreenPages.vue 功能：按屏分页 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：ScreenPages.vue 功能：按屏分页 -->
 <script setup>
 import { computed, ref, watch } from "vue";
 const props = defineProps({

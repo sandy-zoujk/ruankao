@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialQueries.java 功能：查询教程来源版本及阅读记录 */
 package com.sandy.ruankao.service;
 
 import com.sandy.ruankao.service.TutorialData.*;

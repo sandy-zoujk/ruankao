@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：UserAdminServiceTest.java 功能：用户管理服务测试 */
 package com.sandy.ruankao;
 
 import static org.junit.jupiter.api.Assertions.*;

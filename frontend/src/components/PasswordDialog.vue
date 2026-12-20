@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PasswordDialog.vue 功能：密码修改 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：PasswordDialog.vue 功能：密码修改 -->
 <script setup>
 import { reactive, ref } from "vue";
 import { ElMessage } from "element-plus";

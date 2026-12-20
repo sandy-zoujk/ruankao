@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：QuestionBankService.java 功能：题库管理服务 */
 package com.sandy.ruankao.service;
 
 import com.sandy.ruankao.dto.QuestionDraft;
@@ -101,6 +100,7 @@ public class QuestionBankService {
     Integer used =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM practice_answer WHERE question_id=?", Integer.class, id);
+    // 历史试卷仍需读取题干和选项，已组卷的题目只停用。
     if (used != null && used > 0) {
       setEnabled(id, false);
       return;

@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TraceIdHttpInterceptor.java 功能：传播请求标识 */
 package com.sandy.ruankao.logging;
 
 import java.io.IOException;

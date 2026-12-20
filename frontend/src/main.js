@@ -1,4 +1,4 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：main.js 功能：应用初始化 */
+/* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：main.js 功能：应用初始化 */
 import zhCn from "element-plus/es/locale/lang/zh-cn";
 import { createApp } from "vue";
 import { createPinia } from "pinia";

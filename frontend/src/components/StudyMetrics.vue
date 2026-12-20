@@ -1,4 +1,4 @@
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：StudyMetrics.vue 功能：学习指标 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：StudyMetrics.vue 功能：学习指标 -->
 <script setup>
 defineProps({ data: { type: Object, required: true } });
 </script>

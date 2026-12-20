@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：logback-spring.xml 功能：日志输出配置 -->
+<!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：logback-spring.xml 功能：日志输出配置 -->
 <configuration>
   <springProperty scope="context" name="LOG_PATH" source="logging.file.path" defaultValue="logs"/>
   <springProperty scope="context" name="MAX_SIZE" source="logging.logback.rollingpolicy.max-file-size" defaultValue="20MB"/>

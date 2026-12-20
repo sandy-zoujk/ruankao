@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：GradedPaper.java 功能：按试卷题目判分并计算成绩 */
 package com.sandy.ruankao.service;
 
 import java.util.ArrayList;

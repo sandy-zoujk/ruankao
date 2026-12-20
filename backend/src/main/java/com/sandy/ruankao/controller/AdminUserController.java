@@ -1,4 +1,3 @@
-/* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：AdminUserController.java 功能：账号管理接口 */
 package com.sandy.ruankao.controller;
 
 import com.sandy.ruankao.common.ApiResponse;
