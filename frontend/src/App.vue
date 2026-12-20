@@ -7,22 +7,12 @@ import {
 } from "./utils/session";
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
-import {
-  Calendar,
-  Collection,
-  DataAnalysis,
-  EditPen,
-  HomeFilled,
-  UserFilled,
-  DocumentChecked,
-  Management,
-  Reading,
-  Link,
-  InfoFilled,
-} from "@element-plus/icons-vue";
+import AppSidebar from "./components/AppSidebar.vue";
+import AppHeader from "./components/AppHeader.vue";
+import PasswordDialog from "./components/PasswordDialog.vue";
+import software from "../software.json";
+import "./styles/layout.css";
 import { authApi, softwareApi } from "./api";
-
 const route = useRoute();
 const router = useRouter();
 const pageTitle = computed(() => route.meta.title || "软考进阶台");
@@ -37,61 +27,13 @@ const permissionSummary = computed(
     currentUser.value.permissionSummary ||
     (isAdmin.value ? "全部权限" : "学习权限"),
 );
-const softwareInfo = reactive({
-  name: "知行软考学习与知识管理系统",
-  version: "V1.0",
-  fullName: "知行软考学习与知识管理系统 V1.0",
-  purpose: "面向信息系统项目管理师备考的学习计划、题库练习与知识管理",
-  developer: "邹军科",
-  copyright: "版权所有",
-});
+const softwareInfo = reactive({ ...software });
 const aboutVisible = ref(false);
-
-const passwordVisible = ref(false),
-  passwordLoading = ref(false),
-  passwordFormRef = ref();
-const passwordForm = reactive({
-  oldPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-});
-const passwordRules = {
-  oldPassword: [{ required: true, message: "请输入当前密码", trigger: "blur" }],
-  newPassword: [
-    { required: true, message: "请输入新密码", trigger: "blur" },
-    { min: 6, max: 50, message: "新密码长度为6-50位", trigger: "blur" },
-  ],
-  confirmPassword: [
-    {
-      validator: (_, value, callback) =>
-        value === passwordForm.newPassword
-          ? callback()
-          : callback(new Error("两次输入的新密码不一致")),
-      trigger: "blur",
-    },
-  ],
-};
-
-const baseMenus = [
-  { path: "/", label: "学习总览", icon: HomeFilled },
-  { path: "/plans", label: "学习计划", icon: Calendar },
-  { path: "/chapters", label: "章节掌握", icon: Collection },
-  { path: "/practice", label: "选择题练习", icon: DocumentChecked },
-  { path: "/tutorials", label: "在线教程", icon: Reading },
-  { path: "/wrong-questions", label: "错题复盘", icon: EditPen },
-  { path: "/calculator", label: "挣值计算", icon: DataAnalysis },
-];
-const menus = computed(() =>
-  isAdmin.value
-    ? [
-        ...baseMenus,
-        { path: "/question-bank", label: "题库管理", icon: Management },
-        { path: "/tutorial-sources", label: "教程来源", icon: Link },
-        { path: "/users", label: "用户管理", icon: UserFilled },
-      ]
-    : baseMenus,
-);
-
+const passwordVisible = ref(false);
+function returnToLogin() {
+  clearSession();
+  router.replace("/login");
+}
 async function refreshProfile() {
   const token = getToken();
   if (!token) return;
@@ -112,36 +54,8 @@ async function logout() {
   } catch (_) {
     /* 本地仍需退出 */
   }
-  clearSession();
-  router.replace("/login");
+  returnToLogin();
 }
-
-function openPasswordDialog() {
-  Object.assign(passwordForm, {
-    oldPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-  passwordVisible.value = true;
-}
-
-async function changePassword() {
-  await passwordFormRef.value.validate();
-  passwordLoading.value = true;
-  try {
-    await authApi.changePassword({
-      oldPassword: passwordForm.oldPassword,
-      newPassword: passwordForm.newPassword,
-    });
-    ElMessage.success("密码修改成功，请重新登录");
-    passwordVisible.value = false;
-    clearSession();
-    router.replace("/login");
-  } finally {
-    passwordLoading.value = false;
-  }
-}
-
 onMounted(() => {
   refreshSoftwareInfo().catch(() => {});
 });
@@ -154,114 +68,25 @@ watch(
   { immediate: true },
 );
 </script>
-
 <template>
   <router-view v-if="route.meta.public" />
-  <el-container v-else class="app-shell">
-    <el-aside width="232px" class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">软</div>
-        <div><strong>软考进阶台</strong><span>项目管理师备考</span></div>
-      </div>
-      <el-menu :default-active="route.path" router>
-        <el-menu-item
-          v-for="item in menus"
-          :key="item.path"
-          :index="item.path"
-          :title="item.label"
-          :aria-label="item.label"
-        >
-          <el-icon><component :is="item.icon" /></el-icon>
-          <span>{{ item.label }}</span>
-        </el-menu-item>
-      </el-menu>
-      <div class="exam-card">
-        <small>备考目标</small>
-        <strong>2027 上半年</strong>
-        <span>信息系统项目管理师</span>
-      </div>
-      <button class="software-meta" type="button" @click="aboutVisible = true">
-        <el-icon><InfoFilled /></el-icon>
-        <span
-          >{{ softwareInfo.name
-          }}<small>{{ softwareInfo.version }}</small></span
-        >
-      </button>
-    </el-aside>
-    <el-container>
-      <el-header class="topbar">
-        <div>
-          <span class="eyebrow">STUDY WORKSPACE</span>
-          <h1>{{ pageTitle }}</h1>
-        </div>
-        <div class="user-box">
-          <div class="user-avatar">
-            {{ username.slice(0, 1).toUpperCase() }}
-          </div>
-          <div class="user-identity">
-            <strong>{{ username }}</strong
-            ><span>{{ roleLabel }} · {{ permissionSummary }}</span>
-          </div>
-          <el-button link type="primary" @click="openPasswordDialog"
-            >修改密码</el-button
-          >
-          <el-button link type="primary" @click="logout">退出</el-button>
-        </div>
-      </el-header>
-      <el-main class="main-content"><router-view /></el-main>
-    </el-container>
-
-    <el-dialog
-      v-model="passwordVisible"
-      title="修改密码"
-      width="440px"
-      append-to-body
-    >
-      <el-form
-        ref="passwordFormRef"
-        :model="passwordForm"
-        :rules="passwordRules"
-        label-position="top"
-      >
-        <el-form-item label="当前密码" prop="oldPassword">
-          <el-input
-            v-model="passwordForm.oldPassword"
-            type="password"
-            show-password
-            autocomplete="current-password"
-          />
-        </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input
-            v-model="passwordForm.newPassword"
-            type="password"
-            show-password
-            autocomplete="new-password"
-          />
-        </el-form-item>
-        <el-form-item label="确认新密码" prop="confirmPassword">
-          <el-input
-            v-model="passwordForm.confirmPassword"
-            type="password"
-            show-password
-            autocomplete="new-password"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="passwordVisible = false">取消</el-button>
-        <el-button
-          type="primary"
-          :loading="passwordLoading"
-          @click="changePassword"
-          >确认修改</el-button
-        >
-      </template>
-    </el-dialog>
-
+  <div v-else class="app-shell">
+    <AppSidebar :admin="isAdmin" @about="aboutVisible = true" />
+    <div class="workspace">
+      <AppHeader
+        :title="pageTitle"
+        :username="username"
+        :role="roleLabel"
+        :permissions="permissionSummary"
+        @password="passwordVisible = true"
+        @logout="logout"
+      />
+      <main class="main-content"><router-view /></main>
+    </div>
+    <PasswordDialog v-model="passwordVisible" @changed="returnToLogin" />
     <el-dialog
       v-model="aboutVisible"
-      title="关于软件"
+      title="关于系统"
       width="520px"
       append-to-body
     >
@@ -289,5 +114,5 @@ watch(
         ></template
       >
     </el-dialog>
-  </el-container>
+  </div>
 </template>
