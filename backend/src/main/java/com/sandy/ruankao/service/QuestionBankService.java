@@ -34,7 +34,7 @@ public class QuestionBankService {
     this.namedJdbc = namedJdbc;
   }
 
-  public Map<String, Object> list(
+  public QuestionPage list(
       String keyword, String chapter, Boolean enabled, int page, int size) {
     page = Math.max(1, page);
     size = Math.max(1, Math.min(100, size));
@@ -55,7 +55,7 @@ public class QuestionBankService {
     Long total =
         namedJdbc.queryForObject("SELECT COUNT(*) FROM question_bank" + where, params, Long.class);
     params.addValue("limit", size).addValue("offset", (page - 1) * size);
-    List<Map<String, Object>> items =
+    List<QuestionPage.Entry> items =
         namedJdbc.query(
             "SELECT id,question_code AS questionCode,chapter,content,option_a AS optionA,option_b AS optionB,"
                 + "option_c AS optionC,option_d AS optionD,correct_option AS correctOption,explanation,enabled,created_at AS createdAt,updated_at AS updatedAt "
@@ -63,14 +63,8 @@ public class QuestionBankService {
                 + where
                 + " ORDER BY updated_at DESC,id DESC LIMIT :limit OFFSET :offset",
             params,
-            (rs, n) -> row(rs));
-    Map<String, Object> result = new LinkedHashMap<>();
-    result.put("items", items);
-    result.put("total", total);
-    result.put("page", page);
-    result.put("size", size);
-    log.debug("题库查询完成 page={} size={} count={}", page, size, items.size());
-    return result;
+            (row, index) -> new QuestionPage.Entry(row));
+    return new QuestionPage(items, total, page, size);
   }
 
   @Transactional
@@ -146,59 +140,58 @@ public class QuestionBankService {
   }
 
   @Transactional
-  public Map<String, Object> importExcel(MultipartFile file) throws Exception {
+  public ImportResult importExcel(MultipartFile file) throws Exception {
     if (file == null
         || file.isEmpty()
         || file.getOriginalFilename() == null
         || !file.getOriginalFilename().toLowerCase().endsWith(".xlsx"))
       throw new IllegalArgumentException("请上传 .xlsx 格式文件");
-    log.info("开始导入题库 sizeBytes={}", file.getSize());
-    int inserted = 0, updated = 0;
-    List<String> errors = new ArrayList<>();
-    try (Workbook wb = WorkbookFactory.create(file.getInputStream())) {
-      Sheet sheet = wb.getSheetAt(0);
-      DataFormatter fmt = new DataFormatter();
-      validateHeader(sheet, fmt);
-      for (int r = 1; r <= sheet.getLastRowNum(); r++) {
-        Row row = sheet.getRow(r);
+    ImportResult report = new ImportResult();
+    try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
+      Sheet sheet = workbook.getSheetAt(0);
+      QuestionSheet reader = new QuestionSheet(sheet);
+      for (int index = 1; index <= sheet.getLastRowNum(); index++) {
+        Row row = sheet.getRow(index);
         if (row == null) continue;
-        QuestionDraft question = readQuestion(row, fmt);
+        QuestionDraft question = reader.read(row);
         if (question.questionCode.isEmpty() && question.content.isEmpty()) continue;
         try {
           question.normalize();
-          Integer existing = jdbc.queryForObject(
-              "SELECT COUNT(*) FROM question_bank WHERE question_code=?",
-              Integer.class, question.questionCode);
-          if (existing != null && existing > 0) {
-            // 题号是导入匹配条件，保留库中原有的大小写。
-            namedJdbc.update(
-                "UPDATE question_bank SET " + QUESTION_FIELDS + " WHERE question_code=:questionCode",
-                parameters(question));
-            updated++;
-          } else {
-            insertQuestion(question);
-            inserted++;
-          }
-        } catch (Exception e) {
-          errors.add("第 " + (r + 1) + " 行：" + e.getMessage());
+          saveImported(question, report);
+        } catch (Exception error) {
+          report.errors.add("第 " + (index + 1) + " 行：" + error.getMessage());
         }
       }
     }
-    Map<String, Object> result = new LinkedHashMap<>();
-    result.put("inserted", inserted);
-    result.put("updated", updated);
-    result.put("failed", errors.size());
-    result.put("errors", errors);
-    log.info("题库导入汇总 inserted={} updated={} failed={}", inserted, updated, errors.size());
-    return result;
+    log.info("题库导入汇总 inserted={} updated={} failed={}",
+        report.inserted, report.updated, report.getFailed());
+    return report;
   }
 
-  private static void validateHeader(Sheet sheet, DataFormatter fmt) {
-    Row header = sheet.getRow(0);
-    for (int i = 0; i < HEADERS.length; i++)
-      if (header == null || !HEADERS[i].equals(fmt.formatCellValue(header.getCell(i)).trim()))
-        throw new IllegalArgumentException(
-            "Excel 表头不符合模板，第 " + (i + 1) + " 列应为“" + HEADERS[i] + "”");
+  private void saveImported(QuestionDraft question, ImportResult report) {
+    Integer existing = jdbc.queryForObject(
+        "SELECT COUNT(*) FROM question_bank WHERE question_code=?",
+        Integer.class, question.questionCode);
+    if (existing == null || existing == 0) {
+      insertQuestion(question);
+      report.inserted++;
+      return;
+    }
+    // 沿用数据库的题号匹配规则，更新时保留原题号的大小写。
+    namedJdbc.update(
+        "UPDATE question_bank SET " + QUESTION_FIELDS + " WHERE question_code=:questionCode",
+        parameters(question));
+    report.updated++;
+  }
+
+  public static final class ImportResult {
+    public int inserted;
+    public int updated;
+    public final List<String> errors = new ArrayList<>();
+
+    public int getFailed() {
+      return errors.size();
+    }
   }
 
   private static MapSqlParameterSource parameters(QuestionDraft question) {
@@ -213,45 +206,5 @@ public class QuestionBankService {
         .addValue("correctOption", question.correctOption)
         .addValue("explanation", question.explanation)
         .addValue("enabled", question.enabled);
-  }
-
-  private static QuestionDraft readQuestion(Row row, DataFormatter fmt) {
-    QuestionDraft question = new QuestionDraft();
-    question.questionCode = text(fmt, row, 0);
-    question.chapter = text(fmt, row, 1);
-    question.content = text(fmt, row, 2);
-    question.optionA = text(fmt, row, 3);
-    question.optionB = text(fmt, row, 4);
-    question.optionC = text(fmt, row, 5);
-    question.optionD = text(fmt, row, 6);
-    question.correctOption = text(fmt, row, 7);
-    question.explanation = text(fmt, row, 8);
-    question.enabled = !"否".equals(text(fmt, row, 9));
-    return question;
-  }
-
-  private static String text(DataFormatter fmt, Row row, int col) {
-    return fmt.formatCellValue(row.getCell(col)).trim();
-  }
-
-  private Map<String, Object> row(java.sql.ResultSet rs) throws java.sql.SQLException {
-    Map<String, Object> m = new LinkedHashMap<>();
-    String[] cols = {
-      "id",
-      "questionCode",
-      "chapter",
-      "content",
-      "optionA",
-      "optionB",
-      "optionC",
-      "optionD",
-      "correctOption",
-      "explanation",
-      "enabled",
-      "createdAt",
-      "updatedAt"
-    };
-    for (String c : cols) m.put(c, rs.getObject(c));
-    return m;
   }
 }

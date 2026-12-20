@@ -113,26 +113,30 @@ class PracticeModuleIntegrationTest {
   @Test
   void excelImportInsertsThenUpdatesByQuestionCode() throws Exception {
     byte[] first = workbook("EX-001", "原题干");
-    Map<String, Object> inserted =
+    QuestionBankService.ImportResult inserted =
         bank.importExcel(
             new MockMultipartFile(
                 "file",
                 "questions.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 first));
-    assertEquals(1, inserted.get("inserted"));
-    Map<String, Object> updated =
+    assertEquals(1, inserted.inserted);
+    QuestionBankService.ImportResult updated =
         bank.importExcel(
             new MockMultipartFile(
                 "file",
                 "questions.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 workbook("EX-001", "更新题干")));
-    assertEquals(1, updated.get("updated"));
+    assertEquals(1, updated.updated);
     assertEquals(
         "更新题干",
         jdbc.queryForObject(
             "SELECT content FROM question_bank WHERE question_code='EX-001'", String.class));
+    assertEquals(0, updated.getFailed());
+    assertEquals("更新题干", bank.list("EX-001", null, null, 1, 10).items.get(0).content);
+    assertEquals(0, updated.getFailed());
+    assertEquals("更新题干", bank.list("EX-001", null, null, 1, 10).items.get(0).content);
     assertTrue(bank.template().length > 1000);
   }
 

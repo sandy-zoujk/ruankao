@@ -4,6 +4,7 @@ package com.sandy.ruankao.controller;
 import com.sandy.ruankao.dto.QuestionDraft;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.service.QuestionBankService;
+import com.sandy.ruankao.service.QuestionPage;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.springframework.http.*;
@@ -21,7 +22,7 @@ public class AdminQuestionController {
   }
 
   @GetMapping
-  public ApiResponse<Map<String, Object>> list(
+  public ApiResponse<QuestionPage> list(
       @RequestParam(required = false) String keyword,
       @RequestParam(required = false) String chapter,
       @RequestParam(required = false) Boolean enabled,
@@ -67,7 +68,7 @@ public class AdminQuestionController {
   }
 
   @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ApiResponse<Map<String, Object>> importExcel(@RequestPart("file") MultipartFile file)
+  public ApiResponse<QuestionBankService.ImportResult> importExcel(@RequestPart("file") MultipartFile file)
       throws Exception {
     return ApiResponse.ok("导入完成", service.importExcel(file));
   }
