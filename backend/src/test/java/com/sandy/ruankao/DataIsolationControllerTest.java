@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
+import com.sandy.ruankao.controller.DashboardController;
 import com.sandy.ruankao.controller.KnowledgeChapterController;
 import com.sandy.ruankao.controller.StudyPlanController;
 import com.sandy.ruankao.controller.WrongQuestionController;
@@ -66,5 +67,20 @@ class DataIsolationControllerTest {
     assertEquals(100, page.get("size"));
     verify(mapper).findPage(7L, 100, 200L);
     verify(mapper).findAll(7L);
+  }
+
+  @Test
+  void dashboardUsesPersonalCountsAndRoundsOnlyOnce() {
+    StudyPlanMapper plans = mock(StudyPlanMapper.class);
+    WrongQuestionMapper wrong = mock(WrongQuestionMapper.class);
+    KnowledgeChapterMapper chapters = mock(KnowledgeChapterMapper.class);
+    DashboardController dashboard = new DashboardController(plans, chapters, wrong);
+    assertEquals(0, dashboard.dashboard(session).getData().getCompletionRate());
+    when(plans.count(7L)).thenReturn(3L);
+    when(plans.countByCompleted(7L, true)).thenReturn(2L);
+    when(wrong.countByMastered(7L, false)).thenReturn(5L);
+    assertEquals(67, dashboard.dashboard(session).getData().getCompletionRate());
+    assertEquals(5, dashboard.dashboard(session).getData().unmasteredQuestions);
+    verify(chapters, times(3)).findAll(7L);
   }
 }
