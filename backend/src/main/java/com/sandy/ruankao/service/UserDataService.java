@@ -42,7 +42,7 @@ public class UserDataService {
       int plans = jdbcTemplate.update("UPDATE study_plan SET user_id = ? WHERE user_id IS NULL", userId);
       int chapters = jdbcTemplate.update("UPDATE knowledge_chapter SET user_id = ? WHERE user_id IS NULL", userId);
       int questions = jdbcTemplate.update("UPDATE wrong_question SET user_id = ? WHERE user_id IS NULL", userId);
-      log.info("历史学习数据归属处理完成 userId={} planCount={} chapterCount={} wrongQuestionCount={}",
+      log.info("已关联历史学习记录 userId={} planCount={} chapterCount={} wrongQuestionCount={}",
           userId, plans, chapters, questions);
     }
     if (chapterMapper.count(userId) > 0) {
@@ -58,6 +58,6 @@ public class UserDataService {
       chapter.setPriority(Integer.valueOf(item[2]));
       chapterMapper.insert(chapter);
     }
-    log.info("用户学习数据初始化处理完成 userId={} chapterCount={}", userId, DEFAULT_CHAPTERS.length);
+    log.info("用户学习数据初始化成功 userId={} chapterCount={}", userId, DEFAULT_CHAPTERS.length);
   }
 }

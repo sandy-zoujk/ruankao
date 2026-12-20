@@ -42,7 +42,7 @@ public class StudyPlanController {
     plan.setId(null);
     plan.setUserId(session.getUserId());
     mapper.insert(plan);
-    log.info("学习计划新增处理完成 userId={} id={}", session.getUserId(), plan.getId());
+    log.info("已新增学习计划 userId={} id={}", session.getUserId(), plan.getId());
     return ApiResponse.ok("计划已创建", mapper.findById(plan.getId(), session.getUserId()));
   }
 
@@ -61,7 +61,7 @@ public class StudyPlanController {
     plan.setCompleted(input.getCompleted());
     plan.setNotes(input.getNotes());
     mapper.update(plan);
-    log.info("学习计划更新处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("已更新学习计划 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.ok(ApiResponse.ok("计划已更新", mapper.findById(id, session.getUserId())));
   }
 
@@ -72,7 +72,7 @@ public class StudyPlanController {
     if (mapper.findById(id, session.getUserId()) == null) return ResponseEntity.notFound().build();
     // 完成状态在 SQL 中原子取反，减少并发请求造成的状态覆盖。
     mapper.toggle(id, session.getUserId());
-    log.info("学习计划状态切换处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("已切换计划状态 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.ok(ApiResponse.ok(mapper.findById(id, session.getUserId())));
   }
 
@@ -81,7 +81,7 @@ public class StudyPlanController {
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id) {
     if (mapper.delete(id, session.getUserId()) == 0) return ResponseEntity.notFound().build();
-    log.info("学习计划删除处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("已删除学习计划 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.noContent().build();
   }
 }

@@ -63,7 +63,7 @@ public class UserAdminService {
       throw new IllegalArgumentException("系统必须至少保留一个启用的管理员");
     }
     userMapper.updateStatus(targetId, enabled);
-    log.info("账号状态调整处理完成 operatorId={} targetId={} enabled={}", operatorId, targetId, enabled);
+    log.info("账号状态已调整 operatorId={} targetId={} enabled={}", operatorId, targetId, enabled);
     return summary(userMapper.findById(targetId));
   }
 
@@ -85,7 +85,7 @@ public class UserAdminService {
       throw new IllegalArgumentException("系统必须至少保留一个启用的管理员");
     }
     userMapper.updateRole(targetId, normalizedRole);
-    log.info("用户角色调整处理完成 operatorId={} targetId={} role={}", operatorId, targetId, normalizedRole);
+    log.info("用户角色已调整 operatorId={} targetId={} role={}", operatorId, targetId, normalizedRole);
     return summary(userMapper.findById(targetId));
   }
 

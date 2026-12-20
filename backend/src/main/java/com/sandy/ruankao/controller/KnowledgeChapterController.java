@@ -61,7 +61,7 @@ public class KnowledgeChapterController {
     chapter.setId(null);
     chapter.setUserId(session.getUserId());
     mapper.insert(chapter);
-    log.info("知识章节新增处理完成 userId={} id={}", session.getUserId(), chapter.getId());
+    log.info("已新增知识章节 userId={} id={}", session.getUserId(), chapter.getId());
     return ApiResponse.ok(mapper.findById(chapter.getId(), session.getUserId()));
   }
 
@@ -82,7 +82,7 @@ public class KnowledgeChapterController {
     // 每次更新掌握情况时同步记录最后复习日期。
     chapter.setLastReviewDate(LocalDate.now());
     mapper.update(chapter);
-    log.info("知识章节更新处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("已更新知识章节 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.ok(ApiResponse.ok(mapper.findById(id, session.getUserId())));
   }
 }

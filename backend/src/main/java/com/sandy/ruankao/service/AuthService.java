@@ -53,7 +53,7 @@ public class AuthService {
     user.setTokenVersion(0);
     userMapper.insert(user);
     userDataService.provision(user.getId(), SysUser.ROLE_ADMIN.equals(user.getRole()));
-    log.info("用户注册处理完成 userId={} role={}", user.getId(), user.getRole());
+    log.info("用户注册成功 userId={} role={}", user.getId(), user.getRole());
     return user;
   }
 
@@ -110,7 +110,7 @@ public class AuthService {
       throw new IllegalArgumentException("新密码不能与当前密码相同");
     }
     userMapper.updatePassword(userId, passwordEncoder.encode(newPassword));
-    log.info("密码修改处理完成 userId={}", userId);
+    log.info("密码修改成功 userId={}", userId);
   }
 
   public Map<String, Object> sessionResult(String token, UserSession session) {

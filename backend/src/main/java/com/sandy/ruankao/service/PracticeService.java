@@ -120,13 +120,24 @@ public class PracticeService {
     final long questionId;
     final String selected;
     final boolean correct;
-    final Map<String, Object> question;
+    final String chapter;
+    final String code;
+    final String prompt;
+    final String solution;
 
     GradedAnswer(long questionId, String selected, Map<String, Object> question) {
       this.questionId = questionId;
       this.selected = selected;
-      this.question = question;
+      this.chapter = String.valueOf(question.get("chapter"));
       this.correct = Objects.equals(question.get("correctOption"), selected);
+      this.code = String.valueOf(question.get("questionCode"));
+      // 错题保留作答时的题干和解析，题库后续修改不会改写复习内容。
+      this.prompt = correct ? null : question.get("content")
+          + "\nA. " + question.get("optionA") + "\nB. " + question.get("optionB")
+          + "\nC. " + question.get("optionC") + "\nD. " + question.get("optionD");
+      String explanation = Objects.toString(question.get("explanation"), "");
+      this.solution = correct ? null : "正确答案：" + question.get("correctOption")
+          + (explanation.isEmpty() ? "" : "\n解析：" + explanation);
     }
   }
 
@@ -134,7 +145,7 @@ public class PracticeService {
     jdbc.update(
         "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
         answer.selected, answer.correct, attemptId, answer.questionId);
-    updateChapter(userId, String.valueOf(answer.question.get("chapter")), answer.correct);
+    updateChapter(userId, answer.chapter, answer.correct);
     if (!answer.correct) syncWrongQuestion(userId, answer);
   }
 
@@ -144,7 +155,7 @@ public class PracticeService {
     List<Map<String, Object>> rows = answerRows(attemptId);
     List<Map<String, Object>> questions = new ArrayList<>();
     for (Map<String, Object> row : rows) {
-      Map<String, Object> q = new LinkedHashMap<>();
+      Map<String, Object> question = new LinkedHashMap<>();
       for (String k :
           new String[] {
             "id",
@@ -156,14 +167,14 @@ public class PracticeService {
             "optionC",
             "optionD",
             "sequenceNo"
-          }) q.put(k, row.get(k));
+          }) question.put(k, row.get(k));
       if (submitted && includeAnswers) {
-        q.put("selectedOption", row.get("selectedOption"));
-        q.put("correctOption", row.get("correctOption"));
-        q.put("correct", row.get("correct"));
-        q.put("explanation", row.get("explanation"));
+        question.put("selectedOption", row.get("selectedOption"));
+        question.put("correctOption", row.get("correctOption"));
+        question.put("correct", row.get("correct"));
+        question.put("explanation", row.get("explanation"));
       }
-      questions.add(q);
+      questions.add(question);
     }
     attempt.put("questions", questions);
     log.debug("练习详情查询完成 userId={} attemptId={} questionCount={}", userId, attemptId, questions.size());
@@ -268,7 +279,6 @@ public class PracticeService {
   }
 
   private void syncWrongQuestion(Long userId, GradedAnswer answer) {
-    Map<String, Object> question = answer.question;
     // 再次答错时保留复习次数，重新安排次日复习。
     LocalDate nextReview = LocalDate.now().plusDays(1);
     Integer count =
@@ -277,41 +287,34 @@ public class PracticeService {
             Integer.class,
             userId,
             answer.questionId);
-    String content =
-        question.get("content")
-            + "\nA. "
-            + question.get("optionA")
-            + "\nB. "
-            + question.get("optionB")
-            + "\nC. "
-            + question.get("optionC")
-            + "\nD. "
-            + question.get("optionD");
-    String correct =
-        "正确答案："
-            + question.get("correctOption")
-            + (Objects.toString(question.get("explanation"), "").isEmpty()
-                ? ""
-                : "\n解析：" + question.get("explanation"));
-    if (count != null && count > 0)
-      jdbc.update(
-          "UPDATE wrong_question SET content=?,correct_answer=?,my_answer=?,error_reason='练习答错',mastered=0,next_review_date=? WHERE user_id=? AND source_question_id=?",
-          content,
-          correct,
-          answer.selected,
-          nextReview,
-          userId,
-          answer.questionId);
-    else
-      jdbc.update(
-          "INSERT INTO wrong_question(user_id,title,content,correct_answer,my_answer,error_reason,review_count,mastered,next_review_date,source_question_id) VALUES(?,?,?,?,?,'练习答错',0,0,?,?)",
-          userId,
-          "选择题：" + question.get("questionCode"),
-          content,
-          correct,
-          answer.selected,
-          nextReview,
-          answer.questionId);
+    if (count != null && count > 0) {
+      reopenReview(userId, answer, nextReview);
+    } else {
+      addReview(userId, answer, nextReview);
+    }
+  }
+
+  private void reopenReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
+    jdbc.update(
+        "UPDATE wrong_question SET content=?,correct_answer=?,my_answer=?,error_reason='练习答错',mastered=0,next_review_date=? WHERE user_id=? AND source_question_id=?",
+        answer.prompt,
+        answer.solution,
+        answer.selected,
+        nextReview,
+        userId,
+        answer.questionId);
+  }
+
+  private void addReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
+    jdbc.update(
+        "INSERT INTO wrong_question(user_id,title,content,correct_answer,my_answer,error_reason,review_count,mastered,next_review_date,source_question_id) VALUES(?,?,?,?,?,'练习答错',0,0,?,?)",
+        userId,
+        "选择题：" + answer.code,
+        answer.prompt,
+        answer.solution,
+        answer.selected,
+        nextReview,
+        answer.questionId);
   }
 
   private Boolean asBoolean(Object value) {

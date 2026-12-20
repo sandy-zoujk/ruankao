@@ -59,7 +59,7 @@ public class WrongQuestionController {
     if (question.getNextReviewDate() == null)
       question.setNextReviewDate(LocalDate.now().plusDays(1));
     mapper.insert(question);
-    log.info("错题新增处理完成 userId={} id={}", session.getUserId(), question.getId());
+    log.info("已新增错题 userId={} id={}", session.getUserId(), question.getId());
     return ResponseEntity.ok(
         ApiResponse.ok("错题已保存", mapper.findById(question.getId(), session.getUserId())));
   }
@@ -77,7 +77,8 @@ public class WrongQuestionController {
     question.setReviewCount(question.getReviewCount() + 1);
     question.setNextReviewDate(mastered ? null : LocalDate.now().plusDays(3));
     mapper.updateReview(question);
-    log.info("错题复习状态更新处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("错题复习 userId={} id={} mastered={} reviewCount={}",
+        session.getUserId(), id, mastered, question.getReviewCount());
     return ResponseEntity.ok(ApiResponse.ok(mapper.findById(id, session.getUserId())));
   }
 
@@ -86,7 +87,7 @@ public class WrongQuestionController {
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id) {
     if (mapper.delete(id, session.getUserId()) == 0) return ResponseEntity.notFound().build();
-    log.info("错题删除处理完成 userId={} id={}", session.getUserId(), id);
+    log.info("已删除错题 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.noContent().build();
   }
 }

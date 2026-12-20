@@ -24,6 +24,27 @@ class PracticeModuleIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
+  void partialSubmissionUsesWholePaperAsDenominator() {
+    long user = createUser("partial_score");
+    for (int index = 1; index <= 3; index++)
+      bank.save(null, question("PART-" + index, "A", "部分作答" + index));
+    Map<String, Object> paper = practice.create(user, "项目整合管理", 3);
+    long id = ((Number) paper.get("id")).longValue();
+    List<Long> ids = jdbc.queryForList(
+        "SELECT question_id FROM practice_answer WHERE attempt_id=?", Long.class, id);
+    List<Map<String, Object>> answers = new ArrayList<>();
+    for (Long questionId : ids.subList(0, 2)) {
+      Map<String, Object> answer = new HashMap<>();
+      answer.put("questionId", questionId);
+      answer.put("selectedOption", " a ");
+      answers.add(answer);
+    }
+    Map<String, Object> report = practice.submit(user, id, answers);
+    assertEquals(66.67, ((Number) report.get("score")).doubleValue());
+    assertEquals(66.67, ((Number) practice.stats(user).get("accuracy")).doubleValue());
+  }
+
+  @Test
   void unansweredQuestionReturnsToReviewAfterMastery() {
     long user = createUser("skip_review");
     bank.save(null, question("SKIP-01", "A", "漏答题"));
