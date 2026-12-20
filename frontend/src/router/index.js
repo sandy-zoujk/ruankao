@@ -6,6 +6,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: "/about",
+      component: () => import("../components/AboutSystem.vue"),
+      meta: { title: "关于系统" },
+    },
+    {
       path: "/login",
       component: () => import("../views/LoginView.vue"),
       meta: { title: "登录", public: true },

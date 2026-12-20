@@ -1,5 +1,5 @@
 {
-  "name": "ruankao-study-frontend",
+  "name": "ruankao-jinjietai",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -21,6 +21,8 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
     "vite": "^5.4.11"
-  }
+  },
+  "description": "软考进阶台——项目管理师备考系统 V1.0",
+  "displayName": "软考进阶台——项目管理师备考系统",
+  "displayVersion": "V1.0"
 }
-

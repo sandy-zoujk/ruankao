@@ -27,7 +27,7 @@ mybatis:
 
 app:
   software:
-    name: ${APP_SOFTWARE_NAME:知行软考学习与知识管理系统}
+    name: ${APP_SOFTWARE_NAME:软考进阶台——项目管理师备考系统}
     version: ${APP_SOFTWARE_VERSION:V1.0}
     purpose: ${APP_SOFTWARE_PURPOSE:面向信息系统项目管理师备考的学习计划、题库练习与知识管理}
     developer: ${APP_SOFTWARE_DEVELOPER:邹军科}

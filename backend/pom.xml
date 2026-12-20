@@ -15,7 +15,7 @@
     <artifactId>ruankao-study-backend</artifactId>
     <version>1.0.0</version>
     <name>ruankao-study-backend</name>
-    <description>知行软考学习计划与知识管理系统后端</description>
+    <description>软考进阶台——项目管理师备考系统 V1.0 后端</description>
 
     <properties>
         <java.version>8</java.version>
