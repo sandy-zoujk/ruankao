@@ -36,12 +36,11 @@
         WHERE w.id = #{id} AND w.user_id = #{userId}
     </select>
 
-    <select id="count" resultType="long">
-        SELECT COUNT(*) FROM wrong_question WHERE user_id = #{userId}
-    </select>
-
-    <select id="countByMastered" resultType="long">
-        SELECT COUNT(*) FROM wrong_question WHERE user_id = #{userId} AND mastered = #{mastered}
+    <select id="summarize" resultType="com.sandy.ruankao.service.StudyOverview$ReviewCounts">
+        SELECT COUNT(*) AS wrongQuestions,
+               COUNT(CASE WHEN mastered = FALSE THEN 1 END) AS unmasteredQuestions
+        FROM wrong_question
+        WHERE user_id = #{userId}
     </select>
 
     <insert id="insert" parameterType="com.sandy.ruankao.entity.WrongQuestion"

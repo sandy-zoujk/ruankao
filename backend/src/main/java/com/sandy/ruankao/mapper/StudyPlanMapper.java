@@ -2,6 +2,7 @@ package com.sandy.ruankao.mapper;
 
 import com.sandy.ruankao.entity.StudyPlan;
 import java.time.LocalDate;
+import com.sandy.ruankao.service.StudyOverview.PlanCounts;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -42,21 +43,12 @@ public interface StudyPlanMapper {
       @Param("userId") Long userId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
   /**
-   * 统计个人计划总数。
+   * 同时统计计划总数和已完成数。
    *
    * @param userId 所属用户编号
-   * @return 符合条件的计划数量
+   * @return 当前用户的计划统计
    */
-  long count(@Param("userId") Long userId);
-
-  /**
-   * 按完成状态统计个人计划。
-   *
-   * @param userId 所属用户编号
-   * @param completed 计划完成状态
-   * @return 符合条件的计划数量
-   */
-  long countByCompleted(@Param("userId") Long userId, @Param("completed") boolean completed);
+  PlanCounts summarize(@Param("userId") Long userId);
 
   /**
    * 保存计划及所属用户。

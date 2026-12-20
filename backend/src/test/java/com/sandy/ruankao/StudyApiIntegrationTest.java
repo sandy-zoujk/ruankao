@@ -94,6 +94,31 @@ class StudyApiIntegrationTest {
   }
 
   @Test
+  void overviewSeparatesCompletedPlansAndPendingReviewsByOwner() throws Exception {
+    String owner = signIn("schedule");
+    String other = signIn("independent");
+    String plan = "{\"title\":\"范围核对\",\"category\":\"范围\",\"planDate\":\"2026-10-07\"}";
+    long first = createRecord(owner, "/plans", plan);
+    createRecord(owner, "/plans", plan);
+    createRecord(other, "/plans", plan);
+    mvc.perform(patch("/plans/" + first + "/toggle").header("Authorization", owner))
+        .andExpect(status().isOk());
+    String note = "{\"title\":\"需求跟踪\",\"content\":\"范围基准\",\"errorReason\":\"记忆混淆\"}";
+    long reviewed = createRecord(owner, "/wrong-questions", note);
+    createRecord(owner, "/wrong-questions", note);
+    createRecord(other, "/wrong-questions", note);
+    mvc.perform(patch("/wrong-questions/" + reviewed + "/review").header("Authorization", owner)
+        .contentType(MediaType.APPLICATION_JSON).content("{\"mastered\":true}"))
+        .andExpect(status().isOk());
+    mvc.perform(get("/dashboard").header("Authorization", owner))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.totalPlans").value(2))
+        .andExpect(jsonPath("$.data.completedPlans").value(1))
+        .andExpect(jsonPath("$.data.completionRate").value(50))
+        .andExpect(jsonPath("$.data.wrongQuestions").value(2))
+        .andExpect(jsonPath("$.data.unmasteredQuestions").value(1));
+  }
+
+  @Test
   void questionIsGradedOnlyAfterSubmission() throws Exception {
     String admin = signIn("operator");
     String learner = signIn("learner");

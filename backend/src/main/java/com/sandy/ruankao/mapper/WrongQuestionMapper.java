@@ -2,6 +2,7 @@ package com.sandy.ruankao.mapper;
 
 import com.sandy.ruankao.entity.WrongQuestion;
 import java.time.LocalDate;
+import com.sandy.ruankao.service.StudyOverview.ReviewCounts;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -31,21 +32,12 @@ public interface WrongQuestionMapper {
   WrongQuestion findById(@Param("id") Long id, @Param("userId") Long userId);
 
   /**
-   * 统计个人错题总量。
+   * 同时统计错题总数和待掌握数。
    *
    * @param userId 所属用户编号
-   * @return 符合条件的错题数量
+   * @return 当前用户的复习统计
    */
-  long count(@Param("userId") Long userId);
-
-  /**
-   * 按掌握状态统计个人错题。
-   *
-   * @param userId 所属用户编号
-   * @param mastered 错题掌握状态
-   * @return 符合条件的错题数量
-   */
-  long countByMastered(@Param("userId") Long userId, @Param("mastered") boolean mastered);
+  ReviewCounts summarize(@Param("userId") Long userId);
 
   /**
    * 保存用户的错题记录。

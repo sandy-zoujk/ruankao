@@ -71,8 +71,8 @@ class UserPermissionIntegrationTest {
     plan.setCategory("项目管理");
     plan.setPlanDate(LocalDate.now());
     planMapper.insert(plan);
-    assertEquals(1, planMapper.count(userA.getId()));
-    assertEquals(0, planMapper.count(userB.getId()));
+    assertEquals(1, planMapper.summarize(userA.getId()).totalPlans);
+    assertEquals(0, planMapper.summarize(userB.getId()).totalPlans);
     assertNull(planMapper.findById(plan.getId(), userB.getId()));
 
     KnowledgeChapter userBChapter = chapterMapper.findAll(userB.getId()).get(0);

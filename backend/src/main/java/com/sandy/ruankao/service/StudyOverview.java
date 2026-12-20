@@ -18,12 +18,22 @@ public final class StudyOverview {
   public final List<StudyPlan> weekPlans;
   public final List<ChapterMastery> mastery;
 
-  public StudyOverview(long totalPlans, long completedPlans, long wrongQuestions,
-      long unmasteredQuestions, List<StudyPlan> weekPlans, List<KnowledgeChapter> chapters) {
-    this.totalPlans = totalPlans;
-    this.completedPlans = completedPlans;
-    this.wrongQuestions = wrongQuestions;
-    this.unmasteredQuestions = unmasteredQuestions;
+  public static final class PlanCounts {
+    public long totalPlans;
+    public long completedPlans;
+  }
+
+  public static final class ReviewCounts {
+    public long wrongQuestions;
+    public long unmasteredQuestions;
+  }
+
+  public StudyOverview(PlanCounts plans, ReviewCounts reviews,
+      List<StudyPlan> weekPlans, List<KnowledgeChapter> chapters) {
+    totalPlans = plans.totalPlans;
+    completedPlans = plans.completedPlans;
+    wrongQuestions = reviews.wrongQuestions;
+    unmasteredQuestions = reviews.unmasteredQuestions;
     this.weekPlans = weekPlans;
     mastery = chapters.stream().map(ChapterMastery::new).collect(Collectors.toList());
   }

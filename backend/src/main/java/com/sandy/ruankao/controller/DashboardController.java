@@ -41,10 +41,8 @@ public class DashboardController {
     LocalDate today = LocalDate.now();
     // 保留接口原有的闭区间，概览页只显示从今天开始的七个自然日。
     StudyOverview overview = new StudyOverview(
-        planMapper.count(userId),
-        planMapper.countByCompleted(userId, true),
-        wrongMapper.count(userId),
-        wrongMapper.countByMastered(userId, false),
+        planMapper.summarize(userId),
+        wrongMapper.summarize(userId),
         planMapper.findBetween(userId, today, today.plusDays(7)),
         chapterMapper.findAll(userId));
     log.debug("学习概览查询完成 userId={} planCount={} chapterCount={}",

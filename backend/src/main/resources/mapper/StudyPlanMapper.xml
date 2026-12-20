@@ -20,12 +20,11 @@
         ORDER BY plan_date ASC
     </select>
 
-    <select id="count" resultType="long">
-        SELECT COUNT(*) FROM study_plan WHERE user_id = #{userId}
-    </select>
-
-    <select id="countByCompleted" resultType="long">
-        SELECT COUNT(*) FROM study_plan WHERE user_id = #{userId} AND completed = #{completed}
+    <select id="summarize" resultType="com.sandy.ruankao.service.StudyOverview$PlanCounts">
+        SELECT COUNT(*) AS totalPlans,
+               COUNT(CASE WHEN completed = TRUE THEN 1 END) AS completedPlans
+        FROM study_plan
+        WHERE user_id = #{userId}
     </select>
 
     <insert id="insert" parameterType="com.sandy.ruankao.entity.StudyPlan"
