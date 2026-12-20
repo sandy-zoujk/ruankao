@@ -3,6 +3,7 @@
 import { clearSession, getToken, readProfile, saveProfile } from "./utils/session";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import software from "../software.json";
 import AppSidebar from "./components/AppSidebar.vue";
 import AppHeader from "./components/AppHeader.vue";
 import PasswordDialog from "./components/PasswordDialog.vue";
@@ -11,7 +12,7 @@ import "./styles/layout.css";
 import { authApi } from "./api";
 const route = useRoute();
 const router = useRouter();
-const pageTitle = computed(() => route.meta.title || "知行软考");
+const pageTitle = computed(() => route.meta.title || software.shortName);
 const currentUser = ref(readProfile());
 const username = computed(() => currentUser.value.username || "备考用户");
 const isAdmin = computed(() => currentUser.value.role === "ADMIN");

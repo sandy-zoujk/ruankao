@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：TutorialsView.vue 功能：在线教程页面 -->
 <script setup>
+import { displaySource } from "../utils/tutorialSource";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { useTutorialReading } from "../composables/useTutorialReading";
@@ -21,8 +22,6 @@ const {
   openTutorial,
   complete,
 } = useTutorialReading();
-const displaySource = (tutorial) =>
-  tutorial.sourceUrl?.startsWith("/notes/") ? "知行软考自编" : tutorial.sourceName;
 const cardRows = useScreenRows(273, 168);
 </script>
 <template>

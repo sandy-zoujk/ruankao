@@ -39,7 +39,7 @@ const management = [
 <template>
   <aside class="sidebar">
     <router-link class="brand" to="/">
-      <strong>软考进阶台</strong>
+      <strong>{{ software.shortName }}</strong>
       <small>项目管理师备考</small>
     </router-link>
     <nav

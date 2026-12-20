@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：TutorialSourcesView.vue 功能：教程来源页面 -->
 <script setup>
+import { displaySource } from "../utils/tutorialSource";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { useTutorialPublishing } from "../composables/useTutorialPublishing";
@@ -84,7 +85,7 @@ const {
             @proceed="edit()" /></template
         ><el-table-column prop="sourceName" label="来源" width="150"
           ><template #default="{ row }">{{
-            row.sourceUrl?.startsWith("/notes/") ? "知行软考自编" : row.sourceName
+            displaySource(row)
           }}</template></el-table-column
         ><el-table-column prop="chapter" label="章节" width="170" /><el-table-column
           prop="sourceUrl"
