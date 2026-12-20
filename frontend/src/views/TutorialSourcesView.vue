@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：TutorialSourcesView.vue 功能：教程来源页面 -->
 <script setup>
+import StudyTextField from "../components/StudyTextField.vue";
 import { useDraftDialog } from "../composables/useDraftDialog";
 import { displaySource } from "../utils/tutorialSource";
 import PageSkeleton from "../components/PageSkeleton.vue";
@@ -141,31 +142,23 @@ const {
       >
     </ScreenPages>
   </section>
-  <el-dialog v-model="formVisible" :title="form.id ? '编辑教程来源' : '添加教程来源'" width="620px"
-    ><el-form
-      ref="formRef"
-      :model="form"
-      :rules="{
-        sourceName: [{ required: true, message: '请输入来源名称' }],
-        sourceUrl: [
-          { required: true, message: '请输入 HTTPS 网址' },
-          { pattern: /^https:\/\//i, message: '必须使用 HTTPS' },
-        ],
-        chapter: [{ required: true, message: '请输入归属章节' }],
-      }"
-      label-position="top"
-      ><el-form-item label="来源名称" prop="sourceName"
-        ><el-input v-model="form.sourceName" /></el-form-item
-      ><el-form-item label="公开网页地址" prop="sourceUrl"
-        ><el-input v-model="form.sourceUrl" placeholder="https://..." /></el-form-item
-      ><el-form-item label="归属章节" prop="chapter"
-        ><el-input v-model="form.chapter" placeholder="例如：项目风险管理" /></el-form-item
-      ><el-form-item label="启用"><el-switch v-model="form.enabled" /></el-form-item></el-form
-    ><template #footer
-      ><el-button @click="formVisible = false">取消</el-button
-      ><el-button type="primary" @click="save">保存</el-button></template
-    ></el-dialog
-  >
+  <el-dialog destroy-on-close v-model="formVisible" :title="form.id ? '编辑教程来源' : '添加教程来源'" width="620px">
+    <form ref="formRef" novalidate @submit.prevent>
+      <StudyTextField v-model="form.sourceName" label="来源名称" required-message="请输入来源名称" />
+      <StudyTextField v-model="form.sourceUrl" label="公开网页地址" placeholder="https://..."
+        required-message="请输入 HTTPS 网址" pattern="[Hh][Tt][Tt][Pp][Ss]://.*" pattern-message="必须使用 HTTPS" />
+      <StudyTextField v-model="form.chapter" label="归属章节" required-message="请输入归属章节"
+        placeholder="例如：项目风险管理" />
+      <div class="study-field">
+        <span class="field-caption">启用</span>
+        <el-switch v-model="form.enabled" aria-label="启用" />
+      </div>
+    </form>
+    <template #footer>
+      <el-button @click="formVisible = false">取消</el-button>
+      <el-button type="primary" @click="save">保存</el-button>
+    </template>
+  </el-dialog>
   <el-dialog v-model="versionVisible" title="教程版本审核" width="860px"
     ><ScreenPages :key="selected?.id" :items="versions" :size="tableRows" v-slot="{ rows }">
       <el-table :data="rows"

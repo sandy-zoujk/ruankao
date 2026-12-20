@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：WrongQuestionsView.vue 功能：错题复盘页面 -->
 <script setup>
+import StudyTextField from "../components/StudyTextField.vue";
 import { useDraftDialog } from "../composables/useDraftDialog";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -16,12 +17,13 @@ const selected = ref(null);
 const detailOpen = ref(false);
 const tableRows = useScreenRows(254);
 
+const errorReasons = ["知识点不熟", "审题错误", "计算错误", "记忆混淆", "时间不足"];
 const blankWrongQuestion = () => ({
   title: "",
   content: "",
   correctAnswer: "",
   myAnswer: "",
-  errorReason: "知识点不熟",
+  errorReason: errorReasons[0],
   chapterId: null,
 });
 const { visible, formRef, form, open, submit } = useDraftDialog(blankWrongQuestion);
@@ -117,52 +119,32 @@ async function save() {
         </p>
       </div></el-dialog
     >
-    <el-dialog v-model="visible" title="录入错题" width="620px">
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="{
-          title: [{ required: true, message: '请输入标题' }],
-          content: [{ required: true, message: '请输入题目内容' }],
-          errorReason: [{ required: true, message: '请选择错误原因' }],
-        }"
-        label-position="top"
-      >
-        <el-form-item label="简短标题" prop="title"
-          ><el-input v-model="form.title" placeholder="例如：关键路径总时差计算错误"
-        /></el-form-item>
-        <el-row :gutter="16"
-          ><el-col :span="12"
-            ><el-form-item label="所属章节"
-              ><el-select v-model="form.chapterId" filterable clearable style="width: 100%"
-                ><el-option
-                  v-for="c in chapters"
-                  :key="c.id"
-                  :label="c.name"
-                  :value="c.id" /></el-select></el-form-item></el-col
-          ><el-col :span="12"
-            ><el-form-item label="错误原因" prop="errorReason"
-              ><el-select v-model="form.errorReason" style="width: 100%"
-                ><el-option
-                  v-for="x in ['知识点不熟', '审题错误', '计算错误', '记忆混淆', '时间不足']"
-                  :key="x"
-                  :label="x"
-                  :value="x" /></el-select></el-form-item></el-col
-        ></el-row>
-        <el-form-item label="题目内容" prop="content"
-          ><el-input v-model="form.content" type="textarea" :rows="3"
-        /></el-form-item>
-        <el-form-item label="我的答案"
-          ><el-input v-model="form.myAnswer" type="textarea" :rows="2"
-        /></el-form-item>
-        <el-form-item label="正确答案与解析"
-          ><el-input v-model="form.correctAnswer" type="textarea" :rows="3"
-        /></el-form-item>
-      </el-form>
-      <template #footer
-        ><el-button @click="visible = false">取消</el-button
-        ><el-button type="primary" @click="save">保存</el-button></template
-      >
+    <el-dialog destroy-on-close v-model="visible" title="录入错题" width="620px">
+      <form ref="formRef" novalidate @submit.prevent>
+        <StudyTextField v-model="form.title" label="简短标题" required-message="请输入标题"
+          placeholder="例如：关键路径总时差计算错误" />
+        <div class="study-pair">
+          <div class="study-field">
+            <span class="field-caption">所属章节</span>
+            <el-select v-model="form.chapterId" aria-label="所属章节" filterable clearable>
+              <el-option v-for="chapter in chapters" :key="chapter.id" :label="chapter.name" :value="chapter.id" />
+            </el-select>
+          </div>
+          <div class="study-field">
+            <span class="field-caption mandatory">错误原因</span>
+            <el-select v-model="form.errorReason" aria-label="错误原因">
+              <el-option v-for="reason in errorReasons" :key="reason" :label="reason" :value="reason" />
+            </el-select>
+          </div>
+        </div>
+        <StudyTextField v-model="form.content" label="题目内容" :rows="3" required-message="请输入题目内容" />
+        <StudyTextField v-model="form.myAnswer" label="我的答案" :rows="2" />
+        <StudyTextField v-model="form.correctAnswer" label="正确答案与解析" :rows="3" />
+      </form>
+      <template #footer>
+        <el-button @click="visible = false">取消</el-button>
+        <el-button type="primary" @click="save">保存</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>

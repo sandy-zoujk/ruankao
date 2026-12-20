@@ -92,31 +92,32 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
       layout="total, prev, pager, next"
     />
     <el-dialog v-model="visible" title="更新章节进度" width="500px">
-      <el-form label-position="top" class="dialog-form">
-        <el-form-item label="章节"><el-input :model-value="current.name" disabled /></el-form-item>
-        <el-form-item :label="`重要度：${priorityText(current.priority)}`"
-          ><el-select v-model="current.priority"
-            ><el-option
-              v-for="level in 5"
-              :key="level"
-              :value="level"
-              :label="priorityText(level)" /></el-select
-        ></el-form-item>
-        <el-form-item :label="`掌握度：${current.mastery}%`"
-          ><el-slider v-model="current.mastery" show-input
-        /></el-form-item>
-        <el-row :gutter="16"
-          ><el-col :span="12"
-            ><el-form-item label="累计做题"
-              ><el-input-number v-model="current.questionCount" :min="0" /></el-form-item></el-col
-          ><el-col :span="12"
-            ><el-form-item label="答对题数"
-              ><el-input-number
-                v-model="current.correctCount"
-                :min="0"
-                :max="current.questionCount" /></el-form-item></el-col
-        ></el-row>
-      </el-form>
+      <section class="dialog-form" aria-label="章节学习记录">
+        <div class="study-field">
+          <label for="chapter-name">章节</label>
+          <input id="chapter-name" :value="current.name" disabled />
+        </div>
+        <div class="study-field">
+          <label for="chapter-priority">重要度：{{ priorityText(current.priority) }}</label>
+          <el-select id="chapter-priority" v-model="current.priority">
+            <el-option v-for="level in 5" :key="level" :value="level" :label="priorityText(level)" />
+          </el-select>
+        </div>
+        <div class="study-field">
+          <span class="field-caption">掌握度：{{ current.mastery }}%</span>
+          <el-slider v-model="current.mastery" aria-label="掌握度" show-input />
+        </div>
+        <div class="study-pair">
+          <div class="study-field">
+            <label for="chapter-total">累计做题</label>
+            <el-input-number id="chapter-total" v-model="current.questionCount" :min="0" />
+          </div>
+          <div class="study-field">
+            <label for="chapter-correct">答对题数</label>
+            <el-input-number id="chapter-correct" v-model="current.correctCount" :min="0" :max="current.questionCount" />
+          </div>
+        </div>
+      </section>
       <template #footer
         ><el-button @click="visible = false">取消</el-button
         ><el-button type="primary" @click="save">保存</el-button></template

@@ -34,21 +34,23 @@ const historyRows = useScreenRows(368);
         <StudyHint as="h2" text="选择章节与题量，交卷后统一查看得分和解析。"
           >选择练习章节</StudyHint
         >
-        <el-form label-position="top" style="max-width: 520px">
-          <el-form-item label="章节"
-            ><el-select v-model="setup.chapter" clearable placeholder="全部章节" style="width: 100%"
-              ><el-option
+        <section class="paper-selection" aria-label="组卷条件">
+          <div class="study-field">
+            <label for="paper-chapter">章节</label>
+            <el-select id="paper-chapter" v-model="setup.chapter" clearable placeholder="全部章节">
+              <el-option
                 v-for="{ chapter, questionCount } in chapters"
                 :key="chapter"
-                :label="`${chapter}（${questionCount}题）`"
-                :value="chapter" /></el-select
-          ></el-form-item>
-          <el-form-item label="题量"
-            ><el-input-number v-model="setup.questionCount" :min="1" :max="100" /><span
-              class="form-tip"
-              >当前可用 {{ available }} 题</span
-            ></el-form-item
-          >
+                :label="chapter + '（' + questionCount + '题）'"
+                :value="chapter"
+              />
+            </el-select>
+          </div>
+          <div class="study-field">
+            <label for="paper-count">题量</label>
+            <el-input-number id="paper-count" v-model="setup.questionCount" :min="1" :max="100" />
+            <span class="form-tip">当前可用 {{ available }} 题</span>
+          </div>
           <el-button
             type="primary"
             :loading="loading"
@@ -56,7 +58,7 @@ const historyRows = useScreenRows(368);
             @click="start"
             >{{ setup.chapter ? "开始本章练习" : "开始综合练习" }}</el-button
           >
-        </el-form>
+        </section>
       </section>
       <div v-else-if="attempt">
         <PageSkeleton v-if="loading" label="正在读取练习结果" />

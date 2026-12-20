@@ -19,7 +19,8 @@ export function useDraftDialog(newDraft) {
     saving = draft;
     try {
       // 提供回调时 Element Plus 以 false 返回校验失败，字段提示仍由表单展示。
-      const valid = await formRef.value.validate(() => {});
+      const editor = formRef.value;
+      const valid = editor.checkValidity ? editor.checkValidity() : await editor.validate(() => {});
       if (!valid || !visible.value || form.value !== draft) return false;
       await persist(draft);
       // 请求期间可能已关闭弹窗并开始编辑另一条记录。

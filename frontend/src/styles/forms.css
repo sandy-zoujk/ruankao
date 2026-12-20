@@ -81,3 +81,72 @@ html .el-form-item__label {
   color: var(--muted);
   font-size: 14px;
 }
+
+.study-field {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 16px;
+}
+.study-field > :is(label, .field-caption) {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 400 14px/22px var(--sans);
+}
+.study-field > .mandatory::before {
+  content: "*";
+  color: var(--danger);
+  margin-right: 4px;
+}
+.study-field > :is(input, textarea) {
+  display: block;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font: 400 14px/1.5 var(--sans);
+}
+.study-field > textarea {
+  height: auto;
+  padding: 4px 10px;
+  resize: vertical;
+}
+.study-field > input::placeholder {
+  color: var(--weak);
+}
+.study-field > :is(input, textarea):focus {
+  outline: 2px solid var(--focus);
+  border-color: var(--primary);
+}
+.study-field > :is(input, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.study-field > small {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font: 400 12px/16px var(--sans);
+  color: var(--danger);
+}
+.study-pair,
+.question-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.question-identity {
+  grid-template-columns: 2fr 3fr 1fr;
+}
+@media (max-height: 700px) {
+  .el-dialog .study-field > :is(label, .field-caption) {
+    line-height: 16px;
+  }
+}
+.study-field > input:disabled {
+  background: var(--paper);
+  color: var(--weak);
+  cursor: not-allowed;
+}

@@ -4,7 +4,13 @@ import StudyHint from "../components/StudyHint.vue";
 import { reactive, ref } from "vue";
 import { calculatorApi } from "../api";
 
-const form = reactive({ pv: 100, ev: 90, ac: 110, bac: 500 });
+const amounts = [
+  { key: "pv", label: "PV 计划价值", initial: 100 },
+  { key: "ev", label: "EV 挣值", initial: 90 },
+  { key: "ac", label: "AC 实际成本", initial: 110 },
+  { key: "bac", label: "BAC 完工预算", initial: 500 },
+];
+const form = reactive(Object.fromEntries(amounts.map(({ key, initial }) => [key, initial])));
 const result = ref(null);
 const loading = ref(false);
 async function calculate() {
@@ -29,23 +35,15 @@ async function calculate() {
     <section class="calculator-layout">
       <article class="panel calculator-card">
         <div class="panel-title"><h3>基础数据</h3></div>
-        <el-form label-position="top" class="dialog-form">
-          <el-form-item label="PV 计划价值"
-            ><el-input-number v-model="form.pv" :min="0" :precision="2"
-          /></el-form-item>
-          <el-form-item label="EV 挣值"
-            ><el-input-number v-model="form.ev" :min="0" :precision="2"
-          /></el-form-item>
-          <el-form-item label="AC 实际成本"
-            ><el-input-number v-model="form.ac" :min="0" :precision="2"
-          /></el-form-item>
-          <el-form-item label="BAC 完工预算"
-            ><el-input-number v-model="form.bac" :min="0" :precision="2"
-          /></el-form-item>
-          <el-button type="primary" :loading="loading" style="width: 100%" @click="calculate"
-            >计算挣值指标</el-button
-          >
-        </el-form>
+        <section class="dialog-form" aria-label="挣值基础数据">
+          <div v-for="amount in amounts" :key="amount.key" class="study-field">
+            <label :for="amount.key">{{ amount.label }}</label>
+            <el-input-number :id="amount.key" v-model="form[amount.key]" :min="0" :precision="2" />
+          </div>
+          <el-button type="primary" :loading="loading" style="width: 100%" @click="calculate">
+            计算挣值指标
+          </el-button>
+        </section>
         <div class="formula">
           CV = EV − AC　　SV = EV − PV<br />CPI = EV ÷ AC　　SPI = EV ÷ PV<br />EAC = BAC ÷
           CPI　　VAC = BAC − EAC

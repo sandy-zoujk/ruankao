@@ -54,3 +54,15 @@ test("同一草稿不能重复提交，前一次请求完成时不关闭新弹�
   assert.equal(dialog.visible.value, true);
   assert.equal(dialog.form.value.questionCode, "C-13");
 });
+
+test("原生录入表单校验通过后才能保存，失败时保留当前题目", async () => {
+  const dialog = questionDialog();
+  dialog.open({ questionCode: "CB-1001", correctOption: "A" });
+  dialog.formRef.value = { checkValidity: () => false };
+  assert.equal(await dialog.submit(() => assert.fail()), false);
+  assert.equal(dialog.visible.value, true);
+  dialog.formRef.value.checkValidity = () => true;
+  const saved = await dialog.submit((draft) => assert.equal(draft.questionCode, "CB-1001"));
+  assert.equal(saved, true);
+  assert.equal(dialog.visible.value, false);
+});

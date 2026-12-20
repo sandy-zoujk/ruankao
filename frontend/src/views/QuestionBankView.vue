@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：QuestionBankView.vue 功能：题库管理页面 -->
 <script setup>
+import StudyTextField from "../components/StudyTextField.vue";
 import { useDraftDialog } from "../composables/useDraftDialog";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -139,51 +140,37 @@ const { uploadRef, importing, download, importFile } = useQuestionImport(reload)
       layout="total, prev, pager, next"
     />
   </section>
-  <el-dialog v-model="visible" :title="form.id ? '编辑题目' : '添加题目'" width="760px">
-    <el-form
-      ref="formRef"
-      :model="form"
-      :rules="{
-        questionCode: [{ required: true, message: '请输入题目编号' }],
-        chapter: [{ required: true, message: '请输入章节' }],
-        content: [{ required: true, message: '请输入题干' }],
-      }"
-      label-position="top"
-    >
-      <el-row :gutter="16"
-        ><el-col :span="8"
-          ><el-form-item label="题目编号" prop="questionCode"
-            ><el-input v-model="form.questionCode" /></el-form-item></el-col
-        ><el-col :span="12"
-          ><el-form-item label="章节" prop="chapter"
-            ><el-input v-model="form.chapter" /></el-form-item></el-col
-        ><el-col :span="4"
-          ><el-form-item label="启用"><el-switch v-model="form.enabled" /></el-form-item></el-col
-      ></el-row>
-      <el-form-item label="题干" prop="content"
-        ><el-input v-model="form.content" type="textarea" :rows="2"
-      /></el-form-item>
-      <el-row :gutter="16"
-        ><el-col v-for="key in optionKeys" :key="key" :span="12"
-          ><el-form-item
-            :label="`选项 ${key}`"
-            :prop="`option${key}`"
-            :rules="[{ required: true, message: `请输入选项${key}` }]"
-            ><el-input v-model="form['option' + key]" /></el-form-item></el-col
-      ></el-row>
-      <el-form-item label="正确答案"
-        ><el-radio-group v-model="form.correctOption"
-          ><el-radio-button v-for="key in optionKeys" :key="key" :value="key">{{
-            key
-          }}</el-radio-button></el-radio-group
-        ></el-form-item
-      >
-      <el-form-item label="解析"
-        ><el-input v-model="form.explanation" type="textarea" :rows="2"
-      /></el-form-item> </el-form
-    ><template #footer
-      ><el-button @click="visible = false">取消</el-button
-      ><el-button type="primary" @click="save">保存</el-button></template
-    >
+  <el-dialog destroy-on-close v-model="visible" :title="form.id ? '编辑题目' : '添加题目'" width="760px">
+    <form ref="formRef" novalidate @submit.prevent>
+      <div class="question-identity">
+        <StudyTextField v-model="form.questionCode" label="题目编号" required-message="请输入题目编号" />
+        <StudyTextField v-model="form.chapter" label="章节" required-message="请输入章节" />
+        <div class="study-field">
+          <span class="field-caption">启用</span>
+          <el-switch v-model="form.enabled" aria-label="启用" />
+        </div>
+      </div>
+      <StudyTextField v-model="form.content" label="题干" :rows="2" required-message="请输入题干" />
+      <div class="study-pair">
+        <StudyTextField
+          v-for="key in optionKeys"
+          :key="key"
+          v-model="form['option' + key]"
+          :label="'选项 ' + key"
+          :required-message="'请输入选项' + key"
+        />
+      </div>
+      <div class="study-field">
+        <span class="field-caption">正确答案</span>
+        <el-radio-group v-model="form.correctOption" aria-label="正确答案">
+          <el-radio-button v-for="key in optionKeys" :key="key" :value="key">{{ key }}</el-radio-button>
+        </el-radio-group>
+      </div>
+      <StudyTextField v-model="form.explanation" label="解析" :rows="2" />
+    </form>
+    <template #footer>
+      <el-button @click="visible = false">取消</el-button>
+      <el-button type="primary" @click="save">保存</el-button>
+    </template>
   </el-dialog>
 </template>

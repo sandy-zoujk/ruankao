@@ -61,7 +61,7 @@ h3 {
   color: var(--muted);
   gap: 12px;
 }
-.dialog-form .el-input-number {
+.dialog-form .el-input-number:not(.el-slider__input) {
   width: 100%;
 }
 .calculator-layout {
@@ -72,8 +72,8 @@ h3 {
 .calculator-card {
   padding: 20px;
 }
-.calculator-card .el-form-item {
-  margin-bottom: 16px;
+.paper-selection {
+  max-width: 520px;
 }
 .formula,
 .explanation {
