@@ -8,12 +8,12 @@ import { SVGRenderer } from "echarts/renderers";
 import { weakestChapters } from "../utils/dashboard";
 
 use([BarChart, GridComponent, TooltipComponent, SVGRenderer]);
-const props = defineProps({ chapters: Array });
+const props = defineProps({ chapters: Array, all: Boolean });
 const canvas = ref(null);
 let chart, observer;
 function draw() {
   if (!chart) return;
-  const rows = weakestChapters(props.chapters);
+  const rows = weakestChapters(props.chapters, props.all ? props.chapters.length : 10);
   const theme = getComputedStyle(canvas.value);
   const color = (name) => theme.getPropertyValue("--" + name).trim();
   chart.setOption({
@@ -32,6 +32,7 @@ function draw() {
     yAxis: {
       type: "category",
       inverse: true,
+      splitLine: { show: true, lineStyle: { color: color("paper") } },
       data: rows.map((row) => row.name),
       axisLine: { show: false },
       axisTick: { show: false },
@@ -47,20 +48,21 @@ function draw() {
     series: [
       {
         type: "bar",
-        barWidth: "48%",
-        barMaxWidth: 28,
+        barWidth: 14,
+        itemStyle: { borderRadius: 2 },
+        emphasis: { disabled: true },
         label: {
           show: true,
           position: "right",
           distance: 8,
           formatter: "{c}%",
           fontSize: 14,
-          fontFamily: color("serif"),
+          fontFamily: color("sans"),
           color: color("ink"),
         },
         data: rows.map(({ mastery }) => ({
           value: mastery,
-          itemStyle: { color: color(mastery < 60 ? "action" : "sage") },
+          itemStyle: { color: color(mastery < 60 ? "action" : "bar") },
         })),
       },
     ],
@@ -72,7 +74,7 @@ onMounted(() => {
   observer.observe(canvas.value);
   draw();
 });
-watch(() => props.chapters, draw);
+watch(() => [props.chapters, props.all], draw);
 onBeforeUnmount(() => {
   observer?.disconnect();
   chart?.dispose();
@@ -82,6 +84,7 @@ onBeforeUnmount(() => {
   <div
     ref="canvas"
     class="mastery-chart"
+    :style="{ minHeight: (all ? chapters.length : Math.min(10, chapters.length)) * 40 + 8 + 'px' }"
     role="img"
     aria-label="章节掌握度，按百分比从低到高排列"
   ></div>
