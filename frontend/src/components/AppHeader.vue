@@ -11,11 +11,30 @@ defineEmits(["password", "logout"]);
 <template>
   <header class="topbar">
     <h1>{{ title }}</h1>
-    <div class="user-box">
-      <strong>{{ username }}</strong
-      ><span :title="permissions">{{ role }}</span>
-      <button type="button" @click="$emit('password')">修改密码</button>
-      <button type="button" @click="$emit('logout')">退出</button>
-    </div>
+    <el-dropdown trigger="click" placement="bottom-end">
+      <button type="button" class="user-box" aria-label="账号菜单">
+        <span class="avatar">{{ username.slice(0, 1).toUpperCase() }}</span
+        >{{ username }}
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="m4 6 4 4 4-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+        </svg>
+      </button>
+      <template #dropdown
+        ><el-dropdown-menu>
+          <el-dropdown-item disabled :title="permissions">{{
+            role
+          }}</el-dropdown-item>
+          <el-dropdown-item divided @click="$emit('password')"
+            >修改密码</el-dropdown-item
+          >
+          <el-dropdown-item @click="$emit('logout')">退出登录</el-dropdown-item>
+        </el-dropdown-menu></template
+      >
+    </el-dropdown>
   </header>
 </template>
