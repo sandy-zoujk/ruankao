@@ -126,7 +126,7 @@ class BusinessLoggingTest {
     IllegalStateException failure = new IllegalStateException("private-sql " + url,
         new IllegalArgumentException("private-password"));
     when(fetch.fetch(url)).thenThrow(failure);
-    assertThrows(IllegalArgumentException.class, () -> new TutorialService(jdbc, fetch).sync(9L));
+    assertThrows(IllegalArgumentException.class, () -> new TutorialService(jdbc, fetch, mock(com.sandy.ruankao.service.TutorialVersions.class)).sync(9L));
     ILoggingEvent error = event("教程同步失败", Level.ERROR);
     assertTrue(error.getFormattedMessage().contains("sourceId=9"));
     assertNotNull(error.getThrowableProxy().getCause());

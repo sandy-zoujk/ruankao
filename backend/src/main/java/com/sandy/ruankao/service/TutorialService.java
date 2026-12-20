@@ -3,11 +3,8 @@ package com.sandy.ruankao.service;
 import com.sandy.ruankao.service.TutorialData.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.sql.PreparedStatement;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +16,10 @@ public class TutorialService {
   private final TutorialQueries queries;
   private final TutorialFetchService fetcher;
 
-  public TutorialService(JdbcTemplate jdbc, TutorialFetchService fetcher) {
+  private final TutorialVersions versions;
+
+  public TutorialService(JdbcTemplate jdbc, TutorialFetchService fetcher, TutorialVersions versions) {
+    this.versions = versions;
     this.jdbc = jdbc;
     this.queries = new TutorialQueries(jdbc);
     this.fetcher = fetcher;
@@ -73,21 +73,12 @@ public class TutorialService {
     long start = System.currentTimeMillis();
     try {
       TutorialFetchService.FetchResult result = fetcher.fetch(source.sourceUrl);
-      // 同一来源的内容即使回退到旧版，也复用已有版本，不重复生成草稿。
-      List<Long> matches = jdbc.queryForList(
-          "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
-          Long.class, sourceId, result.hash);
-      boolean changed = matches.isEmpty();
-      long versionId = changed ? createDraft(sourceId, result) : matches.get(0);
-      jdbc.update(
-          "UPDATE tutorial_source SET sync_status='SUCCESS',http_status=?,last_error=NULL,last_duration_ms=?,last_synced_at=CURRENT_TIMESTAMP,last_success_at=CURRENT_TIMESTAMP WHERE id=?",
-          result.httpStatus,
-          result.durationMs,
-          sourceId);
+      // 下载不占用数据库事务，草稿与所有小节必须一起提交。
+      SyncResult saved = versions.saveDraft(sourceId, result);
       log.info("教程同步成功 sourceId={} versionId={} sectionCount={} changed={} durationMs={}",
-          sourceId, versionId, result.sections.size(), changed,
+          sourceId, saved.versionId, saved.sectionCount, saved.changed,
           System.currentTimeMillis() - start);
-      return new SyncResult(versionId, changed, result);
+      return saved;
     } catch (Exception e) {
       log.error("教程同步失败 sourceId={}", sourceId,
           com.sandy.ruankao.logging.LogExceptions.withoutMessages(e));
@@ -100,65 +91,12 @@ public class TutorialService {
     }
   }
 
-  private long createDraft(Long sourceId, TutorialFetchService.FetchResult result) {
-    KeyHolder kh = new GeneratedKeyHolder();
-    jdbc.update(
-        c -> {
-          PreparedStatement ps =
-              c.prepareStatement(
-                  "INSERT INTO tutorial_version(source_id,title,summary,content_hash,status) VALUES(?,?,?,?,'DRAFT')",
-                  new String[] {"id"});
-          ps.setLong(1, sourceId);
-          ps.setString(2, result.title);
-          ps.setString(3, result.summary);
-          ps.setString(4, result.hash);
-          return ps;
-        },
-        kh);
-    long versionId = Objects.requireNonNull(kh.getKey()).longValue();
-    for (TutorialFetchService.SectionData section : result.sections) {
-      jdbc.update(
-          "INSERT INTO tutorial_section(version_id,section_key,title,content_html,sequence_no) VALUES(?,?,?,?,?)",
-          versionId,
-          section.key,
-          section.title,
-          section.html,
-          section.sequence);
-    }
-    return versionId;
-  }
-
-  @Transactional(rollbackFor = Exception.class)
   public void publish(Long sourceId, Long versionId) {
-    requirePublishable(sourceId, versionId);
-    jdbc.update(
-        "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED' AND id<>?",
-        sourceId,
-        versionId);
-    jdbc.update(
-        "UPDATE tutorial_version SET status='PUBLISHED',published_at=CURRENT_TIMESTAMP WHERE id=? AND source_id=?",
-        versionId,
-        sourceId);
-    log.info("教程发布成功 sourceId={} versionId={}", sourceId, versionId);
-  }
-
-  private void requirePublishable(Long sourceId, Long versionId) {
-    Integer count =
-        jdbc.queryForObject(
-            "SELECT COUNT(*) FROM tutorial_version WHERE id=? AND source_id=? AND status IN ('DRAFT','PUBLISHED')",
-            Integer.class,
-            versionId,
-            sourceId);
-    if (count == null || count == 0) {
-      throw new IllegalArgumentException("教程草稿不存在");
-    }
+    versions.publish(sourceId, versionId);
   }
 
   public void unpublish(Long sourceId) {
-    jdbc.update(
-        "UPDATE tutorial_version SET status='ARCHIVED' WHERE source_id=? AND status='PUBLISHED'",
-        sourceId);
-    log.info("教程下架成功 sourceId={}", sourceId);
+    versions.unpublish(sourceId);
   }
 
   public Edition preview(Long sourceId, Long versionId) {
@@ -225,46 +163,8 @@ public class TutorialService {
     return loadEdition(source, null, userId);
   }
 
-  public ReadingProgress progress(Long userId) {
-    ReadingProgress overall = new ReadingProgress();
-    Map<String, ChapterProgress> chapters = new LinkedHashMap<>();
-    // 以小节数加权，长短不同的教程不能直接平均完成率。
-    for (CatalogEntry tutorial : catalog(userId, null)) {
-      String chapter = String.valueOf(tutorial.chapter);
-      chapters.computeIfAbsent(chapter, ChapterProgress::new).include(tutorial);
-      overall.include(tutorial);
-    }
-    overall.chapters.addAll(chapters.values());
-    return overall;
-  }
-
-  public static class SectionProgress {
-    private long sectionCount;
-    private long completedCount;
-
-    void include(CatalogEntry tutorial) {
-      sectionCount += tutorial.sectionCount;
-      completedCount += tutorial.completedCount;
-    }
-
-    public long getSectionCount() { return sectionCount; }
-    public long getCompletedCount() { return completedCount; }
-
-    public double getProgress() {
-      return StudyRate.percent(completedCount, sectionCount);
-    }
-  }
-
-  public static final class ChapterProgress extends SectionProgress {
-    public final String chapter;
-
-    ChapterProgress(String chapter) {
-      this.chapter = chapter;
-    }
-  }
-
-  public static final class ReadingProgress extends SectionProgress {
-    public final List<ChapterProgress> chapters = new ArrayList<>();
+  public TutorialProgress.ReadingProgress progress(Long userId) {
+    return TutorialProgress.summarize(catalog(userId, null));
   }
 
   @Transactional(rollbackFor = Exception.class)

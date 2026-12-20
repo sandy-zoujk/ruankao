@@ -25,7 +25,7 @@ public class TutorialController {
   }
 
   @GetMapping("/progress")
-  public ApiResponse<TutorialService.ReadingProgress> progress(
+  public ApiResponse<TutorialProgress.ReadingProgress> progress(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession u) {
     return ApiResponse.ok(service.progress(u.getUserId()));
   }

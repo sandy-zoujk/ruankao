@@ -20,6 +20,32 @@ class TutorialModuleIntegrationTest {
   @Autowired TutorialFetchService fetcher;
   @Autowired TutorialService tutorials;
   @Autowired JdbcTemplate jdbc;
+  @Autowired com.sandy.ruankao.service.TutorialVersions versions;
+
+  @Test
+  @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+  void failedSectionRollsBackDraftAndAllowsRetry() throws Exception {
+    String url = "https://example.com/rollback";
+    jdbc.update("INSERT INTO tutorial_source(source_name,source_url,chapter) VALUES('教材',?,'成本')", url);
+    Long source = jdbc.queryForObject("SELECT id FROM tutorial_source WHERE source_url=?", Long.class, url);
+    try {
+      String body = String.join("", Collections.nCopies(20, "预算与成本控制"));
+      TutorialFetchService.FetchResult article =
+          fetcher.parseHtml("<article><h2>成本</h2><p>" + body + "</p></article>", url);
+      // 同一版本的小节键唯一，第二次写入触发约束异常。
+      article.sections.add(article.sections.get(0));
+      assertThrows(org.springframework.dao.DataAccessException.class,
+          () -> versions.saveDraft(source, article));
+      assertTrue(tutorials.versions(source).isEmpty());
+      article.sections.remove(1);
+      assertTrue(versions.saveDraft(source, article).changed);
+      assertEquals(1, tutorials.versions(source).get(0).sectionCount);
+    } finally {
+      jdbc.update("DELETE FROM tutorial_section WHERE version_id IN (SELECT id FROM tutorial_version WHERE source_id=?)", source);
+      jdbc.update("DELETE FROM tutorial_version WHERE source_id=?", source);
+      jdbc.update("DELETE FROM tutorial_source WHERE id=?", source);
+    }
+  }
 
   @Test
   void unchangedTutorialReusesDraft() throws Exception {
@@ -34,7 +60,7 @@ class TutorialModuleIntegrationTest {
         return parseHtml("<article><h2>风险</h2><p>" + body + "</p></article>", address);
       }
     };
-    TutorialService service = new TutorialService(jdbc, offline);
+    TutorialService service = new TutorialService(jdbc, offline, versions);
     SyncResult first = service.sync(source);
     SyncResult second = service.sync(source);
     assertEquals(true, first.changed);
