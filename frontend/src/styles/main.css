@@ -103,7 +103,6 @@ body { margin: 0; }
 .status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; }
 .status-dot.enabled { background: #3da779; box-shadow: 0 0 0 3px #e4f5ed; }
 .status-dot.disabled { background: #b1bab7; box-shadow: 0 0 0 3px #eef1f0; }
-.el-button--primary { --el-button-bg-color: #176b61; --el-button-border-color: #176b61; --el-button-hover-bg-color: #238477; --el-button-hover-border-color: #238477; }
 
 
 /* 桌面工作区：导航和标题固定，列表按可用高度分页。 */

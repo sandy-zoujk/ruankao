@@ -1,0 +1,57 @@
+:root {
+  --green: #1F5F4A;
+  --paper: #F6F4EE;
+  --white: #FFFFFF;
+  --line: #E4E0D5;
+  --ink: #1B2B26;
+  --muted: #6B7770;
+  --action: #C98A1B;
+  --sage: #7FA595;
+  --wash: #EAF1EC;
+  --radius: 4px;
+  --serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", SimSun, serif;
+  --sans: "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --gap: 16px;
+  --gutter: clamp(16px, 2.5vw, 48px);
+  --nav-width: 224px;
+  --top-height: 76px;
+  --row: 44px;
+  --el-color-primary: var(--green);
+  --el-color-primary-dark-2: #154332;
+  --el-color-primary-light-3: #39765E;
+  --el-color-primary-light-5: var(--sage);
+  --el-color-primary-light-7: #BFD3C8;
+  --el-color-primary-light-8: #D9E6DE;
+  --el-color-primary-light-9: var(--wash);
+  --el-color-success: var(--green);
+  --el-color-success-light-8: var(--el-color-primary-light-8);
+  --el-color-success-light-9: var(--wash);
+  --el-color-warning: var(--action);
+  --el-color-warning-light-9: #FCF5E6;
+  --el-color-danger: var(--ink);
+  --el-color-error: var(--ink);
+  --el-color-info: var(--muted);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-text-color-secondary: var(--muted);
+  --el-border-color: var(--line);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line);
+  --el-fill-color-light: var(--paper);
+  --el-fill-color-lighter: #FAF9F6;
+  --el-bg-color-page: var(--paper);
+  --el-font-family: var(--sans);
+  --el-font-size-small: 12px;
+  --el-font-size-extra-small: 12px;
+  --el-border-radius-base: var(--radius);
+  --el-border-radius-small: var(--radius);
+  --el-border-radius-round: var(--radius);
+  --el-border-radius-circle: var(--radius);
+  --el-box-shadow: none;
+  --el-box-shadow-light: none;
+  --el-box-shadow-dark: none;
+  --el-box-shadow-lighter: none;
+}
+@media(max-width:1320px) { :root { --nav-width: 192px; --gutter: 16px; } }
+@media(max-width:1160px) { :root { --nav-width: 68px; } }
+@media(max-height:790px) { :root { --top-height: 60px; --gap: 12px; } }
