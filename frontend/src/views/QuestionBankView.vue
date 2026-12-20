@@ -1,18 +1,17 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：QuestionBankView.vue 功能：题库管理页面 -->
 <script setup>
+import { useDraftDialog } from "../composables/useDraftDialog";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { useQuestionImport } from "../composables/useQuestionImport";
 import { optionKeys } from "../utils/practice";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
-import { reactive, ref } from "vue";
+import { reactive } from "vue";
 import { ElMessage } from "element-plus";
 import { confirmAction } from "../utils/confirmAction";
 import { questionBankApi } from "../api";
 
-const visible = ref(false);
-const formRef = ref();
 const query = reactive({ keyword: "", chapter: "", enabled: null });
 const { items, total, loading, currentPage, pageSize, reload, search } = usePagedList(
   (page) => questionBankApi.list({ ...query, ...page }),
@@ -29,20 +28,15 @@ const blankQuestion = () => ({
   explanation: "",
   enabled: true,
 });
-const form = ref(blankQuestion());
-function open(row) {
-  form.value = row ? { ...row } : blankQuestion();
-  visible.value = true;
-}
+const { visible, formRef, form, open, submit } = useDraftDialog(blankQuestion);
 
 async function save() {
-  await formRef.value.validate();
-  const question = form.value;
-  if (question.id) await questionBankApi.update(question.id, question);
-  else await questionBankApi.create(question);
-  ElMessage.success("题目已保存");
-  visible.value = false;
-  await reload();
+  const saved = await submit(async (question) => {
+    if (question.id) await questionBankApi.update(question.id, question);
+    else await questionBankApi.create(question);
+    ElMessage.success("题目已保存");
+  });
+  if (saved) await reload();
 }
 
 async function toggle(row) {

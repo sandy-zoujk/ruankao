@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：TutorialSourcesView.vue 功能：教程来源页面 -->
 <script setup>
+import { useDraftDialog } from "../composables/useDraftDialog";
 import { displaySource } from "../utils/tutorialSource";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -17,8 +18,6 @@ const versionLabels = { DRAFT: "草稿", PUBLISHED: "已发布", ARCHIVED: "已�
 const tableRows = useScreenRows(254);
 const sources = ref([]);
 const loading = ref(false);
-const formVisible = ref(false);
-const formRef = ref();
 const blankSource = () => ({
   id: null,
   sourceName: "",
@@ -26,7 +25,8 @@ const blankSource = () => ({
   chapter: "",
   enabled: true,
 });
-const form = ref(blankSource());
+const { visible: formVisible, formRef, form, open: edit, submit } = useDraftDialog(blankSource);
+
 async function load() {
   loading.value = true;
   try {
@@ -36,18 +36,13 @@ async function load() {
   }
 }
 
-function edit(row) {
-  form.value = row ? { ...row } : blankSource();
-  formVisible.value = true;
-}
-
 async function save() {
-  await formRef.value.validate();
-  if (form.value.id) await adminTutorialApi.update(form.value.id, form.value);
-  else await adminTutorialApi.create(form.value);
-  ElMessage.success("来源已保存");
-  formVisible.value = false;
-  load();
+  const saved = await submit(async (source) => {
+    if (source.id) await adminTutorialApi.update(source.id, source);
+    else await adminTutorialApi.create(source);
+    ElMessage.success("来源已保存");
+  });
+  if (saved) await load();
 }
 
 onMounted(load);

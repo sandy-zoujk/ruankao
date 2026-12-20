@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：PlansView.vue 功能：学习计划页面 -->
 <script setup>
+import { useDraftDialog } from "../composables/useDraftDialog";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { useLatestQuery } from "../composables/useLatestQuery";
@@ -20,9 +21,6 @@ const { loading, run: load } = useLatestQuery(planApi.list, ({ data }) => {
   plans.value = data;
 });
 
-const visible = ref(false);
-const editingId = ref(null);
-const formRef = ref();
 const emptyForm = () => ({
   title: "",
   category: "项目管理",
@@ -31,35 +29,24 @@ const emptyForm = () => ({
   completed: false,
   notes: "",
 });
-const form = ref(emptyForm());
+const { visible, formRef, form, open: openEdit, submit } = useDraftDialog(emptyForm);
+
 const rules = {
   title: [{ required: true, message: "请输入学习内容", trigger: "blur" }],
   category: [{ required: true, message: "请选择分类", trigger: "change" }],
   planDate: [{ required: true, message: "请选择日期", trigger: "change" }],
 };
 
-function openCreate() {
-  editingId.value = null;
-  form.value = emptyForm();
-  visible.value = true;
-}
-
-function openEdit(row) {
-  editingId.value = row.id;
-  form.value = { ...row };
-  visible.value = true;
-}
+const editingId = computed(() => form.value.id);
+const openCreate = () => openEdit();
 
 async function save() {
-  await formRef.value.validate();
-  if (editingId.value) {
-    await planApi.update(editingId.value, form.value);
-  } else {
-    await planApi.create(form.value);
-  }
-  ElMessage.success(editingId.value ? "计划已更新" : "计划已创建");
-  visible.value = false;
-  await load();
+  const saved = await submit(async (plan) => {
+    if (plan.id) await planApi.update(plan.id, plan);
+    else await planApi.create(plan);
+    ElMessage.success(plan.id ? "计划已更新" : "计划已创建");
+  });
+  if (saved) await load();
 }
 
 async function toggle(row) {

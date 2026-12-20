@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：WrongQuestionsView.vue 功能：错题复盘页面 -->
 <script setup>
+import { useDraftDialog } from "../composables/useDraftDialog";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { useWrongQuestionReview } from "../composables/useWrongQuestionReview";
@@ -15,8 +16,6 @@ const selected = ref(null);
 const detailOpen = ref(false);
 const tableRows = useScreenRows(254);
 
-const visible = ref(false);
-const formRef = ref();
 const blankWrongQuestion = () => ({
   title: "",
   content: "",
@@ -25,19 +24,17 @@ const blankWrongQuestion = () => ({
   errorReason: "知识点不熟",
   chapterId: null,
 });
-const form = ref(blankWrongQuestion());
-function openCreate() {
-  form.value = blankWrongQuestion();
-  visible.value = true;
-}
+const { visible, formRef, form, open, submit } = useDraftDialog(blankWrongQuestion);
+
+const openCreate = () => open();
 
 async function save() {
-  await formRef.value.validate();
-  const { chapterId, ...payload } = form.value;
-  await wrongQuestionApi.create(payload, chapterId);
-  ElMessage.success("错题已加入复盘清单");
-  visible.value = false;
-  load();
+  const saved = await submit(async (question) => {
+    const { chapterId, ...payload } = question;
+    await wrongQuestionApi.create(payload, chapterId);
+    ElMessage.success("错题已加入复盘清单");
+  });
+  if (saved) await load();
 }
 </script>
 
