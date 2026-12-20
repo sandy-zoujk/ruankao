@@ -61,6 +61,10 @@ test("优先显示最弱的十章，保留原章节顺序", () => {
   const chapters = Array.from({ length: 12 }, (_, i) => ({ mastery: 90 - i }));
   const visible = weakestChapters(chapters);
   assert.equal(visible.length, 10);
+  const all = weakestChapters(chapters, chapters.length);
+  assert.equal(all.length, 12);
+  assert.deepEqual(all.slice(0, 10), visible);
+  assert.equal(all[11].mastery, 90);
   assert.equal(visible[0].mastery, 79);
   assert.equal(chapters[0].mastery, 90);
 });

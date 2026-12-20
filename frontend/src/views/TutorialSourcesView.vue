@@ -105,11 +105,13 @@ const {
           ><template #default="{ row }"
             ><el-tag
               :type="
-                row.syncStatus === 'SUCCESS'
-                  ? 'success'
-                  : row.syncStatus === 'FAILED'
-                    ? 'danger'
-                    : 'info'
+                row.sourceUrl?.startsWith('/notes/')
+                  ? 'info'
+                  : row.syncStatus === 'SUCCESS'
+                    ? 'success'
+                    : row.syncStatus === 'FAILED'
+                      ? 'danger'
+                      : 'info'
               "
               >{{
                 row.sourceUrl?.startsWith("/notes/")

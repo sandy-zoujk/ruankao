@@ -97,7 +97,7 @@ html .el-select-dropdown__item.is-selected {
   font-weight: 600;
 }
 html .el-overlay {
-  background: rgba(31, 35, 41, 0.32);
+  background: var(--overlay);
 }
 html .el-tag--success {
   background: var(--el-color-success-light-9);
@@ -108,4 +108,21 @@ html .el-dialog__header {
 }
 html .el-radio-button__inner {
   border-radius: var(--radius);
+}
+
+html .el-tag--danger {
+  background: var(--el-color-danger-light-9);
+  color: var(--danger);
+}
+html .el-button.is-link.is-disabled {
+  color: var(--disabled);
+}
+html .el-dropdown-menu__item.is-disabled {
+  opacity: 1;
+}
+html .el-dialog .el-form-item__label {
+  font-weight: 400;
+}
+html .el-radio-button__inner {
+  font-weight: 400;
 }

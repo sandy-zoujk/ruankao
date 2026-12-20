@@ -12,6 +12,7 @@ html .el-table .el-table__cell {
 html .el-table th.el-table__cell {
   font-size: 12px;
   font-weight: 600;
+  height: 40px;
 }
 html .el-table .cell {
   padding: 0 12px;
@@ -26,13 +27,6 @@ html .el-table .el-link__inner {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-html
-  .el-table--striped
-  .el-table__body
-  tr.el-table__row--striped
-  td.el-table__cell {
-  background: var(--white);
-}
 html .el-pagination {
   margin-top: 12px;
   justify-content: flex-end;
@@ -46,9 +40,6 @@ html .el-pagination .el-pager li.is-active {
   border-radius: var(--radius);
 }
 
-html .el-table th.el-table__cell {
-  height: 40px;
-}
 html .el-table {
   --el-table-border-color: var(--line);
   --el-table-text-color: var(--ink);

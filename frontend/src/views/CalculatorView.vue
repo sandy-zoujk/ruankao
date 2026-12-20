@@ -42,12 +42,7 @@ async function calculate() {
           <el-form-item label="BAC 完工预算"
             ><el-input-number v-model="form.bac" :min="0" :precision="2"
           /></el-form-item>
-          <el-button
-            type="primary"
-            size="large"
-            :loading="loading"
-            style="width: 100%"
-            @click="calculate"
+          <el-button type="primary" :loading="loading" style="width: 100%" @click="calculate"
             >计算挣值指标</el-button
           >
         </el-form>
@@ -88,7 +83,7 @@ async function calculate() {
             ><small>{{ result.vac >= 0 ? "预计有预算结余" : "预计超过预算" }}</small>
           </div>
         </div>
-        <div v-else class="empty">填写左侧数据并计算挣值指标</div>
+        <div v-else class="empty">核对左侧预算、成本和挣值后，点击“计算挣值指标”。</div>
       </article>
     </section>
   </div>

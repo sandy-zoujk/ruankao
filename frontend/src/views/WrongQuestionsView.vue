@@ -112,7 +112,7 @@ async function save() {
     </ScreenPages>
 
     <el-dialog v-model="detailOpen" title="错题详情" width="640px"
-      ><div v-if="selected" style="padding: 8px 28px">
+      ><div v-if="selected" style="padding: 8px 16px">
         <p class="question-body"><strong>题目：</strong>{{ selected.content }}</p>
         <p class="question-body"><strong>我的答案：</strong>{{ selected.myAnswer || "未记录" }}</p>
         <p class="question-body">

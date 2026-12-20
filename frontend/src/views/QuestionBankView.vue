@@ -130,7 +130,9 @@ const { uploadRef, importing, download, importFile } = useQuestionImport(reload)
       ><el-table-column label="操作" width="210"
         ><template #default="{ row }"
           ><el-button link type="primary" @click="open(row)">编辑</el-button
-          ><el-button link @click="toggle(row)">{{ row.enabled ? "停用" : "启用" }}</el-button
+          ><el-button link :type="row.enabled ? 'danger' : 'primary'" @click="toggle(row)">{{
+            row.enabled ? "停用" : "启用"
+          }}</el-button
           ><el-button link type="danger" @click="remove(row)">删除</el-button></template
         ></el-table-column
       ></el-table

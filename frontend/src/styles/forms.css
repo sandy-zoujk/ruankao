@@ -12,7 +12,7 @@ html .el-button--small {
   height: 28px;
   font-size: 12px;
 }
-html .el-button:not(.is-disabled):hover {
+html .el-button:not(.el-button--primary, .is-disabled, .is-link, .is-text):hover {
   color: var(--primary);
   border-color: var(--primary);
 }

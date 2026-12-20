@@ -155,6 +155,7 @@ function switchMode(value) {
         </div>
 
         <el-form
+          hide-required-asterisk
           label-position="top"
           v-if="mode === 'login'"
           ref="loginFormRef"
@@ -185,6 +186,7 @@ function switchMode(value) {
         </el-form>
 
         <el-form
+          hide-required-asterisk
           label-position="top"
           v-else
           ref="registerFormRef"

@@ -136,7 +136,13 @@ async function updateRole(row) {
           {{ row.enabled ? "已启用" : "已停用" }}
         </template>
       </el-table-column>
-      <el-table-column prop="createdAt" label="注册时间" min-width="180" />
+      <el-table-column prop="createdAt" label="注册时间" min-width="180"
+        ><template #default="{ row }">{{
+          String(row.createdAt || "—")
+            .replace("T", " ")
+            .slice(0, 19)
+        }}</template></el-table-column
+      >
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" :disabled="row.defaultAdmin" @click="updateRole(row)">{{

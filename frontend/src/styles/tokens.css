@@ -23,9 +23,9 @@
   --radius: 6px;
   --panel-radius: 8px;
   --tag-radius: 4px;
+  --overlay: rgba(31, 35, 41, 0.32);
   --floating: 0 4px 16px rgba(31, 35, 41, 0.12);
-  --sans: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue",
-    sans-serif;
+  --sans: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
   --gap: 16px;
   --gutter: 24px;
   --nav-width: 220px;
