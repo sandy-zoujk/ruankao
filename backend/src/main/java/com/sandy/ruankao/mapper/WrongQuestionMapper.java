@@ -1,6 +1,7 @@
 package com.sandy.ruankao.mapper;
 
 import com.sandy.ruankao.entity.WrongQuestion;
+import java.time.LocalDate;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -55,12 +56,16 @@ public interface WrongQuestionMapper {
   int insert(WrongQuestion question);
 
   /**
-   * 更新复习结果和下次复习时间。
+   * 主动复习时在同一条更新语句内累计次数并记录下一次复习日期。
    *
-   * @param question 包含用户编号的错题
+   * @param id 错题编号
+   * @param userId 所属用户编号
+   * @param mastered 是否已掌握
+   * @param nextReviewDate 已掌握时为空
    * @return 受影响的行数
    */
-  int updateReview(WrongQuestion question);
+  int updateReview(@Param("id") Long id, @Param("userId") Long userId,
+      @Param("mastered") boolean mastered, @Param("nextReviewDate") LocalDate nextReviewDate);
 
   /**
    * 仅移除当前用户的错题。

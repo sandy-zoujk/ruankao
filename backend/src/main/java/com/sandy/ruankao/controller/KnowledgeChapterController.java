@@ -2,14 +2,11 @@ package com.sandy.ruankao.controller;
 
 import com.sandy.ruankao.common.PageResult;
 import com.sandy.ruankao.common.PageRequest;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.config.AuthInterceptor;
 import com.sandy.ruankao.entity.KnowledgeChapter;
-import com.sandy.ruankao.mapper.KnowledgeChapterMapper;
 import com.sandy.ruankao.service.AuthService;
-import java.time.LocalDate;
+import com.sandy.ruankao.service.ChapterStudyService;
 import java.util.List;
 import javax.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -23,11 +20,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/chapters")
 public class KnowledgeChapterController {
-  private static final Logger log = LoggerFactory.getLogger(KnowledgeChapterController.class);
-  private final KnowledgeChapterMapper mapper;
+  private final ChapterStudyService study;
 
-  public KnowledgeChapterController(KnowledgeChapterMapper mapper) {
-    this.mapper = mapper;
+  public KnowledgeChapterController(ChapterStudyService study) {
+    this.study = study;
   }
 
   @GetMapping
@@ -35,29 +31,20 @@ public class KnowledgeChapterController {
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "10") int size) {
-    PageRequest request = new PageRequest(page, size);
-    Long userId = session.getUserId();
-    List<KnowledgeChapter> chapters = mapper.findPage(userId, request.size, request.offset());
-    return ApiResponse.ok(new PageResult<>(chapters, mapper.count(userId), request));
+    return ApiResponse.ok(study.progress(session.getUserId(), new PageRequest(page, size)));
   }
 
   @GetMapping("/options")
   public ApiResponse<List<KnowledgeChapter>> options(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session) {
-    List<KnowledgeChapter> items = mapper.findAll(session.getUserId());
-    log.debug("知识章节查询完成 userId={} count={}", session.getUserId(), items.size());
-    return ApiResponse.ok(items);
+    return ApiResponse.ok(study.chapterOptions(session.getUserId()));
   }
 
   @PostMapping
   public ApiResponse<KnowledgeChapter> create(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @Valid @RequestBody KnowledgeChapter chapter) {
-    chapter.setId(null);
-    chapter.setUserId(session.getUserId());
-    mapper.insert(chapter);
-    log.info("已新增知识章节 userId={} id={}", session.getUserId(), chapter.getId());
-    return ApiResponse.ok(mapper.findById(chapter.getId(), session.getUserId()));
+    return ApiResponse.ok(study.addChapter(session.getUserId(), chapter));
   }
 
   @PutMapping("/{id}")
@@ -65,21 +52,6 @@ public class KnowledgeChapterController {
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id,
       @Valid @RequestBody KnowledgeChapter input) {
-    KnowledgeChapter chapter = mapper.findById(id, session.getUserId());
-    if (chapter == null) {
-      return ResponseEntity.notFound().build();
-    }
-    // 仅复制允许修改的业务字段，防止请求体覆盖数据库主键。
-    chapter.setName(input.getName());
-    chapter.setCategory(input.getCategory());
-    chapter.setPriority(input.getPriority());
-    chapter.setMastery(input.getMastery());
-    chapter.setQuestionCount(input.getQuestionCount());
-    chapter.setCorrectCount(input.getCorrectCount());
-    // 每次更新掌握情况时同步记录最后复习日期。
-    chapter.setLastReviewDate(LocalDate.now());
-    mapper.update(chapter);
-    log.info("已更新知识章节 userId={} id={}", session.getUserId(), id);
-    return ResponseEntity.ok(ApiResponse.ok(mapper.findById(id, session.getUserId())));
+    return ResponseEntity.of(study.recordProgress(session.getUserId(), id, input).map(ApiResponse::ok));
   }
 }

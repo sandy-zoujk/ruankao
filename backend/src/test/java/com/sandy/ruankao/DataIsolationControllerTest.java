@@ -13,6 +13,8 @@ import com.sandy.ruankao.mapper.KnowledgeChapterMapper;
 import com.sandy.ruankao.mapper.StudyPlanMapper;
 import com.sandy.ruankao.mapper.WrongQuestionMapper;
 import com.sandy.ruankao.service.AuthService;
+import com.sandy.ruankao.service.StudyPlanService;
+import com.sandy.ruankao.service.ChapterStudyService;
 import java.util.Collections;
 import com.sandy.ruankao.common.PageResult;
 import org.junit.jupiter.api.Test;
@@ -31,7 +33,7 @@ class DataIsolationControllerTest {
     StudyPlanMapper mapper = mock(StudyPlanMapper.class);
     when(mapper.findAll(7L)).thenReturn(Collections.emptyList());
 
-    new StudyPlanController(mapper).list(session);
+    new StudyPlanController(new StudyPlanService(mapper)).list(session);
 
     verify(mapper).findAll(7L);
     verifyNoMoreInteractions(mapper);
@@ -43,7 +45,8 @@ class DataIsolationControllerTest {
     KnowledgeChapterMapper chapterMapper = mock(KnowledgeChapterMapper.class);
     when(chapterMapper.findById(99L, 7L)).thenReturn(null);
 
-    WrongQuestionController controller = new WrongQuestionController(questionMapper, chapterMapper);
+    WrongQuestionController controller = new WrongQuestionController(
+        new ChapterStudyService(chapterMapper, questionMapper));
     WrongQuestion question = new WrongQuestion();
 
     assertThrows(IllegalArgumentException.class, () -> controller.create(session, question, 99L));
@@ -56,7 +59,8 @@ class DataIsolationControllerTest {
     when(mapper.findPage(7L, 100, 200L)).thenReturn(Collections.emptyList());
     when(mapper.count(7L)).thenReturn(14L);
     when(mapper.findAll(7L)).thenReturn(Collections.emptyList());
-    KnowledgeChapterController controller = new KnowledgeChapterController(mapper);
+    KnowledgeChapterController controller = new KnowledgeChapterController(
+        new ChapterStudyService(mapper, mock(WrongQuestionMapper.class)));
 
     PageResult<?> page = controller.list(session, 3, 500).getData();
     controller.options(session);

@@ -52,9 +52,9 @@
                #{chapter.id}, #{reviewCount}, #{mastered}, #{nextReviewDate})
     </insert>
 
-    <update id="updateReview" parameterType="com.sandy.ruankao.entity.WrongQuestion">
+    <update id="updateReview">
         UPDATE wrong_question
-        SET review_count = #{reviewCount}, mastered = #{mastered}, next_review_date = #{nextReviewDate}
+        SET review_count = review_count + 1, mastered = #{mastered}, next_review_date = #{nextReviewDate}
         WHERE id = #{id} AND user_id = #{userId}
     </update>
 

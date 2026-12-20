@@ -1,6 +1,5 @@
 package com.sandy.ruankao.service;
 
-import com.sandy.ruankao.entity.WrongQuestion;
 import java.time.LocalDate;
 
 /**
@@ -17,9 +16,7 @@ public final class ReviewSchedule {
     return answeredOn.plusDays(1);
   }
 
-  public static void recordReview(WrongQuestion question, boolean mastered, LocalDate reviewedOn) {
-    question.setMastered(mastered);
-    question.setReviewCount(question.getReviewCount() + 1);
-    question.setNextReviewDate(mastered ? null : reviewedOn.plusDays(RETRY_DAYS));
+  public static LocalDate afterReview(boolean mastered, LocalDate reviewedOn) {
+    return mastered ? null : reviewedOn.plusDays(RETRY_DAYS);
   }
 }
