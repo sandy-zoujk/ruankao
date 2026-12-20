@@ -1,5 +1,6 @@
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.dto.QuestionDraft;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.service.QuestionBankService;
 import java.nio.charset.StandardCharsets;
@@ -29,13 +30,13 @@ public class AdminQuestionController {
   }
 
   @PostMapping
-  public ApiResponse<Map<String, Object>> create(@RequestBody Map<String, Object> body) {
+  public ApiResponse<QuestionDraft> create(@RequestBody QuestionDraft body) {
     return ApiResponse.ok("题目已创建", service.save(null, body));
   }
 
   @PutMapping("/{id}")
-  public ApiResponse<Map<String, Object>> update(
-      @PathVariable Long id, @RequestBody Map<String, Object> body) {
+  public ApiResponse<QuestionDraft> update(
+      @PathVariable Long id, @RequestBody QuestionDraft body) {
     return ApiResponse.ok("题目已更新", service.save(id, body));
   }
 

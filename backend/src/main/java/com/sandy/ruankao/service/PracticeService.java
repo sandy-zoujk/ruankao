@@ -1,5 +1,6 @@
 package com.sandy.ruankao.service;
 
+import com.sandy.ruankao.dto.PracticeSubmission;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.sql.PreparedStatement;
@@ -64,16 +65,15 @@ public class PracticeService {
 
   @Transactional
   public Map<String, Object> submit(
-      Long userId, Long attemptId, List<Map<String, Object>> submittedAnswers) {
+      Long userId, Long attemptId, PracticeSubmission submission) {
     Map<String, Object> attempt = findAttempt(userId, attemptId, true);
     if (Boolean.TRUE.equals(asBoolean(attempt.get("submitted"))))
       return detail(userId, attemptId, true);
-    Map<Long, String> choices = readChoices(submittedAnswers);
-    List<Map<String, Object>> questions = answerRows(attemptId);
+    Map<Long, String> choices = submission.choicesByQuestion();
+    List<PracticeQuestion> questions = answerRows(attemptId);
     int correct = 0;
-    for (Map<String, Object> question : questions) {
-      long questionId = ((Number) question.get("id")).longValue();
-      GradedAnswer answer = new GradedAnswer(questionId, choices.get(questionId), question);
+    for (PracticeQuestion question : questions) {
+      GradedAnswer answer = new GradedAnswer(question, choices.get(question.id));
       recordAnswer(userId, attemptId, answer);
       if (answer.correct) correct++;
     }
@@ -103,79 +103,32 @@ public class PracticeService {
     return ids;
   }
 
-  private Map<Long, String> readChoices(List<Map<String, Object>> submittedAnswers) {
-    Map<Long, String> choices = new HashMap<>();
-    if (submittedAnswers != null)
-      for (Map<String, Object> answer : submittedAnswers) {
-        Long questionId = Long.valueOf(String.valueOf(answer.get("questionId")));
-        String option = Objects.toString(answer.get("selectedOption"), "").trim().toUpperCase();
-        if (!option.isEmpty() && !option.matches("[A-D]"))
-          throw new IllegalArgumentException("答案只能是 A、B、C 或 D");
-        choices.put(questionId, option.isEmpty() ? null : option);
-      }
-    return choices;
-  }
-
   private static final class GradedAnswer {
-    final long questionId;
+    final PracticeQuestion question;
     final String selected;
     final boolean correct;
-    final String chapter;
-    final String code;
-    final String prompt;
-    final String solution;
 
-    GradedAnswer(long questionId, String selected, Map<String, Object> question) {
-      this.questionId = questionId;
+    GradedAnswer(PracticeQuestion question, String selected) {
+      this.question = question;
       this.selected = selected;
-      this.chapter = String.valueOf(question.get("chapter"));
-      this.correct = Objects.equals(question.get("correctOption"), selected);
-      this.code = String.valueOf(question.get("questionCode"));
-      // 错题保留作答时的题干和解析，题库后续修改不会改写复习内容。
-      this.prompt = correct ? null : question.get("content")
-          + "\nA. " + question.get("optionA") + "\nB. " + question.get("optionB")
-          + "\nC. " + question.get("optionC") + "\nD. " + question.get("optionD");
-      String explanation = Objects.toString(question.get("explanation"), "");
-      this.solution = correct ? null : "正确答案：" + question.get("correctOption")
-          + (explanation.isEmpty() ? "" : "\n解析：" + explanation);
+      this.correct = question.correctOption.equals(selected);
     }
   }
 
   private void recordAnswer(Long userId, Long attemptId, GradedAnswer answer) {
     jdbc.update(
         "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
-        answer.selected, answer.correct, attemptId, answer.questionId);
-    updateChapter(userId, answer.chapter, answer.correct);
+        answer.selected, answer.correct, attemptId, answer.question.id);
+    updateChapter(userId, answer.question.chapter, answer.correct);
     if (!answer.correct) syncWrongQuestion(userId, answer);
   }
 
   public Map<String, Object> detail(Long userId, Long attemptId, boolean includeAnswers) {
     Map<String, Object> attempt = findAttempt(userId, attemptId, false);
     boolean submitted = Boolean.TRUE.equals(asBoolean(attempt.get("submitted")));
-    List<Map<String, Object>> rows = answerRows(attemptId);
     List<Map<String, Object>> questions = new ArrayList<>();
-    for (Map<String, Object> row : rows) {
-      Map<String, Object> question = new LinkedHashMap<>();
-      for (String k :
-          new String[] {
-            "id",
-            "questionCode",
-            "chapter",
-            "content",
-            "optionA",
-            "optionB",
-            "optionC",
-            "optionD",
-            "sequenceNo"
-          }) question.put(k, row.get(k));
-      if (submitted && includeAnswers) {
-        question.put("selectedOption", row.get("selectedOption"));
-        question.put("correctOption", row.get("correctOption"));
-        question.put("correct", row.get("correct"));
-        question.put("explanation", row.get("explanation"));
-      }
-      questions.add(question);
-    }
+    for (PracticeQuestion question : answerRows(attemptId))
+      questions.add(question.visibleFields(submitted && includeAnswers));
     attempt.put("questions", questions);
     log.debug("练习详情查询完成 userId={} attemptId={} questionCount={}", userId, attemptId, questions.size());
     return attempt;
@@ -243,29 +196,10 @@ public class PracticeService {
     return list.get(0);
   }
 
-  private List<Map<String, Object>> answerRows(Long attemptId) {
+  private List<PracticeQuestion> answerRows(Long attemptId) {
     return jdbc.query(
         "SELECT q.id,q.question_code AS questionCode,q.chapter,q.content,q.option_a AS optionA,q.option_b AS optionB,q.option_c AS optionC,q.option_d AS optionD,q.correct_option AS correctOption,q.explanation,a.sequence_no AS sequenceNo,a.selected_option AS selectedOption,a.correct FROM practice_answer a JOIN question_bank q ON q.id=a.question_id WHERE a.attempt_id=? ORDER BY a.sequence_no",
-        (rs, n) -> {
-          Map<String, Object> m = new LinkedHashMap<>();
-          for (String c :
-              new String[] {
-                "id",
-                "questionCode",
-                "chapter",
-                "content",
-                "optionA",
-                "optionB",
-                "optionC",
-                "optionD",
-                "correctOption",
-                "explanation",
-                "sequenceNo",
-                "selectedOption",
-                "correct"
-              }) m.put(c, rs.getObject(c));
-          return m;
-        },
+        (rs, n) -> new PracticeQuestion(rs),
         attemptId);
   }
 
@@ -286,7 +220,7 @@ public class PracticeService {
             "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND source_question_id=?",
             Integer.class,
             userId,
-            answer.questionId);
+            answer.question.id);
     if (count != null && count > 0) {
       reopenReview(userId, answer, nextReview);
     } else {
@@ -297,24 +231,24 @@ public class PracticeService {
   private void reopenReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
     jdbc.update(
         "UPDATE wrong_question SET content=?,correct_answer=?,my_answer=?,error_reason='练习答错',mastered=0,next_review_date=? WHERE user_id=? AND source_question_id=?",
-        answer.prompt,
-        answer.solution,
+        answer.question.reviewPrompt(),
+        answer.question.solution(),
         answer.selected,
         nextReview,
         userId,
-        answer.questionId);
+        answer.question.id);
   }
 
   private void addReview(Long userId, GradedAnswer answer, LocalDate nextReview) {
     jdbc.update(
         "INSERT INTO wrong_question(user_id,title,content,correct_answer,my_answer,error_reason,review_count,mastered,next_review_date,source_question_id) VALUES(?,?,?,?,?,'练习答错',0,0,?,?)",
         userId,
-        "选择题：" + answer.code,
-        answer.prompt,
-        answer.solution,
+        "选择题：" + answer.question.questionCode,
+        answer.question.reviewPrompt(),
+        answer.question.solution(),
         answer.selected,
         nextReview,
-        answer.questionId);
+        answer.question.id);
   }
 
   private Boolean asBoolean(Object value) {

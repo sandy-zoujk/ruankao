@@ -1,0 +1,75 @@
+package com.sandy.ruankao;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sandy.ruankao.service.AuthService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+@SpringBootTest(properties =
+    "spring.datasource.url=jdbc:h2:mem:study_api;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE")
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class StudyApiIntegrationTest {
+  @Autowired MockMvc mvc;
+  @Autowired AuthService auth;
+  @Autowired ObjectMapper json;
+
+  private String signIn(String name) {
+    auth.register(name, "Study123!", name);
+    return "Bearer " + auth.login(name, "Study123!").get("token");
+  }
+
+  @Test
+  void questionIsGradedOnlyAfterSubmission() throws Exception {
+    String admin = signIn("admin");
+    String learner = signIn("learner");
+    String draft = "{\"questionCode\":\" TEST-1 \",\"chapter\":\"成本\",\"content\":\"成本指标\","
+        + "\"optionA\":\"PV\",\"optionB\":\"AC\",\"optionC\":\"EV\",\"optionD\":\"BAC\","
+        + "\"correctOption\":\" b \",\"enabled\":true,\"updatedAt\":\"ignored\"}";
+    mvc.perform(post("/admin/questions").header("Authorization", learner)
+        .contentType(MediaType.APPLICATION_JSON).content(draft))
+        .andExpect(status().isForbidden());
+    mvc.perform(post("/admin/questions").header("Authorization", admin)
+        .contentType(MediaType.APPLICATION_JSON).content(draft))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.questionCode").value("TEST-1"))
+        .andExpect(jsonPath("$.data.enabled").value(true))
+        .andExpect(jsonPath("$.data.correctOption").value("B"))
+        .andExpect(jsonPath("$.data.updatedAt").doesNotHaveJsonPath());
+
+    String response = mvc.perform(post("/practice/attempts").header("Authorization", learner)
+        .contentType(MediaType.APPLICATION_JSON).content("{\"chapter\":\"成本\",\"questionCount\":1}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.questions[0].optionB").value("AC"))
+        .andExpect(jsonPath("$.data.questions[0].correctOption").doesNotHaveJsonPath())
+        .andExpect(jsonPath("$.data.questions[0].explanation").doesNotHaveJsonPath())
+        .andReturn().getResponse().getContentAsString();
+    JsonNode attempt = json.readTree(response).get("data");
+    long questionId = attempt.at("/questions/0/id").asLong();
+    mvc.perform(post("/practice/attempts/{id}/submit", attempt.get("id").asLong())
+        .header("Authorization", learner).contentType(MediaType.APPLICATION_JSON)
+        .content("{\"answers\":[{\"questionId\":" + questionId + ",\"selectedOption\":\"b\"}]}"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.score").value(100.0))
+        .andExpect(jsonPath("$.data.questions[0].correctOption").value("B"))
+        .andExpect(jsonPath("$.data.questions[0].selectedOption").value("B"));
+  }
+
+  @Test
+  void emptyReadingProgressKeepsCountsAndChapterList() throws Exception {
+    mvc.perform(get("/tutorials/progress").header("Authorization", signIn("reader")))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.sectionCount").value(0))
+        .andExpect(jsonPath("$.data.completedCount").value(0))
+        .andExpect(jsonPath("$.data.progress").value(0.0))
+        .andExpect(jsonPath("$.data.chapters").isArray())
+        .andExpect(jsonPath("$.data.chapters").isEmpty());
+  }
+}

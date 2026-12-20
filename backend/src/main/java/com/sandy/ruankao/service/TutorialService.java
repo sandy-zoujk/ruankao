@@ -205,7 +205,7 @@ public class TutorialService {
     return v;
   }
 
-  public List<Map<String, Object>> catalog(Long userId, String chapter) {
+  public List<CatalogEntry> catalog(Long userId, String chapter) {
     log.debug("查询教程目录");
     String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND s.chapter=?";
     Object[] args =
@@ -215,25 +215,37 @@ public class TutorialService {
             + condition
             + " GROUP BY s.id,s.source_name,s.source_url,s.chapter,v.id,v.title,v.summary,v.published_at ORDER BY s.chapter,v.published_at DESC",
         args,
-        (rs, n) -> {
-          Map<String, Object> m = new LinkedHashMap<>();
-          for (String c :
-              new String[] {
-                "sourceId",
-                "sourceName",
-                "sourceUrl",
-                "chapter",
-                "versionId",
-                "title",
-                "summary",
-                "publishedAt",
-                "sectionCount",
-                "completedCount"
-              }) m.put(c, rs.getObject(c));
-          long total = rs.getLong("sectionCount"), done = rs.getLong("completedCount");
-          m.put("progress", StudyRate.percent(done, total));
-          return m;
-        });
+        (rs, n) -> new CatalogEntry(rs));
+  }
+
+  public static final class CatalogEntry {
+    public final long sourceId;
+    public final String sourceName;
+    public final String sourceUrl;
+    public final String chapter;
+    public final long versionId;
+    public final String title;
+    public final String summary;
+    public final Object publishedAt;
+    public final long sectionCount;
+    public final long completedCount;
+
+    private CatalogEntry(java.sql.ResultSet row) throws java.sql.SQLException {
+      sourceId = row.getLong("sourceId");
+      sourceName = row.getString("sourceName");
+      sourceUrl = row.getString("sourceUrl");
+      chapter = row.getString("chapter");
+      versionId = row.getLong("versionId");
+      title = row.getString("title");
+      summary = row.getString("summary");
+      publishedAt = row.getObject("publishedAt");
+      sectionCount = row.getLong("sectionCount");
+      completedCount = row.getLong("completedCount");
+    }
+
+    public double getProgress() {
+      return StudyRate.percent(completedCount, sectionCount);
+    }
   }
 
   public Map<String, Object> detail(Long userId, Long sourceId) {
@@ -249,44 +261,46 @@ public class TutorialService {
     return v;
   }
 
-  public Map<String, Object> progress(Long userId) {
-    log.debug("查询教程进度");
-    SectionProgress overall = new SectionProgress();
-    Map<String, SectionProgress> chapters = new LinkedHashMap<>();
-    // 按当前发布的小节数加权，不能直接平均各教程的百分比。
-    for (Map<String, Object> tutorial : catalog(userId, null)) {
-      String chapter = String.valueOf(tutorial.get("chapter"));
-      chapters.computeIfAbsent(chapter, key -> new SectionProgress()).include(tutorial);
+  public ReadingProgress progress(Long userId) {
+    ReadingProgress overall = new ReadingProgress();
+    Map<String, ChapterProgress> chapters = new LinkedHashMap<>();
+    // 以小节数加权，长短不同的教程不能直接平均完成率。
+    for (CatalogEntry tutorial : catalog(userId, null)) {
+      String chapter = String.valueOf(tutorial.chapter);
+      chapters.computeIfAbsent(chapter, ChapterProgress::new).include(tutorial);
       overall.include(tutorial);
     }
-    List<Map<String, Object>> breakdown = new ArrayList<>();
-    chapters.forEach((chapter, totals) -> {
-      Map<String, Object> row = new LinkedHashMap<>();
-      row.put("chapter", chapter);
-      row.putAll(totals.summary());
-      breakdown.add(row);
-    });
-    Map<String, Object> result = overall.summary();
-    result.put("chapters", breakdown);
-    return result;
+    overall.chapters.addAll(chapters.values());
+    return overall;
   }
 
-  private static final class SectionProgress {
-    long total;
-    long completed;
+  public static class SectionProgress {
+    private long sectionCount;
+    private long completedCount;
 
-    void include(Map<String, Object> tutorial) {
-      total += ((Number) tutorial.get("sectionCount")).longValue();
-      completed += ((Number) tutorial.get("completedCount")).longValue();
+    void include(CatalogEntry tutorial) {
+      sectionCount += tutorial.sectionCount;
+      completedCount += tutorial.completedCount;
     }
 
-    Map<String, Object> summary() {
-      Map<String, Object> result = new LinkedHashMap<>();
-      result.put("sectionCount", total);
-      result.put("completedCount", completed);
-      result.put("progress", StudyRate.percent(completed, total));
-      return result;
+    public long getSectionCount() { return sectionCount; }
+    public long getCompletedCount() { return completedCount; }
+
+    public double getProgress() {
+      return StudyRate.percent(completedCount, sectionCount);
     }
+  }
+
+  public static final class ChapterProgress extends SectionProgress {
+    public final String chapter;
+
+    ChapterProgress(String chapter) {
+      this.chapter = chapter;
+    }
+  }
+
+  public static final class ReadingProgress extends SectionProgress {
+    public final List<ChapterProgress> chapters = new ArrayList<>();
   }
 
   @Transactional

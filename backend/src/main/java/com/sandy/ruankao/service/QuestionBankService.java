@@ -1,5 +1,6 @@
 package com.sandy.ruankao.service;
 
+import com.sandy.ruankao.dto.QuestionDraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.io.ByteArrayOutputStream;
@@ -72,26 +73,26 @@ public class QuestionBankService {
   }
 
   @Transactional
-  public Map<String, Object> save(Long id, Map<String, Object> input) {
-    Map<String, Object> question = normalize(input);
+  public QuestionDraft save(Long id, QuestionDraft question) {
+    question.normalize();
     if (id == null) {
       insertQuestion(question);
     } else {
       int changed = namedJdbc.update(
           "UPDATE question_bank SET question_code=:questionCode," + QUESTION_FIELDS + " WHERE id=:id",
-          new MapSqlParameterSource(question).addValue("id", id));
+          parameters(question).addValue("id", id));
       if (changed == 0) throw new IllegalArgumentException("题目不存在");
     }
     log.info("题目已保存 questionId={} created={}", id, id == null);
     return question;
   }
 
-  private void insertQuestion(Map<String, Object> question) {
+  private void insertQuestion(QuestionDraft question) {
     namedJdbc.update(
         "INSERT INTO question_bank(question_code,chapter,content,option_a,option_b,option_c,"
             + "option_d,correct_option,explanation,enabled) VALUES(:questionCode,:chapter,"
             + ":content,:optionA,:optionB,:optionC,:optionD,:correctOption,:explanation,:enabled)",
-        question);
+        parameters(question));
   }
 
   public void setEnabled(Long id, boolean enabled) {
@@ -159,19 +160,18 @@ public class QuestionBankService {
       for (int r = 1; r <= sheet.getLastRowNum(); r++) {
         Row row = sheet.getRow(r);
         if (row == null) continue;
-        Map<String, Object> question = readQuestion(row, fmt);
-        if (String.valueOf(question.get("questionCode")).trim().isEmpty()
-            && String.valueOf(question.get("content")).trim().isEmpty()) continue;
+        QuestionDraft question = readQuestion(row, fmt);
+        if (question.questionCode.isEmpty() && question.content.isEmpty()) continue;
         try {
-          question = normalize(question);
+          question.normalize();
           Integer existing = jdbc.queryForObject(
               "SELECT COUNT(*) FROM question_bank WHERE question_code=?",
-              Integer.class, question.get("questionCode"));
+              Integer.class, question.questionCode);
           if (existing != null && existing > 0) {
             // 题号是导入匹配条件，保留库中原有的大小写。
             namedJdbc.update(
                 "UPDATE question_bank SET " + QUESTION_FIELDS + " WHERE question_code=:questionCode",
-                question);
+                parameters(question));
             updated++;
           } else {
             insertQuestion(question);
@@ -199,48 +199,37 @@ public class QuestionBankService {
             "Excel 表头不符合模板，第 " + (i + 1) + " 列应为“" + HEADERS[i] + "”");
   }
 
-  private static Map<String, Object> readQuestion(Row row, DataFormatter fmt) {
-    Map<String, Object> question = new LinkedHashMap<>();
-    question.put("questionCode", text(fmt, row, 0));
-    question.put("chapter", text(fmt, row, 1));
-    question.put("content", text(fmt, row, 2));
-    question.put("optionA", text(fmt, row, 3));
-    question.put("optionB", text(fmt, row, 4));
-    question.put("optionC", text(fmt, row, 5));
-    question.put("optionD", text(fmt, row, 6));
-    question.put("correctOption", text(fmt, row, 7));
-    question.put("explanation", text(fmt, row, 8));
-    question.put("enabled", !"否".equals(text(fmt, row, 9)));
+  private static MapSqlParameterSource parameters(QuestionDraft question) {
+    return new MapSqlParameterSource()
+        .addValue("questionCode", question.questionCode)
+        .addValue("chapter", question.chapter)
+        .addValue("content", question.content)
+        .addValue("optionA", question.optionA)
+        .addValue("optionB", question.optionB)
+        .addValue("optionC", question.optionC)
+        .addValue("optionD", question.optionD)
+        .addValue("correctOption", question.correctOption)
+        .addValue("explanation", question.explanation)
+        .addValue("enabled", question.enabled);
+  }
+
+  private static QuestionDraft readQuestion(Row row, DataFormatter fmt) {
+    QuestionDraft question = new QuestionDraft();
+    question.questionCode = text(fmt, row, 0);
+    question.chapter = text(fmt, row, 1);
+    question.content = text(fmt, row, 2);
+    question.optionA = text(fmt, row, 3);
+    question.optionB = text(fmt, row, 4);
+    question.optionC = text(fmt, row, 5);
+    question.optionD = text(fmt, row, 6);
+    question.correctOption = text(fmt, row, 7);
+    question.explanation = text(fmt, row, 8);
+    question.enabled = !"否".equals(text(fmt, row, 9));
     return question;
   }
 
   private static String text(DataFormatter fmt, Row row, int col) {
     return fmt.formatCellValue(row.getCell(col)).trim();
-  }
-
-  private static String required(Map<String, Object> question, String key, String label) {
-    String value = Objects.toString(question.get(key), "").trim();
-    if (value.isEmpty()) throw new IllegalArgumentException(label + "不能为空");
-    return value;
-  }
-
-  private Map<String, Object> normalize(Map<String, Object> input) {
-    Map<String, Object> question = new LinkedHashMap<>();
-    question.put("questionCode", required(input, "questionCode", "题目编号"));
-    question.put("chapter", required(input, "chapter", "章节"));
-    question.put("content", required(input, "content", "题干"));
-    question.put("optionA", required(input, "optionA", "选项A"));
-    question.put("optionB", required(input, "optionB", "选项B"));
-    question.put("optionC", required(input, "optionC", "选项C"));
-    question.put("optionD", required(input, "optionD", "选项D"));
-    String answer = required(input, "correctOption", "正确答案").toUpperCase();
-    if (!answer.matches("[A-D]")) throw new IllegalArgumentException("正确答案只能是 A、B、C 或 D");
-    question.put("correctOption", answer);
-    question.put("explanation", Objects.toString(input.get("explanation"), "").trim());
-    question.put(
-        "enabled",
-        input.get("enabled") == null || Boolean.parseBoolean(String.valueOf(input.get("enabled"))));
-    return question;
   }
 
   private Map<String, Object> row(java.sql.ResultSet rs) throws java.sql.SQLException {

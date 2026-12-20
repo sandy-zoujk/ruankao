@@ -1,7 +1,11 @@
 package com.sandy.ruankao;
 
+import com.sandy.ruankao.dto.QuestionDraft;
+import com.sandy.ruankao.dto.PracticeSubmission;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sandy.ruankao.dto.QuestionDraft;
+import com.sandy.ruankao.dto.PracticeSubmission;
 import com.sandy.ruankao.service.PracticeService;
 import com.sandy.ruankao.service.QuestionBankService;
 import java.io.ByteArrayOutputStream;
@@ -32,13 +36,10 @@ class PracticeModuleIntegrationTest {
     long id = ((Number) paper.get("id")).longValue();
     List<Long> ids = jdbc.queryForList(
         "SELECT question_id FROM practice_answer WHERE attempt_id=?", Long.class, id);
-    List<Map<String, Object>> answers = new ArrayList<>();
-    for (Long questionId : ids.subList(0, 2)) {
-      Map<String, Object> answer = new HashMap<>();
-      answer.put("questionId", questionId);
-      answer.put("selectedOption", " a ");
-      answers.add(answer);
-    }
+    PracticeSubmission answers = new PracticeSubmission();
+    answers.answers = new ArrayList<>();
+    for (Long questionId : ids.subList(0, 2))
+      answers.answers.add(new PracticeSubmission.Answer(questionId, " a "));
     Map<String, Object> report = practice.submit(user, id, answers);
     assertEquals(66.67, ((Number) report.get("score")).doubleValue());
     assertEquals(66.67, ((Number) practice.stats(user).get("accuracy")).doubleValue());
@@ -50,7 +51,7 @@ class PracticeModuleIntegrationTest {
     bank.save(null, question("SKIP-01", "A", "漏答题"));
     for (int round = 0; round < 2; round++) {
       long id = ((Number) practice.create(user, "项目整合管理", 1).get("id")).longValue();
-      Map<String, Object> result = practice.submit(user, id, Collections.emptyList());
+      Map<String, Object> result = practice.submit(user, id, new PracticeSubmission());
       assertEquals(0.0, ((Number) result.get("score")).doubleValue());
       assertEquals(1, jdbc.queryForObject(
           "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND mastered=0 AND my_answer IS NULL",
@@ -77,13 +78,10 @@ class PracticeModuleIntegrationTest {
     assertEquals(2, questions.size());
     assertFalse(questions.get(0).containsKey("correctOption"));
 
-    List<Map<String, Object>> answers = new ArrayList<>();
-    for (Map<String, Object> q : questions) {
-      Map<String, Object> a = new HashMap<>();
-      a.put("questionId", q.get("id"));
-      a.put("selectedOption", "D");
-      answers.add(a);
-    }
+    PracticeSubmission answers = new PracticeSubmission();
+    answers.answers = new ArrayList<>();
+    for (Map<String, Object> question : questions)
+      answers.answers.add(new PracticeSubmission.Answer(((Number) question.get("id")).longValue(), "D"));
     Map<String, Object> result =
         practice.submit(userId, ((Number) attempt.get("id")).longValue(), answers);
     int firstCorrect = ((Number) result.get("correctCount")).intValue();
@@ -138,19 +136,19 @@ class PracticeModuleIntegrationTest {
     return jdbc.queryForObject("SELECT id FROM sys_user WHERE username=?", Long.class, name);
   }
 
-  private Map<String, Object> question(String code, String answer, String content) {
-    Map<String, Object> q = new HashMap<>();
-    q.put("questionCode", code);
-    q.put("chapter", "项目整合管理");
-    q.put("content", content);
-    q.put("optionA", "A项");
-    q.put("optionB", "B项");
-    q.put("optionC", "C项");
-    q.put("optionD", "D项");
-    q.put("correctOption", answer);
-    q.put("explanation", "解析");
-    q.put("enabled", true);
-    return q;
+  private QuestionDraft question(String code, String answer, String content) {
+    QuestionDraft draft = new QuestionDraft();
+    draft.questionCode = code;
+    draft.chapter = "项目整合管理";
+    draft.content = content;
+    draft.optionA = "A项";
+    draft.optionB = "B项";
+    draft.optionC = "C项";
+    draft.optionD = "D项";
+    draft.correctOption = answer;
+    draft.explanation = "解析";
+    draft.enabled = true;
+    return draft;
   }
 
   private byte[] workbook(String code, String content) throws Exception {

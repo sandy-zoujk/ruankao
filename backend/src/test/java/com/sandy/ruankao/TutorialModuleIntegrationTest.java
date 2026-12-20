@@ -86,14 +86,16 @@ class TutorialModuleIntegrationTest {
     section(v1, "stable-b", "第二节", 2);
     tutorials.publish(source, v1);
     tutorials.setCompleted(userA, source, "stable-a", true);
-    assertEquals(50.0, ((Number) tutorials.progress(userA).get("progress")).doubleValue());
-    assertEquals(0.0, ((Number) tutorials.progress(userB).get("progress")).doubleValue());
+    assertEquals(50.0, tutorials.progress(userA).getProgress());
+    assertEquals(1, tutorials.progress(userA).chapters.get(0).getCompletedCount());
+    assertEquals(2, tutorials.catalog(userA, "项目风险管理").get(0).sectionCount);
+    assertEquals(0.0, tutorials.progress(userB).getProgress());
     long v2 = version(source, "hash-two", "DRAFT");
     section(v2, "stable-a", "第一节", 1);
     section(v2, "stable-b", "第二节", 2);
     section(v2, "new-c", "新增小节", 3);
     tutorials.publish(source, v2);
-    assertEquals(33.33, ((Number) tutorials.progress(userA).get("progress")).doubleValue());
+    assertEquals(33.33, tutorials.progress(userA).getProgress());
     assertEquals(3, ((List<?>) tutorials.detail(userA, source).get("sections")).size());
   }
 

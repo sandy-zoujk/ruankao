@@ -1,5 +1,6 @@
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.dto.PracticeSubmission;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.config.AuthInterceptor;
 import com.sandy.ruankao.service.AuthService;
@@ -37,10 +38,8 @@ public class PracticeController {
   public ApiResponse<Map<String, Object>> submit(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
       @PathVariable Long id,
-      @RequestBody Map<String, Object> body) {
-    @SuppressWarnings("unchecked")
-    List<Map<String, Object>> answers = (List<Map<String, Object>>) body.get("answers");
-    return ApiResponse.ok("交卷成功", service.submit(user.getUserId(), id, answers));
+      @RequestBody PracticeSubmission submission) {
+    return ApiResponse.ok("交卷成功", service.submit(user.getUserId(), id, submission));
   }
 
   @GetMapping("/attempts/{id}")

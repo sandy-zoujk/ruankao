@@ -17,14 +17,14 @@ public class TutorialController {
   }
 
   @GetMapping
-  public ApiResponse<List<Map<String, Object>>> list(
+  public ApiResponse<List<TutorialService.CatalogEntry>> list(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession u,
       @RequestParam(required = false) String chapter) {
     return ApiResponse.ok(service.catalog(u.getUserId(), chapter));
   }
 
   @GetMapping("/progress")
-  public ApiResponse<Map<String, Object>> progress(
+  public ApiResponse<TutorialService.ReadingProgress> progress(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession u) {
     return ApiResponse.ok(service.progress(u.getUserId()));
   }
