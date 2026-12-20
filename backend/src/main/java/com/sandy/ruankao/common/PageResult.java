@@ -2,7 +2,11 @@ package com.sandy.ruankao.common;
 
 import java.util.List;
 
-/** 按实际生效的页码和页长返回列表。 */
+/**
+ * 按实际生效的页码和页长返回列表。
+ *
+ * @author zoujunke
+ */
 public final class PageResult<T> {
   public final List<T> items;
   public final long total;

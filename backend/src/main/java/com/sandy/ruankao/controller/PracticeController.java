@@ -33,7 +33,9 @@ public class PracticeController {
   public ApiResponse<PracticeAttempt.Detail> create(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
       @RequestBody PracticeSetup setup) {
-    if (setup.questionCount == null) throw new IllegalArgumentException("请填写题量");
+    if (setup.questionCount == null) {
+      throw new IllegalArgumentException("请填写题量");
+    }
     return ApiResponse.ok(service.create(user.getUserId(), setup.chapter, setup.questionCount));
   }
 

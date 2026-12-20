@@ -6,7 +6,11 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import org.slf4j.MDC;
 
-/** Log correlation only; no spans or tracing SDK. */
+/**
+ * 管理请求和异步任务之间共享的日志标识。
+ *
+ * @author zoujunke
+ */
 public final class TraceContext {
   public static final String HEADER = "X-Trace-Id";
   public static final String KEY = "traceId";
@@ -22,14 +26,18 @@ public final class TraceContext {
 
   public static Map<String, String> snapshot() {
     Map<String, String> copy = MDC.getCopyOfContextMap();
-    if (copy == null) copy = new HashMap<>();
+    if (copy == null) {
+      copy = new HashMap<>(4);
+    }
     copy.put(KEY, resolve(copy.get(KEY)));
     return copy;
   }
 
   public static void restore(Map<String, String> context) {
     MDC.clear();
-    if (context != null && !context.isEmpty()) MDC.setContextMap(context);
+    if (context != null && !context.isEmpty()) {
+      MDC.setContextMap(context);
+    }
   }
 
   public static Runnable wrap(Runnable task) {

@@ -16,7 +16,9 @@ final class GradedPaper {
     for (PracticeQuestion.Review question : questions) {
       GradedAnswer answer = new GradedAnswer(question, choices.get(question.id));
       answers.add(answer);
-      if (answer.correct) correct++;
+      if (answer.correct) {
+        correct++;
+      }
     }
     correctCount = correct;
     score = StudyRate.percent(correct, questions.size());

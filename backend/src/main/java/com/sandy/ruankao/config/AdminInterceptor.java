@@ -32,7 +32,9 @@ public class AdminInterceptor implements HandlerInterceptor {
       throws Exception {
     AuthService.UserSession session =
         (AuthService.UserSession) request.getAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE);
-    if (session != null && SysUser.ROLE_ADMIN.equals(session.getRole())) return true;
+    if (session != null && SysUser.ROLE_ADMIN.equals(session.getRole())) {
+      return true;
+    }
 
     log.warn("权限拒绝 reason=需要管理员 userId={}", session == null ? null : session.getUserId());
     response.setStatus(HttpServletResponse.SC_FORBIDDEN);

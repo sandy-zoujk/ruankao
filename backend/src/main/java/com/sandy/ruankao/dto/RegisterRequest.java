@@ -19,7 +19,7 @@ public class RegisterRequest {
   @NotBlank(message = "请输入昵称")
   @Size(max = 50, message = "昵称不能超过50个字符")
   private String nickname;
-  // 注册与登录使用相同的滑块完成标记，未验证的请求会被参数校验拒绝。
+  /** 注册与登录使用相同的滑块完成标记，未验证的请求会被参数校验拒绝。 */
   @AssertTrue(message = "请完成滑块验证")
   private boolean sliderVerified;
 

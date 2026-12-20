@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class JwtTokenService {
+  private static final int MIN_SECRET_BYTES = 32;
   private static final Logger log = LoggerFactory.getLogger(JwtTokenService.class);
   private static final String ISSUER = "ruankao-study-system";
 
@@ -30,7 +31,7 @@ public class JwtTokenService {
       @Value("${app.jwt.secret}") String secret,
       @Value("${app.jwt.expiration-minutes:15}") long expirationMinutes) {
     byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
-    if (secretBytes.length < 32) {
+    if (secretBytes.length < MIN_SECRET_BYTES) {
       throw new IllegalArgumentException("JWT 密钥长度不能少于 32 字节");
     }
     if (expirationMinutes < 1) {
@@ -60,7 +61,9 @@ public class JwtTokenService {
   }
 
   public JwtUser parseToken(String token) {
-    if (token == null || token.trim().isEmpty()) return null;
+    if (token == null || token.trim().isEmpty()) {
+      return null;
+    }
     try {
       // parseClaimsJws 会同时校验签名、签发方和过期时间，任何一项不合法都拒绝访问。
       Claims claims =

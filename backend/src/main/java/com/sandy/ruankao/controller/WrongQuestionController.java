@@ -51,13 +51,18 @@ public class WrongQuestionController {
     if (chapterId != null) {
       // 章节对象必须从数据库读取，不能直接信任前端传入的嵌套对象。
       KnowledgeChapter chapter = chapterMapper.findById(chapterId, session.getUserId());
-      if (chapter == null) throw new IllegalArgumentException("章节不存在或无权访问");
+      if (chapter == null) {
+        throw new IllegalArgumentException("章节不存在或无权访问");
+      }
       question.setChapter(chapter);
     }
-    if (question.getChapter() == null) question.setChapter(new KnowledgeChapter());
+    if (question.getChapter() == null) {
+      question.setChapter(new KnowledgeChapter());
+    }
     // 未指定复习日期时默认次日复习，确保新错题及时进入复习队列。
-    if (question.getNextReviewDate() == null)
+    if (question.getNextReviewDate() == null) {
       question.setNextReviewDate(LocalDate.now().plusDays(1));
+    }
     mapper.insert(question);
     log.info("已新增错题 userId={} id={}", session.getUserId(), question.getId());
     return ResponseEntity.ok(
@@ -70,7 +75,9 @@ public class WrongQuestionController {
       @PathVariable Long id,
       @RequestBody Map<String, Boolean> body) {
     WrongQuestion question = mapper.findById(id, session.getUserId());
-    if (question == null) return ResponseEntity.notFound().build();
+    if (question == null) {
+      return ResponseEntity.notFound().build();
+    }
     // 已掌握的错题不再安排复习；未掌握的错题三天后再次出现。
     boolean mastered = Boolean.TRUE.equals(body.get("mastered"));
     question.setMastered(mastered);
@@ -86,7 +93,9 @@ public class WrongQuestionController {
   public ResponseEntity<Void> delete(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id) {
-    if (mapper.delete(id, session.getUserId()) == 0) return ResponseEntity.notFound().build();
+    if (mapper.delete(id, session.getUserId()) == 0) {
+      return ResponseEntity.notFound().build();
+    }
     log.info("已删除错题 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.noContent().build();
   }

@@ -5,6 +5,11 @@ import com.sandy.ruankao.entity.StudyPlan;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 根据个人计划与章节记录计算首页学习指标。
+ *
+ * @author zoujunke
+ */
 public final class StudyOverview {
   public final long totalPlans;
   public final long completedPlans;
@@ -23,7 +28,7 @@ public final class StudyOverview {
     mastery = chapters.stream().map(ChapterMastery::new).collect(Collectors.toList());
   }
 
-  // 首页以整数百分比展示，直接按原始计数舍入，避免先取两位再取整。
+  /** 首页以整数百分比展示，直接按原始计数舍入，避免先取两位再取整。 */
   public long getCompletionRate() {
     return totalPlans == 0 ? 0 : Math.round(completedPlans * 100.0 / totalPlans);
   }

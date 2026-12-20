@@ -46,12 +46,18 @@ public class UserAdminService {
 
   public UserSummaryResponse updateStatus(Long operatorId, Long targetId, boolean enabled) {
     SysUser target = userMapper.findById(targetId);
-    if (target == null) throw new IllegalArgumentException("用户不存在");
-    if (Boolean.valueOf(enabled).equals(target.getEnabled())) return summary(target);
+    if (target == null) {
+      throw new IllegalArgumentException("用户不存在");
+    }
+    if (Boolean.valueOf(enabled).equals(target.getEnabled())) {
+      return summary(target);
+    }
     if (operatorId.equals(targetId) && !enabled) {
       throw new IllegalArgumentException("不能停用当前管理员账号");
     }
-    if (!enabled && isDefaultAdmin(target)) throw new IllegalArgumentException("不能停用默认管理员账号");
+    if (!enabled && isDefaultAdmin(target)) {
+      throw new IllegalArgumentException("不能停用默认管理员账号");
+    }
     if (!enabled
         && SysUser.ROLE_ADMIN.equals(target.getRole())
         && userMapper.countEnabledAdmins() <= 1) {
@@ -65,8 +71,12 @@ public class UserAdminService {
   public UserSummaryResponse updateRole(Long operatorId, Long targetId, String role) {
     String normalizedRole = normalizeRole(role, false);
     SysUser target = userMapper.findById(targetId);
-    if (target == null) throw new IllegalArgumentException("用户不存在");
-    if (normalizedRole.equals(target.getRole())) return summary(target);
+    if (target == null) {
+      throw new IllegalArgumentException("用户不存在");
+    }
+    if (normalizedRole.equals(target.getRole())) {
+      return summary(target);
+    }
     if (operatorId.equals(targetId) && SysUser.ROLE_USER.equals(normalizedRole)) {
       throw new IllegalArgumentException("不能降级当前管理员账号");
     }
@@ -94,7 +104,9 @@ public class UserAdminService {
 
   private String normalizeRole(String role, boolean optional) {
     if (role == null || role.trim().isEmpty()) {
-      if (optional) return null;
+      if (optional) {
+        return null;
+      }
       throw new IllegalArgumentException("角色不能为空");
     }
     String value = role.trim().toUpperCase();

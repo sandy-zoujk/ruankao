@@ -9,10 +9,12 @@ final class QuestionSheet {
 
   QuestionSheet(Sheet sheet) {
     Row header = sheet.getRow(0);
-    for (int i = 0; i < HEADERS.length; i++)
-      if (header == null || !HEADERS[i].equals(fmt.formatCellValue(header.getCell(i)).trim()))
+    for (int i = 0; i < HEADERS.length; i++) {
+      if (header == null || !HEADERS[i].equals(fmt.formatCellValue(header.getCell(i)).trim())) {
         throw new IllegalArgumentException(
             "Excel 表头不符合模板，第 " + (i + 1) + " 列应为“" + HEADERS[i] + "”");
+    }
+      }
   }
 
   QuestionDraft read(Row row) {

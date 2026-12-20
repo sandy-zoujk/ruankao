@@ -12,6 +12,11 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * 在请求入口绑定日志标识，请求结束后清理线程上下文。
+ *
+ * @author zoujunke
+ */
 public class TraceIdFilter extends OncePerRequestFilter {
   private static final Logger log = LoggerFactory.getLogger(TraceIdFilter.class);
   private static final String ATTRIBUTE = TraceIdFilter.class.getName() + ".traceId";
@@ -32,7 +37,9 @@ public class TraceIdFilter extends OncePerRequestFilter {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("X-Frame-Options", "DENY");
     response.setHeader("Referrer-Policy", "no-referrer");
-    if (request.isSecure()) response.setHeader("Strict-Transport-Security", "max-age=31536000");
+    if (request.isSecure()) {
+      response.setHeader("Strict-Transport-Security", "max-age=31536000");
+    }
     long start = System.nanoTime();
     boolean failed = false;
     try {

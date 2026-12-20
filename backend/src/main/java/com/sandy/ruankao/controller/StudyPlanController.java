@@ -52,7 +52,9 @@ public class StudyPlanController {
       @PathVariable Long id,
       @Valid @RequestBody StudyPlan input) {
     StudyPlan plan = mapper.findById(id, session.getUserId());
-    if (plan == null) return ResponseEntity.notFound().build();
+    if (plan == null) {
+      return ResponseEntity.notFound().build();
+    }
     // 只更新前端可维护字段，主键和创建时间继续使用数据库原值。
     plan.setTitle(input.getTitle());
     plan.setCategory(input.getCategory());
@@ -69,7 +71,9 @@ public class StudyPlanController {
   public ResponseEntity<ApiResponse<StudyPlan>> toggle(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id) {
-    if (mapper.findById(id, session.getUserId()) == null) return ResponseEntity.notFound().build();
+    if (mapper.findById(id, session.getUserId()) == null) {
+      return ResponseEntity.notFound().build();
+    }
     // 完成状态在 SQL 中原子取反，减少并发请求造成的状态覆盖。
     mapper.toggle(id, session.getUserId());
     log.info("已切换计划状态 userId={} id={}", session.getUserId(), id);
@@ -80,7 +84,9 @@ public class StudyPlanController {
   public ResponseEntity<Void> delete(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @PathVariable Long id) {
-    if (mapper.delete(id, session.getUserId()) == 0) return ResponseEntity.notFound().build();
+    if (mapper.delete(id, session.getUserId()) == 0) {
+      return ResponseEntity.notFound().build();
+    }
     log.info("已删除学习计划 userId={} id={}", session.getUserId(), id);
     return ResponseEntity.noContent().build();
   }

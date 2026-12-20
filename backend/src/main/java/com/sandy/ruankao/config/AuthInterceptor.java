@@ -33,7 +33,9 @@ public class AuthInterceptor implements HandlerInterceptor {
   public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
       throws Exception {
     // 跨域预检请求不携带业务令牌，应直接放行，避免浏览器请求被提前拦截。
-    if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
+    if (org.springframework.http.HttpMethod.OPTIONS.matches(request.getMethod())) {
+      return true;
+    }
     String authorization = request.getHeader("Authorization");
     // 仅接受标准的 Bearer Token，防止把完整 Authorization 请求头误当成令牌。
     String token =

@@ -14,6 +14,11 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.config.annotation.AsyncSupportConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * 让异步请求和后台任务沿用发起请求的日志标识。
+ *
+ * @author zoujunke
+ */
 @Configuration
 @EnableAsync
 public class TraceLoggingConfig implements WebMvcConfigurer {

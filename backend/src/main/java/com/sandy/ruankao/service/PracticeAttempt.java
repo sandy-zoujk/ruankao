@@ -6,13 +6,18 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 汇总一次练习的答题记录与成绩。
+ *
+ * @author zoujunke
+ */
 public class PracticeAttempt {
   public final long id;
   public final String chapter;
   public final int questionCount;
   public final Integer correctCount;
   public final BigDecimal score;
-  // 沿用 JDBC 返回的时间类型，避免改变客户端收到的日期格式。
+  /** 沿用 JDBC 返回的时间类型，避免改变客户端收到的日期格式。 */
   public final Object startedAt;
   public final Object submittedAt;
 

@@ -21,12 +21,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AuthService {
+  private static final int MIN_PASSWORD_LENGTH = 10;
+  private static final int MAX_PASSWORD_LENGTH = 50;
+  private static final int MAX_BCRYPT_BYTES = 72;
+  private static final int MIN_PASSWORD_CATEGORIES = 3;
   private static final Logger log = LoggerFactory.getLogger(AuthService.class);
   private final SysUserMapper userMapper;
   private final JwtTokenService jwtTokenService;
   private final UserDataService userDataService;
   private final String adminUsername;
-  // BCrypt 会为每个密码自动生成盐值，数据库中只保存不可逆的密码摘要。
+  /** BCrypt 会为每个密码自动生成盐值，数据库中只保存不可逆的密码摘要。 */
   private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
   public AuthService(
@@ -40,7 +44,7 @@ public class AuthService {
     this.adminUsername = adminUsername.trim();
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public SysUser register(String username, String password, String nickname) {
     // 去掉用户名两端空格后再查重，避免同一用户名产生视觉重复账号。
     String normalized = username.trim();
@@ -65,23 +69,54 @@ public class AuthService {
   private static final int LOCK_MINUTES = 15;
   private final String dummyHash = passwordEncoder.encode(java.util.UUID.randomUUID().toString());
 
-  private static final class CredentialFailure extends IllegalArgumentException {
-    CredentialFailure(String message) { super(message); }
+  private static final class CredentialFailureException extends IllegalArgumentException {
+    CredentialFailureException(String message) { super(message); }
+  }
+
+  private enum PasswordCategory {
+    /** 小写字母 */
+    LOWER_CASE,
+    /** 大写字母 */
+    UPPER_CASE,
+    /** 十进制数字 */
+    DIGIT,
+    /** 其余非空白字符 */
+    OTHER
+  }
+
+  private static PasswordCategory categoryOf(int codePoint) {
+    switch (Character.getType(codePoint)) {
+      case Character.LOWERCASE_LETTER:
+        return PasswordCategory.LOWER_CASE;
+      case Character.UPPERCASE_LETTER:
+        return PasswordCategory.UPPER_CASE;
+      case Character.DECIMAL_DIGIT_NUMBER:
+        return PasswordCategory.DIGIT;
+      default:
+        return PasswordCategory.OTHER;
+    }
+  }
+
+  private static boolean validPasswordLength(String password) {
+    // BCrypt 按字节限制输入，多字节字符还需单独检查编码长度。
+    return password.length() >= MIN_PASSWORD_LENGTH
+        && password.length() <= MAX_PASSWORD_LENGTH
+        && password.getBytes(StandardCharsets.UTF_8).length <= MAX_BCRYPT_BYTES;
+  }
+
+  private static boolean containsWhitespace(String password) {
+    return password.codePoints().anyMatch(ch -> Character.isWhitespace(ch) || Character.isSpaceChar(ch));
   }
 
   private static void validatePassword(String password) {
-    if (password == null || password.length() < 10 || password.length() > 50
-        || password.getBytes(StandardCharsets.UTF_8).length > 72
-        || password.codePoints().anyMatch(ch -> Character.isWhitespace(ch) || Character.isSpaceChar(ch))
-        || password.codePoints().map(ch -> Character.getType(ch) == Character.LOWERCASE_LETTER ? 1 :
-            Character.getType(ch) == Character.UPPERCASE_LETTER ? 2 : Character.isDigit(ch) ? 3 : 4)
-            .distinct().count() < 3) {
+    if (password == null || !validPasswordLength(password) || containsWhitespace(password)
+        || password.codePoints().mapToObj(AuthService::categoryOf).distinct().count() < MIN_PASSWORD_CATEGORIES) {
       throw new IllegalArgumentException("密码须为10至50位，至少包含大写、小写、数字、其他字符中的三类，不含空白且不超过72字节");
     }
   }
 
-  // 失败次数与锁定时间必须提交，不能随鉴别失败异常回滚。
-  @Transactional(noRollbackFor = CredentialFailure.class)
+  /** 失败次数与锁定时间必须提交，不能随鉴别失败异常回滚。 */
+  @Transactional(rollbackFor = Exception.class, noRollbackFor = CredentialFailureException.class)
   public Map<String, Object> login(String username, String password) {
     SysUser user = userMapper.lockByUsername(username.trim());
     verifyPassword(user, password, "用户名或密码错误");
@@ -107,13 +142,19 @@ public class AuthService {
 
   public UserSession authenticateToken(String token) {
     JwtTokenService.JwtUser jwtUser = jwtTokenService.parseToken(token);
-    if (jwtUser == null) return null;
+    if (jwtUser == null) {
+      return null;
+    }
     log.debug("校验用户会话 userId={}", jwtUser.getUserId());
 
     // 账号状态和令牌版本以数据库为准，使停用账号、修改密码能够立即让旧 JWT 失效。
     SysUser user = userMapper.findById(jwtUser.getUserId());
-    if (user == null || !Boolean.TRUE.equals(user.getEnabled())) return null;
-    if (!Objects.equals(user.getTokenVersion(), jwtUser.getTokenVersion())) return null;
+    if (user == null || !Boolean.TRUE.equals(user.getEnabled())) {
+      return null;
+    }
+    if (!Objects.equals(user.getTokenVersion(), jwtUser.getTokenVersion())) {
+      return null;
+    }
     return toSession(user);
   }
 
@@ -122,24 +163,26 @@ public class AuthService {
     if (user == null) {
       passwordEncoder.matches(password, dummyHash);
       log.warn("登录失败 reason=凭证不匹配");
-      throw new CredentialFailure(message);
+      throw new CredentialFailureException(message);
     }
     if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(now)) {
       log.warn("登录失败 reason=暂时锁定 userId={}", user.getId());
-      throw new CredentialFailure("尝试次数过多，请稍后重试");
+      throw new CredentialFailureException("尝试次数过多，请稍后重试");
     }
     if (!passwordEncoder.matches(password, user.getPasswordHash())) {
       int attempts = user.getLockedUntil() == null ? user.getFailedAttempts() + 1 : 1;
       boolean locked = attempts >= FAILURE_LIMIT;
       userMapper.recordFailures(user.getId(), attempts, locked ? now.plusMinutes(LOCK_MINUTES) : null);
       log.warn("登录失败 userId={} attempts={} locked={}", user.getId(), attempts, locked);
-      throw new CredentialFailure(message);
+      throw new CredentialFailureException(message);
     }
     if (!Boolean.TRUE.equals(user.getEnabled())) {
       log.warn("登录失败 reason=账号停用 userId={}", user.getId());
-      throw new CredentialFailure("账号已停用，请联系管理员");
+      throw new CredentialFailureException("账号已停用，请联系管理员");
     }
-    if (user.getFailedAttempts() > 0) userMapper.recordFailures(user.getId(), 0, null);
+    if (user.getFailedAttempts() > 0) {
+      userMapper.recordFailures(user.getId(), 0, null);
+    }
   }
 
   public void logout(UserSession session) {
@@ -147,7 +190,7 @@ public class AuthService {
     log.info("退出登录 userId={}", session.getUserId());
   }
 
-  @Transactional(noRollbackFor = CredentialFailure.class)
+  @Transactional(rollbackFor = Exception.class, noRollbackFor = CredentialFailureException.class)
   public void changePassword(Long userId, String oldPassword, String newPassword) {
     SysUser user = userMapper.lockById(userId);
     verifyPassword(user, oldPassword, "当前密码不正确");

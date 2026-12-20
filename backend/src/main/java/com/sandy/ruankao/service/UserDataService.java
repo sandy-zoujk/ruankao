@@ -34,7 +34,7 @@ public class UserDataService {
     this.chapterMapper = chapterMapper;
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public void provision(Long userId, boolean claimLegacyData) {
     log.debug("开始准备用户学习数据 userId={} claimLegacyData={}", userId, claimLegacyData);
     if (claimLegacyData) {

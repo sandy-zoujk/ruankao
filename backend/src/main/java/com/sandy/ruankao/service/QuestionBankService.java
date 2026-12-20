@@ -67,7 +67,7 @@ public class QuestionBankService {
     return new PageResult<>(items, total, request);
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public QuestionDraft save(Long id, QuestionDraft question) {
     question.normalize();
     if (id == null) {
@@ -76,7 +76,9 @@ public class QuestionBankService {
       int changed = namedJdbc.update(
           "UPDATE question_bank SET question_code=:questionCode," + QUESTION_FIELDS + " WHERE id=:id",
           parameters(question).addValue("id", id));
-      if (changed == 0) throw new IllegalArgumentException("题目不存在");
+      if (changed == 0) {
+        throw new IllegalArgumentException("题目不存在");
+      }
     }
     log.info("题目已保存 questionId={} created={}", id, id == null);
     return question;
@@ -91,12 +93,14 @@ public class QuestionBankService {
   }
 
   public void setEnabled(Long id, boolean enabled) {
-    if (jdbc.update("UPDATE question_bank SET enabled=? WHERE id=?", enabled, id) == 0)
+    int changed = jdbc.update("UPDATE question_bank SET enabled=? WHERE id=?", enabled, id);
+    if (changed == 0) {
       throw new IllegalArgumentException("题目不存在");
+    }
     log.info("题目启用状态已更新 questionId={} enabled={}", id, enabled);
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public void delete(Long id) {
     Integer used =
         jdbc.queryForObject(
@@ -106,8 +110,10 @@ public class QuestionBankService {
       setEnabled(id, false);
       return;
     }
-    if (jdbc.update("DELETE FROM question_bank WHERE id=?", id) == 0)
+    int changed = jdbc.update("DELETE FROM question_bank WHERE id=?", id);
+    if (changed == 0) {
       throw new IllegalArgumentException("题目不存在");
+    }
     log.info("已删除题目 questionId={}", id);
   }
 
@@ -133,29 +139,36 @@ public class QuestionBankService {
         "CB-1001", "项目成本管理", "预算为 50 万元，按预算权重已完成 40%，挣值是多少？",
         "20 万元", "25 万元", "30 万元", "50 万元", "A", "挣值为已完成工作的预算成本，50 × 40% = 20 万元。", "是"
       };
-      for (int i = 0; i < values.length; i++) sample.createCell(i).setCellValue(values[i]);
+      for (int i = 0; i < values.length; i++) {
+        sample.createCell(i).setCellValue(values[i]);
+      }
       sheet.createFreezePane(0, 1);
       wb.write(out);
       return out.toByteArray();
     }
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public ImportResult importExcel(MultipartFile file) throws Exception {
     if (file == null
         || file.isEmpty()
         || file.getOriginalFilename() == null
-        || !file.getOriginalFilename().toLowerCase().endsWith(".xlsx"))
+        || !file.getOriginalFilename().toLowerCase().endsWith(".xlsx")) {
       throw new IllegalArgumentException("请上传 .xlsx 格式文件");
+    }
     ImportResult report = new ImportResult();
     try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
       Sheet sheet = workbook.getSheetAt(0);
       QuestionSheet reader = new QuestionSheet(sheet);
       for (int index = 1; index <= sheet.getLastRowNum(); index++) {
         Row row = sheet.getRow(index);
-        if (row == null) continue;
+        if (row == null) {
+          continue;
+        }
         QuestionDraft question = reader.read(row);
-        if (question.questionCode.isEmpty() && question.content.isEmpty()) continue;
+        if (question.questionCode.isEmpty() && question.content.isEmpty()) {
+          continue;
+        }
         try {
           question.normalize();
           saveImported(question, report);

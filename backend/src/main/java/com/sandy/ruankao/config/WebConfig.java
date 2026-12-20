@@ -13,6 +13,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
+  private static final String ANY_ORIGIN = "*";
   @Value("${app.web.origins:}")
   private String origins;
 
@@ -26,8 +27,12 @@ public class WebConfig implements WebMvcConfigurer {
 
   @Override
   public void addCorsMappings(CorsRegistry registry) {
-    if (origins.trim().isEmpty()) return;
-    if (origins.contains("*")) throw new IllegalArgumentException("跨域来源必须明确指定");
+    if (origins.trim().isEmpty()) {
+      return;
+    }
+    if (origins.contains(ANY_ORIGIN)) {
+      throw new IllegalArgumentException("跨域来源必须明确指定");
+    }
     registry.addMapping("/**")
         .allowedOrigins(origins.split(","))
         .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")

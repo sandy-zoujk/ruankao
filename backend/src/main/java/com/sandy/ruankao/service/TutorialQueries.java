@@ -17,7 +17,9 @@ final class TutorialQueries {
             "SELECT id,source_name,source_url,chapter,enabled,sync_status,last_error,last_synced_at,last_success_at FROM tutorial_source WHERE id=?",
             (row, index) -> new Source(row),
             id);
-    if (matches.isEmpty()) throw new IllegalArgumentException("教程来源不存在");
+    if (matches.isEmpty()) {
+      throw new IllegalArgumentException("教程来源不存在");
+    }
     return matches.get(0);
   }
 
@@ -33,16 +35,19 @@ final class TutorialQueries {
             sql,
             args,
             (row, index) -> new Edition(row));
-    if (matches.isEmpty()) throw new IllegalArgumentException(versionId == null ? "教程尚未发布" : "教程版本不存在");
+    if (matches.isEmpty()) {
+      throw new IllegalArgumentException(versionId == null ? "教程尚未发布" : "教程版本不存在");
+    }
     return matches.get(0);
   }
 
   List<Section> sections(Long versionId, Long userId, Long sourceId) {
-    if (userId == null)
+    if (userId == null) {
       return jdbc.query(
           "SELECT section_key AS sectionKey,title,content_html AS contentHtml,sequence_no AS sequenceNo FROM tutorial_section WHERE version_id=? ORDER BY sequence_no",
           (row, index) -> new Section(row, false),
           versionId);
+    }
     return jdbc.query(
         "SELECT sec.section_key AS sectionKey,sec.title,sec.content_html AS contentHtml,sec.sequence_no AS sequenceNo,CASE WHEN p.completed=1 THEN 1 ELSE 0 END AS completed FROM tutorial_section sec LEFT JOIN user_tutorial_progress p ON p.user_id=? AND p.source_id=? AND p.section_key=sec.section_key WHERE sec.version_id=? ORDER BY sec.sequence_no",
         (row, index) -> new Section(row, true),

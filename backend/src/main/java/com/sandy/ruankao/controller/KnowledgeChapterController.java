@@ -66,7 +66,9 @@ public class KnowledgeChapterController {
       @PathVariable Long id,
       @Valid @RequestBody KnowledgeChapter input) {
     KnowledgeChapter chapter = mapper.findById(id, session.getUserId());
-    if (chapter == null) return ResponseEntity.notFound().build();
+    if (chapter == null) {
+      return ResponseEntity.notFound().build();
+    }
     // 仅复制允许修改的业务字段，防止请求体覆盖数据库主键。
     chapter.setName(input.getName());
     chapter.setCategory(input.getCategory());

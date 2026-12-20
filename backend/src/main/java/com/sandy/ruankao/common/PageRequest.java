@@ -1,6 +1,10 @@
 package com.sandy.ruankao.common;
 
-/** 章节、用户与题库共用的分页边界。 */
+/**
+ * 统一章节、用户与题库的分页边界。
+ *
+ * @author zoujunke
+ */
 public final class PageRequest {
   private static final int MAX_PAGE_SIZE = 100;
   public final int page;

@@ -6,6 +6,11 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
+/**
+ * 向下游请求传递当前日志标识。
+ *
+ * @author zoujunke
+ */
 public class TraceIdHttpInterceptor implements ClientHttpRequestInterceptor {
   @Override public ClientHttpResponse intercept(HttpRequest request, byte[] body,
       ClientHttpRequestExecution execution) throws IOException {

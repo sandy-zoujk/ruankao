@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component;
     havingValue = "true",
     matchIfMissing = true)
 public class DatabaseMigrationRunner implements ApplicationRunner {
+  private static final String CHAPTER_TABLE = "knowledge_chapter";
+  private static final String LEGACY_CHAPTER_INDEX = "uk_chapter_name";
   private static final Logger log = LoggerFactory.getLogger(DatabaseMigrationRunner.class);
   private final JdbcTemplate jdbcTemplate;
 
@@ -51,7 +53,7 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
     addColumnIfMissing(
         "study_plan", "user_id", "ALTER TABLE study_plan ADD COLUMN user_id BIGINT NULL AFTER id");
     addColumnIfMissing(
-        "knowledge_chapter",
+        CHAPTER_TABLE,
         "user_id",
         "ALTER TABLE knowledge_chapter ADD COLUMN user_id BIGINT NULL AFTER id");
     addColumnIfMissing(
@@ -68,7 +70,7 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
         "idx_study_plan_user",
         "ALTER TABLE study_plan ADD INDEX idx_study_plan_user (user_id)");
     addIndexIfMissing(
-        "knowledge_chapter",
+        CHAPTER_TABLE,
         "idx_chapter_user",
         "ALTER TABLE knowledge_chapter ADD INDEX idx_chapter_user (user_id)");
     addIndexIfMissing(
@@ -81,11 +83,11 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
         "ALTER TABLE wrong_question ADD UNIQUE INDEX uk_wrong_question_source (user_id, source_question_id)");
 
     // 旧版本章节名全局唯一；多用户模式下改为同一用户内唯一。
-    if (indexExists("knowledge_chapter", "uk_chapter_name")) {
+    if (indexExists(CHAPTER_TABLE, LEGACY_CHAPTER_INDEX)) {
       jdbcTemplate.execute("ALTER TABLE knowledge_chapter DROP INDEX uk_chapter_name");
     }
     addIndexIfMissing(
-        "knowledge_chapter",
+        CHAPTER_TABLE,
         "uk_chapter_user_name",
         "ALTER TABLE knowledge_chapter ADD UNIQUE INDEX uk_chapter_user_name (user_id, name)");
     log.info("数据库结构迁移检查完成 durationMs={}", (System.nanoTime() - start) / 1_000_000);
@@ -99,11 +101,15 @@ public class DatabaseMigrationRunner implements ApplicationRunner {
             Integer.class,
             table,
             column);
-    if (count != null && count == 0) jdbcTemplate.execute(sql);
+    if (count != null && count == 0) {
+      jdbcTemplate.execute(sql);
+    }
   }
 
   private void addIndexIfMissing(String table, String index, String sql) {
-    if (!indexExists(table, index)) jdbcTemplate.execute(sql);
+    if (!indexExists(table, index)) {
+      jdbcTemplate.execute(sql);
+    }
   }
 
   private boolean indexExists(String table, String index) {

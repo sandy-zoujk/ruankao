@@ -43,23 +43,28 @@ public class TutorialService {
   public SourceForm saveSource(Long id, SourceForm input) throws Exception {
     input.normalize();
     fetcher.validatePublicUrl(input.sourceUrl);
-    if (id == null)
+    if (id == null) {
       jdbc.update(
           "INSERT INTO tutorial_source(source_name,source_url,chapter,enabled) VALUES(?,?,?,?)",
           input.sourceName,
           input.sourceUrl,
           input.chapter,
           input.enabled);
-    else if (jdbc.update(
+    } else if (jdbc.update(
             "UPDATE tutorial_source SET source_name=?,source_url=?,chapter=?,enabled=? WHERE id=?",
             input.sourceName,
             input.sourceUrl,
             input.chapter,
             input.enabled,
             id)
-        == 0) throw new IllegalArgumentException("教程来源不存在");
-    if (id == null) log.info("已登记教程来源 chapter={}", input.chapter);
-    else log.info("已更新教程来源 sourceId={}", id);
+        == 0) {
+      throw new IllegalArgumentException("教程来源不存在");
+    }
+    if (id == null) {
+      log.info("已登记教程来源 chapter={}", input.chapter);
+    } else {
+      log.info("已更新教程来源 sourceId={}", id);
+    }
     return input;
   }
 
@@ -111,7 +116,7 @@ public class TutorialService {
         },
         kh);
     long versionId = Objects.requireNonNull(kh.getKey()).longValue();
-    for (TutorialFetchService.SectionData section : result.sections)
+    for (TutorialFetchService.SectionData section : result.sections) {
       jdbc.update(
           "INSERT INTO tutorial_section(version_id,section_key,title,content_html,sequence_no) VALUES(?,?,?,?,?)",
           versionId,
@@ -119,10 +124,11 @@ public class TutorialService {
           section.title,
           section.html,
           section.sequence);
+    }
     return versionId;
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public void publish(Long sourceId, Long versionId) {
     requirePublishable(sourceId, versionId);
     jdbc.update(
@@ -143,7 +149,9 @@ public class TutorialService {
             Integer.class,
             versionId,
             sourceId);
-    if (count == null || count == 0) throw new IllegalArgumentException("教程草稿不存在");
+    if (count == null || count == 0) {
+      throw new IllegalArgumentException("教程草稿不存在");
+    }
   }
 
   public void unpublish(Long sourceId) {
@@ -209,9 +217,11 @@ public class TutorialService {
   public Edition detail(Long userId, Long sourceId) {
     Source source = queries.source(sourceId);
     Object enabled = source.enabled;
-    if ((enabled instanceof Boolean && !((Boolean) enabled))
-        || (enabled instanceof Number && ((Number) enabled).intValue() == 0))
+    // 不同 JDBC 驱动可能将启用标志映射为布尔值或数字。
+    boolean numericZero = enabled instanceof Number && ((Number) enabled).intValue() == 0;
+    if (Boolean.FALSE.equals(enabled) || numericZero) {
       throw new IllegalArgumentException("教程已下架");
+    }
     return loadEdition(source, null, userId);
   }
 
@@ -257,7 +267,7 @@ public class TutorialService {
     public final List<ChapterProgress> chapters = new ArrayList<>();
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public void setCompleted(Long userId, Long sourceId, String sectionKey, boolean completed) {
     detail(userId, sourceId);
     Integer valid =
@@ -266,7 +276,9 @@ public class TutorialService {
             Integer.class,
             sourceId,
             sectionKey);
-    if (valid == null || valid == 0) throw new IllegalArgumentException("教程小节不存在");
+    if (valid == null || valid == 0) {
+      throw new IllegalArgumentException("教程小节不存在");
+    }
     // 进度按来源和小节标识关联，换版后标识未变的小节沿用原进度。
     Integer count =
         jdbc.queryForObject(
@@ -275,7 +287,7 @@ public class TutorialService {
             userId,
             sourceId,
             sectionKey);
-    if (count != null && count > 0)
+    if (count != null && count > 0) {
       jdbc.update(
           "UPDATE user_tutorial_progress SET completed=?,completed_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE completed_at END WHERE user_id=? AND source_id=? AND section_key=?",
           completed,
@@ -283,13 +295,14 @@ public class TutorialService {
           userId,
           sourceId,
           sectionKey);
-    else
+    } else {
       jdbc.update(
           "INSERT INTO user_tutorial_progress(user_id,source_id,section_key,completed) VALUES(?,?,?,?)",
           userId,
           sourceId,
           sectionKey,
           completed);
+    }
     log.info("教程学习状态更新成功 userId={} sourceId={} completed={}", userId, sourceId, completed);
   }
 }

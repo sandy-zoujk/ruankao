@@ -3,6 +3,11 @@ package com.sandy.ruankao.service;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+/**
+ * 区分答题时可见的题目内容和交卷后可见的答案。
+ *
+ * @author zoujunke
+ */
 public class PracticeQuestion {
   public final long id;
   public final String questionCode;
@@ -26,7 +31,7 @@ public class PracticeQuestion {
     sequenceNo = row.getInt("sequenceNo");
   }
 
-  // 仅判分和交卷后的复盘读取答案。
+  /** 仅判分和交卷后的复盘读取答案。 */
   public static final class Review extends PracticeQuestion {
     public final String selectedOption;
     public final String correctOption;

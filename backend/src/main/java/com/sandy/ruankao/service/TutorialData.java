@@ -5,6 +5,11 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * 组织教程来源、版本和小节的查询结果。
+ *
+ * @author zoujunke
+ */
 public final class TutorialData {
   private TutorialData() {}
 
@@ -22,8 +27,9 @@ public final class TutorialData {
     }
 
     private static String required(String value, String label) {
-      if (value == null || value.trim().isEmpty())
+      if (value == null || value.trim().isEmpty()) {
         throw new IllegalArgumentException(label + "不能为空");
+      }
       return value.trim();
     }
   }

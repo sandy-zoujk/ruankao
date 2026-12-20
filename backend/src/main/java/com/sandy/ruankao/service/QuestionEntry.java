@@ -3,7 +3,11 @@ package com.sandy.ruankao.service;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/** 题库管理列表中的完整题目，仅供管理员查询。 */
+/**
+ * 题库管理列表中的完整题目，仅供管理员查询。
+ *
+ * @author zoujunke
+ */
 public final class QuestionEntry {
   public final long id;
   public final String questionCode;

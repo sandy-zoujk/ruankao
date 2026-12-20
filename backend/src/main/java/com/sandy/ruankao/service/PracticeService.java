@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 /** @author zoujunke */
 public class PracticeService {
+  private static final int MIN_QUESTION_COUNT = 1;
+  private static final int MAX_QUESTION_COUNT = 100;
   private static final Logger log = LoggerFactory.getLogger(PracticeService.class);
   private final JdbcTemplate jdbc;
   private final WrongAnswerReview reviews;
@@ -43,7 +45,7 @@ public class PracticeService {
     return chapters;
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public PracticeAttempt.Detail create(Long userId, String chapter, int count) {
     List<Long> ids = drawQuestions(chapter, count);
     KeyHolder kh = new GeneratedKeyHolder();
@@ -61,24 +63,26 @@ public class PracticeService {
         },
         kh);
     long attemptId = Objects.requireNonNull(kh.getKey()).longValue();
-    for (int i = 0; i < ids.size(); i++)
+    for (int i = 0; i < ids.size(); i++) {
       jdbc.update(
           "INSERT INTO practice_answer(attempt_id,question_id,sequence_no) VALUES(?,?,?)",
           attemptId,
           ids.get(i),
           i + 1);
+    }
     PracticeAttempt.Detail result = detail(userId, attemptId, false);
     log.info("已组卷 userId={} attemptId={} questionCount={}", userId, attemptId, count);
     return result;
   }
 
-  @Transactional
+  @Transactional(rollbackFor = Exception.class)
   public PracticeAttempt.Detail submit(
       Long userId, Long attemptId, PracticeSubmission submission) {
     // 先锁定试卷再检查交卷状态，避免并发请求重复累计章节答题数。
     PracticeAttempt.Detail attempt = findAttempt(userId, attemptId, true);
-    if (attempt.submitted)
+    if (attempt.submitted) {
       return detail(userId, attemptId, true);
+    }
     GradedPaper paper = new GradedPaper(reviewQuestions(attemptId), submission.choicesByQuestion());
     LocalDate submittedOn = LocalDate.now();
     for (GradedAnswer answer : paper.answers) {
@@ -96,7 +100,9 @@ public class PracticeService {
   }
 
   private List<Long> drawQuestions(String chapter, int count) {
-    if (count < 1 || count > 100) throw new IllegalArgumentException("题量必须在 1 到 100 之间");
+    if (count < MIN_QUESTION_COUNT || count > MAX_QUESTION_COUNT) {
+      throw new IllegalArgumentException("题量必须在 1 到 100 之间");
+    }
     String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND chapter=?";
     Object[] args =
         condition.isEmpty() ? new Object[] {count} : new Object[] {chapter.trim(), count};
@@ -105,7 +111,9 @@ public class PracticeService {
             "SELECT id FROM question_bank WHERE enabled=1" + condition + " ORDER BY RAND() LIMIT ?",
             args,
             (rs, n) -> rs.getLong(1));
-    if (ids.size() < count) throw new IllegalArgumentException("当前条件仅有 " + ids.size() + " 道可用题目");
+    if (ids.size() < count) {
+      throw new IllegalArgumentException("当前条件仅有 " + ids.size() + " 道可用题目");
+    }
     return ids;
   }
 
@@ -114,7 +122,9 @@ public class PracticeService {
         "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
         answer.selected, answer.correct, attemptId, answer.question.id);
     updateChapter(userId, answer.question.chapter, answer.correct, submittedOn);
-    if (!answer.correct) reviews.schedule(userId, answer, submittedOn);
+    if (!answer.correct) {
+      reviews.schedule(userId, answer, submittedOn);
+    }
   }
 
   public PracticeAttempt.Detail detail(Long userId, Long attemptId, boolean includeAnswers) {
@@ -170,7 +180,9 @@ public class PracticeService {
         "SELECT " + ATTEMPT_COLUMNS + ",submitted FROM practice_attempt WHERE id=? AND user_id=?"
             + (lock ? " FOR UPDATE" : ""),
         (rs, n) -> new PracticeAttempt.Detail(rs), id, userId);
-    if (attempts.isEmpty()) throw new IllegalArgumentException("练习记录不存在");
+    if (attempts.isEmpty()) {
+      throw new IllegalArgumentException("练习记录不存在");
+    }
     return attempts.get(0);
   }
 
