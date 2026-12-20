@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PlansView.vue 功能：学习计划页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { localPlanDate } from "../utils/plans";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
@@ -92,18 +94,20 @@ onMounted(load);
           >学习计划安排</StudyHint
         >
       </div>
-      <el-button type="primary" @click="openCreate">新增计划</el-button>
+      <el-button type="primary" @click="openCreate">添加学习计划</el-button>
     </div>
     <ScreenPages :items="sortedPlans" :size="tableRows" v-slot="{ rows }">
-      <el-table
-        empty-text="还没有学习计划，点击“新增计划”安排第一项任务"
-        v-loading="loading"
-        element-loading-text="正在读取学习计划"
+      <PageSkeleton v-if="loading" label="正在读取学习计划" /><el-table
+        v-show="!loading"
         :data="rows"
         @sort-change="sortOrder = $event.order"
         class="panel"
-        stripe
-      >
+        ><template #empty
+          ><EmptyState
+            message="还没有学习计划，点击“添加学习计划”安排第一项任务"
+            action="添加学习计划"
+            @proceed="openCreate"
+        /></template>
         <el-table-column label="状态" width="78"
           ><template #default="{ row }"
             ><el-checkbox :model-value="row.completed" @change="toggle(row)" /></template

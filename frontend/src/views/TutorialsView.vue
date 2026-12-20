@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialsView.vue 功能：在线教程页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { useTutorialReading } from "../composables/useTutorialReading";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
@@ -24,7 +26,8 @@ const displaySource = (tutorial) =>
 const cardRows = useScreenRows(273, 168);
 </script>
 <template>
-  <div v-loading="loading" element-loading-text="正在读取教程内容">
+  <PageSkeleton v-if="loading" label="正在读取教程内容" />
+  <div v-show="!loading">
     <template v-if="detail">
       <div class="page-actions">
         <div>
@@ -93,7 +96,12 @@ const cardRows = useScreenRows(273, 168);
         </div>
         <el-progress :percentage="summary.progress" />
       </section>
-      <el-empty v-if="!tutorials.length" description="暂无已发布教程，请联系管理员添加并发布来源" />
+      <EmptyState
+        v-if="!tutorials.length"
+        message="暂无已发布教程，请联系管理员添加并发布来源"
+        action="重新加载"
+        @proceed="load"
+      />
       <ScreenPages v-else :key="chapter" :items="tutorials" :size="cardRows * 3" v-slot="{ rows }">
         <div class="tutorial-grid">
           <article v-for="tutorial in rows" :key="tutorial.sourceId" class="panel tutorial-card">

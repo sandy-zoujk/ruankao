@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：UsersView.vue 功能：用户管理页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
 import { ref } from "vue";
@@ -106,22 +108,24 @@ async function updateRole(row) {
       <el-button @click="resetFilters">重置</el-button>
     </div>
 
-    <el-table
-      empty-text="没有符合条件的账号，请调整筛选条件"
-      v-loading="loading"
-      element-loading-text="正在读取账号列表"
+    <PageSkeleton v-if="loading" label="正在读取账号列表" /><el-table
+      v-show="!loading"
       :data="users"
       class="panel user-table"
-      stripe
-    >
+      ><template #empty
+        ><EmptyState
+          message="没有符合条件的账号，请调整筛选条件"
+          action="重置筛选"
+          @proceed="resetFilters"
+      /></template>
       <el-table-column prop="username" label="用户名" min-width="160" />
       <el-table-column prop="nickname" label="昵称" min-width="150" />
       <el-table-column label="角色" width="145">
         <template #default="{ row }">
-          <el-tag :type="row.role === 'ADMIN' ? 'success' : 'info'" effect="plain">
+          <el-tag :type="row.role === 'ADMIN' ? 'primary' : 'info'" effect="plain">
             {{ row.role === "ADMIN" ? "管理员" : "普通用户" }}
           </el-tag>
-          <el-tag v-if="row.defaultAdmin" type="danger" effect="plain" style="margin-left: 8px"
+          <el-tag v-if="row.defaultAdmin" type="info" effect="plain" style="margin-left: 8px"
             >默认</el-tag
           >
         </template>
@@ -135,7 +139,7 @@ async function updateRole(row) {
       <el-table-column prop="createdAt" label="注册时间" min-width="180" />
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button link type="warning" :disabled="row.defaultAdmin" @click="updateRole(row)">{{
+          <el-button link type="primary" :disabled="row.defaultAdmin" @click="updateRole(row)">{{
             row.role === "ADMIN" ? "设为普通用户" : "设为管理员"
           }}</el-button>
           <el-button

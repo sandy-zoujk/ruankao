@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：ChaptersView.vue 功能：章节掌握页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
 import { reactive, ref } from "vue";
@@ -40,14 +42,16 @@ const priorityText = (value) => ["", "低", "较低", "中", "高", "核心"][va
         >
       </div>
     </div>
-    <el-table
-      empty-text="暂无章节，请核对当前账号的章节记录"
-      v-loading="loading"
-      element-loading-text="正在读取章节记录"
+    <PageSkeleton v-if="loading" label="正在读取章节记录" /><el-table
+      v-show="!loading"
       :data="chapters"
       class="panel"
-      stripe
-    >
+      ><template #empty
+        ><EmptyState
+          message="暂无章节，请核对当前账号的章节记录"
+          action="重新加载"
+          @proceed="reload"
+      /></template>
       <el-table-column prop="name" label="章节" min-width="210" />
       <el-table-column prop="category" label="科目" width="120"
         ><template #default="{ row }"

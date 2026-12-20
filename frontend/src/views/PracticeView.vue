@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：PracticeView.vue 功能：章节练习页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { usePracticeSession } from "../composables/usePracticeSession";
 import PracticePaper from "../components/PracticePaper.vue";
 import StudyHint from "../components/StudyHint.vue";
@@ -56,16 +58,19 @@ const historyRows = useScreenRows(368);
           >
         </el-form>
       </section>
-      <div v-else-if="attempt" v-loading="loading" element-loading-text="正在读取练习结果">
-        <div class="page-actions">
-          <div>
-            <StudyHint as="strong" text="完成后统一交卷，未作答按错误处理。"
-              >本次共 {{ attempt.questionCount }} 题</StudyHint
-            >
+      <div v-else-if="attempt">
+        <PageSkeleton v-if="loading" label="正在读取练习结果" />
+        <div v-show="!loading">
+          <div class="page-actions">
+            <div>
+              <StudyHint as="strong" text="完成后统一交卷，未作答按错误处理。"
+                >本次共 {{ attempt.questionCount }} 题</StudyHint
+              >
+            </div>
+            <el-button type="primary" @click="submit">提交试卷</el-button>
           </div>
-          <el-button type="primary" @click="submit">交卷</el-button>
+          <PracticePaper :key="attempt.id" :paper="attempt" v-model:selections="answers" />
         </div>
-        <PracticePaper :key="attempt.id" :paper="attempt" v-model:selections="answers" />
       </div>
       <div v-else-if="result">
         <section class="panel result-summary">
@@ -90,7 +95,12 @@ const historyRows = useScreenRows(368);
       </div>
       <section class="panel">
         <ScreenPages :items="history" :size="historyRows" v-slot="{ rows }">
-          <el-table empty-text="尚未交卷，完成一次练习后可查看成绩" :data="rows"
+          <el-table :data="rows"
+            ><template #empty
+              ><EmptyState
+                message="尚未交卷，完成一次练习后可查看成绩"
+                action="开始练习"
+                @proceed="tab = 'practice'" /></template
             ><el-table-column prop="submittedAt" label="交卷时间" min-width="180" /><el-table-column
               prop="chapter"
               label="章节"

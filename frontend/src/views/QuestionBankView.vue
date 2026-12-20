@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：QuestionBankView.vue 功能：题库管理页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { useQuestionImport } from "../composables/useQuestionImport";
 import { optionKeys } from "../utils/practice";
 import StudyHint from "../components/StudyHint.vue";
@@ -78,7 +80,7 @@ const { uploadRef, importing, download, importFile } = useQuestionImport(reload)
         accept=".xlsx"
         :on-change="importFile"
         ><el-button>导入 Excel</el-button></el-upload
-      ><el-button type="primary" @click="open()">新增题目</el-button>
+      ><el-button type="primary" @click="open()">添加题目</el-button>
     </div>
   </div>
   <section class="panel">
@@ -99,11 +101,15 @@ const { uploadRef, importing, download, importFile } = useQuestionImport(reload)
           :value="false" /></el-select
       ><el-button type="primary" @click="search">查询</el-button>
     </div>
-    <el-table
-      empty-text="未找到题目，请调整筛选条件或导入题库"
-      v-loading="loading || importing"
-      :element-loading-text="importing ? '正在导入题库' : '正在读取题目'"
-      :data="items"
+    <PageSkeleton
+      v-if="loading || importing"
+      :label="importing ? '正在导入题库' : '正在读取题目'"
+    /><el-table v-show="!(loading || importing)" :data="items"
+      ><template #empty
+        ><EmptyState
+          message="未找到题目，请调整筛选条件或导入题库"
+          action="添加题目"
+          @proceed="open()" /></template
       ><el-table-column prop="questionCode" label="题号" width="120" /><el-table-column
         prop="chapter"
         label="章节"
@@ -136,7 +142,7 @@ const { uploadRef, importing, download, importFile } = useQuestionImport(reload)
       layout="total, prev, pager, next"
     />
   </section>
-  <el-dialog v-model="visible" :title="form.id ? '编辑题目' : '新增题目'" width="760px">
+  <el-dialog v-model="visible" :title="form.id ? '编辑题目' : '添加题目'" width="760px">
     <el-form
       ref="formRef"
       :model="form"

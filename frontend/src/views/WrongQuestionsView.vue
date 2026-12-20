@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：WrongQuestionsView.vue 功能：错题复盘页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { useWrongQuestionReview } from "../composables/useWrongQuestionReview";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
@@ -56,14 +58,16 @@ async function save() {
       </div>
     </div>
     <ScreenPages :key="filter" :items="shown" :size="tableRows" v-slot="{ rows }">
-      <el-table
-        empty-text="当前分类下没有错题，可切换分类或录入错题"
-        v-loading="loading"
-        element-loading-text="正在读取错题记录"
+      <PageSkeleton v-if="loading" label="正在读取错题记录" /><el-table
+        v-show="!loading"
         :data="rows"
         class="panel"
-        stripe
-      >
+        ><template #empty
+          ><EmptyState
+            message="当前分类下没有错题，可切换分类或录入错题"
+            action="录入错题"
+            @proceed="openCreate"
+        /></template>
         <el-table-column label="题目" min-width="180" show-overflow-tooltip>
           <template #default="{ row }">
             <el-link
@@ -99,7 +103,7 @@ async function save() {
         >
         <el-table-column label="操作" width="210" fixed="right"
           ><template #default="{ row }"
-            ><el-button link type="success" @click="review(row, true)">已掌握</el-button
+            ><el-button link type="success" @click="review(row, true)">标记掌握</el-button
             ><el-button link type="primary" @click="review(row, false)">再复习</el-button
             ><el-button link type="danger" @click="remove(row)">删除</el-button></template
           ></el-table-column

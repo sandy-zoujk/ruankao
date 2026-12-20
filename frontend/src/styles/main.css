@@ -34,7 +34,7 @@ h3 {
 }
 .page-actions {
   min-height: 32px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .page-actions h2 {
   margin: 4px 0;
@@ -67,13 +67,13 @@ h3 {
 .calculator-layout {
   display: grid;
   grid-template-columns: minmax(360px, 0.85fr) 1.5fr;
-  gap: 24px;
+  gap: 16px;
 }
 .calculator-card {
-  padding: 20px 24px;
+  padding: 20px;
 }
 .calculator-card .el-form-item {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .formula,
 .explanation {
@@ -111,7 +111,7 @@ h3 {
 }
 .practice-setup,
 .practice-question {
-  padding: 24px 28px;
+  padding: 20px;
 }
 .practice-setup h2,
 .practice-question h3 {
@@ -134,15 +134,15 @@ h3 {
 .result-summary {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 16px 24px;
+  gap: 16px;
+  padding: 16px 20px;
   margin-bottom: 16px;
 }
 .result-summary .el-button {
   margin-left: auto;
 }
 .answer-correct {
-  border-left: 4px solid var(--primary);
+  border-left: 4px solid var(--success);
 }
 .answer-wrong {
   border-left: 4px solid var(--action);
@@ -151,7 +151,7 @@ h3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .stat-card {
   padding: 8px 16px;
@@ -168,7 +168,7 @@ h3 {
   padding: 12px;
 }
 .user-filter {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .filter-row .el-input,
 .filter-row .el-select {
@@ -177,7 +177,7 @@ h3 {
 .tutorial-progress {
   display: grid;
   grid-template-columns: 200px 1fr;
-  gap: 24px;
+  gap: 16px;
   align-items: center;
   padding: 12px 20px;
   margin-bottom: 16px;
@@ -237,8 +237,8 @@ h3 {
   font-weight: 600;
 }
 .tutorial-section {
-  padding: 16px 24px;
-  margin-bottom: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
 }
 .tutorial-section-head {
   display: flex;
@@ -277,7 +277,7 @@ h3 {
   background: var(--muted);
 }
 .status-dot.enabled {
-  background: var(--primary);
+  background: var(--success);
 }
 .error-text {
   border-left: 3px solid var(--action);
@@ -308,4 +308,39 @@ h3 {
 a {
   color: var(--primary);
 }
-.page-actions > .el-select { width: 240px; }
+.page-actions > .el-select {
+  width: 240px;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+.option-list .el-radio {
+  padding: 12px 16px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.option-list .el-radio.is-checked {
+  background: var(--wash);
+  border-color: var(--primary);
+}
+.option-list .el-radio:hover {
+  border-color: var(--primary);
+}
+.tutorial-toc a {
+  padding: 8px 12px;
+  margin-top: 4px;
+  border-radius: var(--radius);
+}
+.tutorial-toc a.active {
+  background: var(--selected);
+}
+.tutorial-toc a:hover {
+  background: var(--hover);
+}
+.tutorial-content {
+  max-height: calc(100dvh - 332px);
+  overflow: auto;
+}

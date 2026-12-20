@@ -1,5 +1,7 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialSourcesView.vue 功能：教程来源页面 -->
 <script setup>
+import PageSkeleton from "../components/PageSkeleton.vue";
+import EmptyState from "../components/EmptyState.vue";
 import { useTutorialPublishing } from "../composables/useTutorialPublishing";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
@@ -72,11 +74,14 @@ const {
   </div>
   <section class="panel">
     <ScreenPages :items="sources" :size="tableRows" v-slot="{ rows }">
-      <el-table
-        empty-text="暂无教程来源，点击“添加来源”登记网址"
-        v-loading="loading"
-        element-loading-text="正在读取教程来源"
+      <PageSkeleton v-if="loading" label="正在读取教程来源" /><el-table
+        v-show="!loading"
         :data="rows"
+        ><template #empty
+          ><EmptyState
+            message="暂无教程来源，点击“添加来源”登记网址"
+            action="添加来源"
+            @proceed="edit()" /></template
         ><el-table-column prop="sourceName" label="来源" width="150"
           ><template #default="{ row }">{{
             row.sourceUrl?.startsWith("/notes/") ? "知行软考自编" : row.sourceName
@@ -165,8 +170,7 @@ const {
   >
   <el-dialog v-model="versionVisible" title="教程版本审核" width="860px"
     ><ScreenPages :key="selected?.id" :items="versions" :size="tableRows" v-slot="{ rows }">
-      <el-table empty-text="该来源暂无版本" :data="rows"
-        ><el-table-column prop="title" label="标题" min-width="196" /><el-table-column
+      <el-table  :data="rows"><template #empty><EmptyState message="尚无可审核的版本，请先同步来源" action="返回来源" @proceed="versionVisible=false"/></template><el-table-column prop="title" label="标题" min-width="196" /><el-table-column
           prop="status"
           label="状态"
           width="110"
