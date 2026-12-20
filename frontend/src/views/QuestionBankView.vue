@@ -1,5 +1,6 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：QuestionBankView.vue 功能：题库管理页面 -->
 <script setup>
+import { useQuestionImport } from "../composables/useQuestionImport";
 import { optionKeys } from "../utils/practice";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
@@ -9,8 +10,6 @@ import { questionBankApi } from "../api";
 
 const visible = ref(false);
 const formRef = ref();
-const uploadRef = ref();
-const importing = ref(false);
 const query = reactive({ keyword: "", chapter: "", enabled: null });
 const { items, total, loading, currentPage, pageSize, reload, search } = usePagedList(
   (page) => questionBankApi.list({ ...query, ...page }),
@@ -60,36 +59,7 @@ async function remove(row) {
   reload();
 }
 
-async function download() {
-  const template = await questionBankApi.template();
-  const url = URL.createObjectURL(template);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "question-bank-template.xlsx";
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-async function showImportResult({ inserted, updated, failed, errors }) {
-  ElMessage.success(`导入完成：新增 ${inserted}，更新 ${updated}，失败 ${failed}`);
-  if (errors?.length)
-    await ElMessageBox.alert(errors.slice(0, 20).join("\n"), "导入错误", {
-      customClass: "import-errors",
-    });
-}
-
-async function importFile(file) {
-  importing.value = true;
-  try {
-    const { data } = await questionBankApi.importExcel(file.raw);
-    await showImportResult(data);
-    await reload();
-  } finally {
-    importing.value = false;
-    uploadRef.value?.clearFiles();
-  }
-  return false;
-}
+const { uploadRef, importing, download, importFile } = useQuestionImport(reload);
 </script>
 
 <template>

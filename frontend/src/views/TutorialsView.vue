@@ -1,66 +1,27 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialsView.vue 功能：在线教程页面 -->
 <script setup>
+import { useTutorialReading } from "../composables/useTutorialReading";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
 import { useScreenRows } from "../composables/useScreenRows";
-import { computed, onMounted, ref } from "vue";
-import { ElMessage } from "element-plus";
-import { tutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 
+const {
+  sectionIndex,
+  tutorials,
+  detail,
+  summary,
+  chapter,
+  loading,
+  currentSection,
+  chapters,
+  load,
+  openTutorial,
+  complete,
+} = useTutorialReading();
 const displaySource = (tutorial) =>
   tutorial.sourceUrl?.startsWith("/notes/") ? "知行软考自编" : tutorial.sourceName;
-const sectionIndex = ref(0);
 const cardRows = useScreenRows(273, 168);
-const tutorials = ref([]);
-const detail = ref(null);
-const summary = ref({
-  sectionCount: 0,
-  completedCount: 0,
-  progress: 0,
-  chapters: [],
-});
-const chapter = ref("");
-const loading = ref(false);
-const currentSection = computed(() => detail.value?.sections[sectionIndex.value]);
-const chapters = computed(() => [...new Set(summary.value.chapters.map(({ chapter }) => chapter))]);
-async function load() {
-  loading.value = true;
-  try {
-    const [list, progress] = await Promise.all([
-      tutorialApi.list(chapter.value),
-      tutorialApi.progress(),
-    ]);
-    tutorials.value = list.data;
-    summary.value = progress.data;
-  } finally {
-    loading.value = false;
-  }
-}
-
-async function openTutorial({ sourceId }) {
-  loading.value = true;
-  try {
-    detail.value = (await tutorialApi.detail(sourceId)).data;
-    resumeReading(detail.value.sections);
-  } finally {
-    loading.value = false;
-  }
-}
-
-function resumeReading(sections) {
-  const firstUnread = sections.findIndex((section) => !section.completed);
-  sectionIndex.value = Math.max(0, firstUnread);
-}
-
-async function complete(section, value) {
-  await tutorialApi.setCompleted(detail.value.source.id, section.sectionKey, value);
-  section.completed = value;
-  ElMessage.success(value ? "小节已完成" : "已取消完成");
-  await load();
-}
-
-onMounted(load);
 </script>
 <template>
   <div v-loading="loading" element-loading-text="正在读取教程内容">

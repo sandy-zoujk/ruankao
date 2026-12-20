@@ -1,21 +1,19 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：WrongQuestionsView.vue 功能：错题复盘页面 -->
 <script setup>
+import { useWrongQuestionReview } from "../composables/useWrongQuestionReview";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
 import { useScreenRows } from "../composables/useScreenRows";
-import { computed, onMounted, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
-import { chapterApi, wrongQuestionApi } from "../api";
+import { ref } from "vue";
+import { ElMessage } from "element-plus";
+import { wrongQuestionApi } from "../api";
 
+const { chapters, loading, filter, shown, load, review, remove } = useWrongQuestionReview();
 const selected = ref(null);
 const detailOpen = ref(false);
 const tableRows = useScreenRows(254);
 
-const questions = ref([]);
-const chapters = ref([]);
-const loading = ref(false);
 const visible = ref(false);
-const filter = ref("all");
 const formRef = ref();
 const blankWrongQuestion = () => ({
   title: "",
@@ -26,23 +24,6 @@ const blankWrongQuestion = () => ({
   chapterId: null,
 });
 const form = ref(blankWrongQuestion());
-const shown = computed(() => {
-  if (filter.value === "all") return questions.value;
-  const mastered = filter.value === "mastered";
-  return questions.value.filter((question) => Boolean(question.mastered) === mastered);
-});
-
-async function load() {
-  loading.value = true;
-  try {
-    const [reviews, options] = await Promise.all([wrongQuestionApi.list(), chapterApi.options()]);
-    questions.value = reviews.data;
-    chapters.value = options.data;
-  } finally {
-    loading.value = false;
-  }
-}
-
 function openCreate() {
   form.value = blankWrongQuestion();
   visible.value = true;
@@ -56,23 +37,6 @@ async function save() {
   visible.value = false;
   load();
 }
-
-async function review(row, mastered) {
-  await wrongQuestionApi.review(row.id, mastered);
-  ElMessage.success(mastered ? "已标记掌握" : "已安排 3 天后再复习");
-  load();
-}
-
-async function remove(row) {
-  await ElMessageBox.confirm(`确定删除“${row.title}”吗？`, "删除错题", {
-    type: "warning",
-  });
-  await wrongQuestionApi.remove(row.id);
-  ElMessage.success("已删除");
-  load();
-}
-
-onMounted(load);
 </script>
 
 <template>
