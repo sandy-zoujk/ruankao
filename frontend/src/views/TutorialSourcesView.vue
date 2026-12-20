@@ -170,7 +170,13 @@ const {
   >
   <el-dialog v-model="versionVisible" title="教程版本审核" width="860px"
     ><ScreenPages :key="selected?.id" :items="versions" :size="tableRows" v-slot="{ rows }">
-      <el-table  :data="rows"><template #empty><EmptyState message="尚无可审核的版本，请先同步来源" action="返回来源" @proceed="versionVisible=false"/></template><el-table-column prop="title" label="标题" min-width="196" /><el-table-column
+      <el-table :data="rows"
+        ><template #empty
+          ><EmptyState
+            message="尚无可审核的版本，请先同步来源"
+            action="返回来源"
+            @proceed="versionVisible = false" /></template
+        ><el-table-column prop="title" label="标题" min-width="196" /><el-table-column
           prop="status"
           label="状态"
           width="110"

@@ -101,8 +101,8 @@ watch(
 
 <style scoped>
 .verify-track {
-  --diameter: 44px;
-  --motion: 360ms cubic-bezier(0.2, 0.8, 0.25, 1);
+  --diameter: 36px;
+  --motion: 240ms cubic-bezier(0.2, 0.8, 0.25, 1);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -140,7 +140,7 @@ watch(
 .verify-target {
   right: 0;
   width: var(--diameter);
-  border: 1.5px dashed var(--bar);
+  border: 1px dashed var(--bar);
 }
 .verify-handle {
   left: calc((100% - var(--diameter)) * var(--progress));
@@ -156,7 +156,7 @@ watch(
   transition: left var(--motion);
 }
 .verify-handle:focus-visible {
-  outline: 3px solid var(--bar);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .verify-handle svg {
@@ -174,14 +174,14 @@ watch(
 }
 .dragging {
   --motion: 0s;
-  border-color: var(--bar);
+  border-color: var(--primary);
 }
 .dragging .verify-handle {
   cursor: grabbing;
 }
 .passed {
   background: var(--wash);
-  border-color: var(--bar);
+  border-color: var(--primary);
 }
 .passed .verify-fill {
   background: transparent;

@@ -142,9 +142,6 @@ function switchMode(value) {
   <main class="auth-page">
     <section class="auth-panel">
       <header>
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M3 26h8v-8h8v-8h10M3 18h4v-8h8V3h14" />
-        </svg>
         <h1>{{ software.name }}</h1>
         <span>{{ software.version }}</span>
       </header>
@@ -158,59 +155,54 @@ function switchMode(value) {
         </div>
 
         <el-form
+          label-position="top"
           v-if="mode === 'login'"
           ref="loginFormRef"
           :model="loginForm"
           :rules="loginRules"
-          size="large"
           @submit.prevent="login"
         >
-          <el-form-item prop="username"
+          <el-form-item label="账号" prop="username"
             ><el-input
               v-model="loginForm.username"
               :prefix-icon="User"
-              placeholder="用户名"
+              placeholder="请输入用户名"
               autocomplete="username"
           /></el-form-item>
-          <el-form-item prop="password"
+          <el-form-item label="密码" prop="password"
             ><el-input
               v-model="loginForm.password"
               :prefix-icon="Lock"
               type="password"
               show-password
-              placeholder="密码"
+              placeholder="请输入密码"
               autocomplete="current-password"
               @keyup.enter="login"
           /></el-form-item>
-          <el-button
-            type="primary"
-            size="large"
-            native-type="submit"
-            :loading="loading"
-            class="submit-button"
+          <el-button type="primary" native-type="submit" :loading="loading" class="submit-button"
             >登录</el-button
           >
         </el-form>
 
         <el-form
+          label-position="top"
           v-else
           ref="registerFormRef"
           :model="registerForm"
           :rules="registerRules"
-          size="large"
           @submit.prevent="register"
         >
-          <el-form-item prop="username"
+          <el-form-item label="账号" prop="username"
             ><el-input
               v-model="registerForm.username"
               :prefix-icon="User"
               placeholder="用户名（字母、数字或下划线）"
               autocomplete="username"
           /></el-form-item>
-          <el-form-item prop="nickname"
+          <el-form-item label="昵称" prop="nickname"
             ><el-input v-model="registerForm.nickname" placeholder="昵称"
           /></el-form-item>
-          <el-form-item prop="password"
+          <el-form-item label="密码" prop="password"
             ><el-input
               v-model="registerForm.password"
               :prefix-icon="Lock"
@@ -219,7 +211,7 @@ function switchMode(value) {
               placeholder="密码（至少6位）"
               autocomplete="new-password"
           /></el-form-item>
-          <el-form-item prop="confirmPassword"
+          <el-form-item label="确认密码" prop="confirmPassword"
             ><el-input
               v-model="registerForm.confirmPassword"
               :prefix-icon="Lock"
@@ -228,12 +220,7 @@ function switchMode(value) {
               placeholder="确认密码"
               autocomplete="new-password"
           /></el-form-item>
-          <el-button
-            type="primary"
-            size="large"
-            native-type="submit"
-            :loading="loading"
-            class="submit-button"
+          <el-button type="primary" native-type="submit" :loading="loading" class="submit-button"
             >注册并开始学习</el-button
           >
         </el-form>
