@@ -24,6 +24,23 @@ class PracticeModuleIntegrationTest {
   @Autowired JdbcTemplate jdbc;
 
   @Test
+  void unansweredQuestionReturnsToReviewAfterMastery() {
+    long user = createUser("skip_review");
+    bank.save(null, question("SKIP-01", "A", "漏答题"));
+    for (int round = 0; round < 2; round++) {
+      long id = ((Number) practice.create(user, "项目整合管理", 1).get("id")).longValue();
+      Map<String, Object> result = practice.submit(user, id, Collections.emptyList());
+      assertEquals(0.0, ((Number) result.get("score")).doubleValue());
+      assertEquals(1, jdbc.queryForObject(
+          "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND mastered=0 AND my_answer IS NULL",
+          Integer.class, user));
+      jdbc.update("UPDATE wrong_question SET mastered=1 WHERE user_id=?", user);
+    }
+    assertEquals(1, jdbc.queryForObject(
+        "SELECT COUNT(*) FROM wrong_question WHERE user_id=?", Integer.class, user));
+  }
+
+  @Test
   void exerciseGradesAndKeepsSubmissionIdempotentAndWrongQuestionUnique() {
     long userId = createUser("practice_user");
     jdbc.update(

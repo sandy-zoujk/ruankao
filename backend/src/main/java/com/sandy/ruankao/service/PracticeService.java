@@ -35,16 +35,7 @@ public class PracticeService {
 
   @Transactional
   public Map<String, Object> create(Long userId, String chapter, int count) {
-    if (count < 1 || count > 100) throw new IllegalArgumentException("题量必须在 1 到 100 之间");
-    String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND chapter=?";
-    Object[] args =
-        condition.isEmpty() ? new Object[] {count} : new Object[] {chapter.trim(), count};
-    List<Long> ids =
-        jdbc.query(
-            "SELECT id FROM question_bank WHERE enabled=1" + condition + " ORDER BY RAND() LIMIT ?",
-            args,
-            (rs, n) -> rs.getLong(1));
-    if (ids.size() < count) throw new IllegalArgumentException("当前条件仅有 " + ids.size() + " 道可用题目");
+    List<Long> ids = drawQuestions(chapter, count);
     KeyHolder kh = new GeneratedKeyHolder();
     String finalChapter = chapter == null || chapter.trim().isEmpty() ? null : chapter.trim();
     jdbc.update(
@@ -67,43 +58,26 @@ public class PracticeService {
           ids.get(i),
           i + 1);
     Map<String, Object> result = detail(userId, attemptId, false);
-    log.info("练习创建处理完成 userId={} attemptId={} questionCount={}", userId, attemptId, count);
+    log.info("已组卷 userId={} attemptId={} questionCount={}", userId, attemptId, count);
     return result;
   }
 
   @Transactional
   public Map<String, Object> submit(
       Long userId, Long attemptId, List<Map<String, Object>> submittedAnswers) {
-    Map<String, Object> attempt = findAttemptForUpdate(userId, attemptId);
+    Map<String, Object> attempt = findAttempt(userId, attemptId, true);
     if (Boolean.TRUE.equals(asBoolean(attempt.get("submitted"))))
       return detail(userId, attemptId, true);
-    Map<Long, String> choices = new HashMap<>();
-    if (submittedAnswers != null)
-      for (Map<String, Object> a : submittedAnswers) {
-        Long q = Long.valueOf(String.valueOf(a.get("questionId")));
-        String option = Objects.toString(a.get("selectedOption"), "").trim().toUpperCase();
-        if (!option.isEmpty() && !option.matches("[A-D]"))
-          throw new IllegalArgumentException("答案只能是 A、B、C 或 D");
-        choices.put(q, option.isEmpty() ? null : option);
-      }
+    Map<Long, String> choices = readChoices(submittedAnswers);
     List<Map<String, Object>> questions = answerRows(attemptId);
     int correct = 0;
-    for (Map<String, Object> q : questions) {
-      long qid = ((Number) q.get("id")).longValue();
-      String selected = choices.get(qid);
-      boolean ok = Objects.equals(q.get("correctOption"), selected);
-      if (ok) correct++;
-      jdbc.update(
-          "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
-          selected,
-          ok,
-          attemptId,
-          qid);
-      updateChapter(userId, String.valueOf(q.get("chapter")), ok);
-      if (!ok) syncWrongQuestion(userId, q, selected);
+    for (Map<String, Object> question : questions) {
+      long questionId = ((Number) question.get("id")).longValue();
+      GradedAnswer answer = new GradedAnswer(questionId, choices.get(questionId), question);
+      recordAnswer(userId, attemptId, answer);
+      if (answer.correct) correct++;
     }
-    double score =
-        questions.isEmpty() ? 0 : Math.round(correct * 10000.0 / questions.size()) / 100.0;
+    double score = StudyRate.percent(correct, questions.size());
     jdbc.update(
         "UPDATE practice_attempt SET correct_count=?,score=?,submitted=1,submitted_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND submitted=0",
         correct,
@@ -111,12 +85,61 @@ public class PracticeService {
         attemptId,
         userId);
     Map<String, Object> result = detail(userId, attemptId, true);
-    log.info("练习提交处理完成 userId={} attemptId={} questionCount={}", userId, attemptId, questions.size());
+    log.info("已交卷 userId={} attemptId={} questionCount={}", userId, attemptId, questions.size());
     return result;
   }
 
+  private List<Long> drawQuestions(String chapter, int count) {
+    if (count < 1 || count > 100) throw new IllegalArgumentException("题量必须在 1 到 100 之间");
+    String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND chapter=?";
+    Object[] args =
+        condition.isEmpty() ? new Object[] {count} : new Object[] {chapter.trim(), count};
+    List<Long> ids =
+        jdbc.query(
+            "SELECT id FROM question_bank WHERE enabled=1" + condition + " ORDER BY RAND() LIMIT ?",
+            args,
+            (rs, n) -> rs.getLong(1));
+    if (ids.size() < count) throw new IllegalArgumentException("当前条件仅有 " + ids.size() + " 道可用题目");
+    return ids;
+  }
+
+  private Map<Long, String> readChoices(List<Map<String, Object>> submittedAnswers) {
+    Map<Long, String> choices = new HashMap<>();
+    if (submittedAnswers != null)
+      for (Map<String, Object> answer : submittedAnswers) {
+        Long questionId = Long.valueOf(String.valueOf(answer.get("questionId")));
+        String option = Objects.toString(answer.get("selectedOption"), "").trim().toUpperCase();
+        if (!option.isEmpty() && !option.matches("[A-D]"))
+          throw new IllegalArgumentException("答案只能是 A、B、C 或 D");
+        choices.put(questionId, option.isEmpty() ? null : option);
+      }
+    return choices;
+  }
+
+  private static final class GradedAnswer {
+    final long questionId;
+    final String selected;
+    final boolean correct;
+    final Map<String, Object> question;
+
+    GradedAnswer(long questionId, String selected, Map<String, Object> question) {
+      this.questionId = questionId;
+      this.selected = selected;
+      this.question = question;
+      this.correct = Objects.equals(question.get("correctOption"), selected);
+    }
+  }
+
+  private void recordAnswer(Long userId, Long attemptId, GradedAnswer answer) {
+    jdbc.update(
+        "UPDATE practice_answer SET selected_option=?,correct=? WHERE attempt_id=? AND question_id=?",
+        answer.selected, answer.correct, attemptId, answer.questionId);
+    updateChapter(userId, String.valueOf(answer.question.get("chapter")), answer.correct);
+    if (!answer.correct) syncWrongQuestion(userId, answer);
+  }
+
   public Map<String, Object> detail(Long userId, Long attemptId, boolean includeAnswers) {
-    Map<String, Object> attempt = findAttempt(userId, attemptId);
+    Map<String, Object> attempt = findAttempt(userId, attemptId, false);
     boolean submitted = Boolean.TRUE.equals(asBoolean(attempt.get("submitted")));
     List<Map<String, Object>> rows = answerRows(attemptId);
     List<Map<String, Object>> questions = new ArrayList<>();
@@ -178,41 +201,16 @@ public class PracticeService {
           m.put("attemptCount", rs.getLong("attemptCount"));
           m.put("questionCount", total);
           m.put("correctCount", correct);
-          m.put("accuracy", total == 0 ? 0 : Math.round(correct * 10000.0 / total) / 100.0);
+          m.put("accuracy", StudyRate.percent(correct, total));
           return m;
         },
         userId);
   }
 
-  private Map<String, Object> findAttempt(Long userId, Long id) {
+  private Map<String, Object> findAttempt(Long userId, Long id, boolean lock) {
     List<Map<String, Object>> list =
         jdbc.query(
-            "SELECT id,chapter,question_count AS questionCount,correct_count AS correctCount,score,submitted,started_at AS startedAt,submitted_at AS submittedAt FROM practice_attempt WHERE id=? AND user_id=?",
-            (rs, n) -> {
-              Map<String, Object> m = new LinkedHashMap<>();
-              for (String c :
-                  new String[] {
-                    "id",
-                    "chapter",
-                    "questionCount",
-                    "correctCount",
-                    "score",
-                    "submitted",
-                    "startedAt",
-                    "submittedAt"
-                  }) m.put(c, rs.getObject(c));
-              return m;
-            },
-            id,
-            userId);
-    if (list.isEmpty()) throw new IllegalArgumentException("练习记录不存在");
-    return list.get(0);
-  }
-
-  private Map<String, Object> findAttemptForUpdate(Long userId, Long id) {
-    List<Map<String, Object>> list =
-        jdbc.query(
-            "SELECT id,chapter,question_count AS questionCount,correct_count AS correctCount,score,submitted,started_at AS startedAt,submitted_at AS submittedAt FROM practice_attempt WHERE id=? AND user_id=? FOR UPDATE",
+            "SELECT id,chapter,question_count AS questionCount,correct_count AS correctCount,score,submitted,started_at AS startedAt,submitted_at AS submittedAt FROM practice_attempt WHERE id=? AND user_id=?" + (lock ? " FOR UPDATE" : ""),
             (rs, n) -> {
               Map<String, Object> m = new LinkedHashMap<>();
               for (String c :
@@ -269,49 +267,51 @@ public class PracticeService {
         chapter);
   }
 
-  private void syncWrongQuestion(Long userId, Map<String, Object> q, String selected) {
-    long qid = ((Number) q.get("id")).longValue();
+  private void syncWrongQuestion(Long userId, GradedAnswer answer) {
+    Map<String, Object> question = answer.question;
+    // 再次答错时保留复习次数，重新安排次日复习。
+    LocalDate nextReview = LocalDate.now().plusDays(1);
     Integer count =
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND source_question_id=?",
             Integer.class,
             userId,
-            qid);
+            answer.questionId);
     String content =
-        q.get("content")
+        question.get("content")
             + "\nA. "
-            + q.get("optionA")
+            + question.get("optionA")
             + "\nB. "
-            + q.get("optionB")
+            + question.get("optionB")
             + "\nC. "
-            + q.get("optionC")
+            + question.get("optionC")
             + "\nD. "
-            + q.get("optionD");
+            + question.get("optionD");
     String correct =
         "正确答案："
-            + q.get("correctOption")
-            + (Objects.toString(q.get("explanation"), "").isEmpty()
+            + question.get("correctOption")
+            + (Objects.toString(question.get("explanation"), "").isEmpty()
                 ? ""
-                : "\n解析：" + q.get("explanation"));
+                : "\n解析：" + question.get("explanation"));
     if (count != null && count > 0)
       jdbc.update(
           "UPDATE wrong_question SET content=?,correct_answer=?,my_answer=?,error_reason='练习答错',mastered=0,next_review_date=? WHERE user_id=? AND source_question_id=?",
           content,
           correct,
-          selected,
-          LocalDate.now().plusDays(1),
+          answer.selected,
+          nextReview,
           userId,
-          qid);
+          answer.questionId);
     else
       jdbc.update(
           "INSERT INTO wrong_question(user_id,title,content,correct_answer,my_answer,error_reason,review_count,mastered,next_review_date,source_question_id) VALUES(?,?,?,?,?,'练习答错',0,0,?,?)",
           userId,
-          "选择题：" + q.get("questionCode"),
+          "选择题：" + question.get("questionCode"),
           content,
           correct,
-          selected,
-          LocalDate.now().plusDays(1),
-          qid);
+          answer.selected,
+          nextReview,
+          answer.questionId);
   }
 
   private Boolean asBoolean(Object value) {
