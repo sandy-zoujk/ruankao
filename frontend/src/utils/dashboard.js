@@ -1,0 +1,29 @@
+import {localPlanDate} from "./plans.js";
+
+export function weakestChapters(chapters) {
+  return [...chapters].sort((a,b)=>a.mastery-b.mastery).slice(0,10);
+}
+
+export function examCountdown(examDate, today) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(examDate)) return "";
+  const days=(Date.parse(examDate)-Date.parse(today))/86400000;
+  if (days===0) return "今天考试";
+  return days>0 ? `距考试还有 ${days} 天` : "";
+}
+
+export function upcomingPlans(plans, today) {
+  const end = new Date(today+"T12:00:00");
+  end.setDate(end.getDate()+7);
+  const limit = localPlanDate(end);
+  return plans.filter(({planDate})=>planDate>=today && planDate<limit)
+    .sort((a,b)=>a.planDate.localeCompare(b.planDate));
+}
+
+export function groupPlans(plans) {
+  const groups=new Map();
+  for (const plan of plans) {
+    if (!groups.has(plan.planDate)) groups.set(plan.planDate,[]);
+    groups.get(plan.planDate).push(plan);
+  }
+  return Array.from(groups, ([date,items])=>({date,items}));
+}
