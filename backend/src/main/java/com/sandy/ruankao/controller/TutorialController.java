@@ -1,6 +1,7 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialController.java 功能：教程学习接口 */
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.service.TutorialData.*;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.config.AuthInterceptor;
 import com.sandy.ruankao.service.*;
@@ -31,7 +32,7 @@ public class TutorialController {
   }
 
   @GetMapping("/{sourceId}")
-  public ApiResponse<Map<String, Object>> detail(
+  public ApiResponse<Edition> detail(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession u,
       @PathVariable Long sourceId) {
     return ApiResponse.ok(service.detail(u.getUserId(), sourceId));

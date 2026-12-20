@@ -1,6 +1,7 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：TutorialService.java 功能：教程学习服务 */
 package com.sandy.ruankao.service;
 
+import com.sandy.ruankao.service.TutorialData.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.sql.PreparedStatement;
@@ -25,91 +26,47 @@ public class TutorialService {
     this.fetcher = fetcher;
   }
 
-  public List<Map<String, Object>> adminSources() {
-    log.debug("查询教程来源");
+  public List<SourceStatus> adminSources() {
     return jdbc.query(
         "SELECT s.*, (SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='DRAFT') AS draft_count, (SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='PUBLISHED') AS published_count FROM tutorial_source s ORDER BY s.updated_at DESC",
-        (rs, n) -> {
-          Map<String, Object> m = new LinkedHashMap<>();
-          for (String c :
-              new String[] {
-                "id",
-                "source_name",
-                "source_url",
-                "chapter",
-                "enabled",
-                "sync_status",
-                "http_status",
-                "last_error",
-                "last_duration_ms",
-                "last_synced_at",
-                "last_success_at",
-                "draft_count",
-                "published_count"
-              }) m.put(camel(c), rs.getObject(c));
-          return m;
-        });
+        (row, index) -> new SourceStatus(row));
   }
 
-  public List<Map<String, Object>> versions(Long sourceId) {
-    log.debug("查询教程版本");
+  public List<VersionSummary> versions(Long sourceId) {
     return jdbc.query(
         "SELECT id,title,summary,content_hash AS contentHash,status,fetched_at AS fetchedAt,published_at AS publishedAt,(SELECT COUNT(*) FROM tutorial_section s WHERE s.version_id=v.id) AS sectionCount FROM tutorial_version v WHERE source_id=? ORDER BY fetched_at DESC",
-        (rs, n) -> {
-          Map<String, Object> m = new LinkedHashMap<>();
-          for (String c :
-              new String[] {
-                "id",
-                "title",
-                "summary",
-                "contentHash",
-                "status",
-                "fetchedAt",
-                "publishedAt",
-                "sectionCount"
-              }) m.put(c, rs.getObject(c));
-          return m;
-        },
+        (row, index) -> new VersionSummary(row),
         sourceId);
   }
 
-  public Map<String, Object> saveSource(Long id, Map<String, Object> input) throws Exception {
-    String name = req(input, "sourceName", "来源名称"),
-        url = req(input, "sourceUrl", "来源网址"),
-        chapter = req(input, "chapter", "归属章节");
-    fetcher.validatePublicUrl(url);
-    boolean enabled =
-        input.get("enabled") == null || Boolean.parseBoolean(String.valueOf(input.get("enabled")));
+  public SourceForm saveSource(Long id, SourceForm input) throws Exception {
+    input.normalize();
+    fetcher.validatePublicUrl(input.sourceUrl);
     if (id == null)
       jdbc.update(
           "INSERT INTO tutorial_source(source_name,source_url,chapter,enabled) VALUES(?,?,?,?)",
-          name,
-          url,
-          chapter,
-          enabled);
+          input.sourceName,
+          input.sourceUrl,
+          input.chapter,
+          input.enabled);
     else if (jdbc.update(
             "UPDATE tutorial_source SET source_name=?,source_url=?,chapter=?,enabled=? WHERE id=?",
-            name,
-            url,
-            chapter,
-            enabled,
+            input.sourceName,
+            input.sourceUrl,
+            input.chapter,
+            input.enabled,
             id)
         == 0) throw new IllegalArgumentException("教程来源不存在");
-    Map<String, Object> m = new LinkedHashMap<>();
-    m.put("sourceName", name);
-    m.put("sourceUrl", url);
-    m.put("chapter", chapter);
-    m.put("enabled", enabled);
     log.info("教程来源保存成功 sourceId={} created={}", id, id == null);
-    return m;
+    return input;
   }
 
-  public Map<String, Object> sync(Long sourceId) {
-    Map<String, Object> s = queries.source(sourceId);
+  public SyncResult sync(Long sourceId) {
+    Source source = queries.source(sourceId);
     long start = System.currentTimeMillis();
     log.info("开始同步教程 sourceId={}", sourceId);
     try {
-      TutorialFetchService.FetchResult result = fetcher.fetch(String.valueOf(s.get("sourceUrl")));
+      TutorialFetchService.FetchResult result = fetcher.fetch(source.sourceUrl);
       List<Long> matches = jdbc.queryForList(
           "SELECT id FROM tutorial_version WHERE source_id=? AND content_hash=?",
           Long.class, sourceId, result.hash);
@@ -120,15 +77,10 @@ public class TutorialService {
           result.httpStatus,
           result.durationMs,
           sourceId);
-      Map<String, Object> m = new LinkedHashMap<>();
-      m.put("versionId", versionId);
-      m.put("changed", changed);
-      m.put("title", result.title);
-      m.put("sectionCount", result.sections.size());
       log.info("教程同步成功 sourceId={} versionId={} sectionCount={} changed={} durationMs={}",
           sourceId, versionId, result.sections.size(), changed,
           System.currentTimeMillis() - start);
-      return m;
+      return new SyncResult(versionId, changed, result);
     } catch (Exception e) {
       log.error("教程同步失败 sourceId={}", sourceId,
           com.sandy.ruankao.logging.LogExceptions.withoutMessages(e));
@@ -199,17 +151,18 @@ public class TutorialService {
     log.info("教程下架成功 sourceId={}", sourceId);
   }
 
-  public Map<String, Object> preview(Long sourceId, Long versionId) {
-    log.debug("预览教程");
-    Map<String, Object> s = queries.source(sourceId);
-    Map<String, Object> v = queries.version(versionId, sourceId, false);
-    v.put("source", s);
-    v.put("sections", queries.sections(versionId, null, sourceId));
-    return v;
+  public Edition preview(Long sourceId, Long versionId) {
+    return loadEdition(queries.source(sourceId), versionId, null);
+  }
+
+  private Edition loadEdition(Source source, Long versionId, Long readerId) {
+    Edition edition = queries.version(versionId, source.id);
+    edition.source = source;
+    edition.sections = queries.sections(edition.id, readerId, source.id);
+    return edition;
   }
 
   public List<CatalogEntry> catalog(Long userId, String chapter) {
-    log.debug("查询教程目录");
     String condition = chapter == null || chapter.trim().isEmpty() ? "" : " AND s.chapter=?";
     Object[] args =
         condition.isEmpty() ? new Object[] {userId} : new Object[] {userId, chapter.trim()};
@@ -251,17 +204,13 @@ public class TutorialService {
     }
   }
 
-  public Map<String, Object> detail(Long userId, Long sourceId) {
-    log.debug("查询教程详情");
-    Map<String, Object> s = queries.source(sourceId);
-    Object enabled = s.get("enabled");
+  public Edition detail(Long userId, Long sourceId) {
+    Source source = queries.source(sourceId);
+    Object enabled = source.enabled;
     if ((enabled instanceof Boolean && !((Boolean) enabled))
         || (enabled instanceof Number && ((Number) enabled).intValue() == 0))
       throw new IllegalArgumentException("教程已下架");
-    Map<String, Object> v = queries.version(null, sourceId, true);
-    v.put("source", s);
-    v.put("sections", queries.sections(((Number) v.get("id")).longValue(), userId, sourceId));
-    return v;
+    return loadEdition(source, null, userId);
   }
 
   public ReadingProgress progress(Long userId) {
@@ -341,28 +290,8 @@ public class TutorialService {
     log.info("教程学习状态更新成功 userId={} sourceId={} completed={}", userId, sourceId, completed);
   }
 
-  private static String req(Map<String, Object> m, String k, String label) {
-    String v = Objects.toString(m.get(k), "").trim();
-    if (v.isEmpty()) throw new IllegalArgumentException(label + "不能为空");
-    return v;
-  }
-
   private static String truncate(String s, int max) {
     if (s == null) return "未知错误";
     return s.length() > max ? s.substring(0, max) : s;
-  }
-
-  private static String camel(String s) {
-    StringBuilder b = new StringBuilder();
-    boolean upper = false;
-    for (char c : s.toCharArray()) {
-      if (c == '_') {
-        upper = true;
-      } else {
-        b.append(upper ? Character.toUpperCase(c) : c);
-        upper = false;
-      }
-    }
-    return b.toString();
   }
 }

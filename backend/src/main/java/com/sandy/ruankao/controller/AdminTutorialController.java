@@ -1,6 +1,7 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：[配置项]  文件：AdminTutorialController.java 功能：教程管理接口 */
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.service.TutorialData.*;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.service.TutorialService;
 import java.util.*;
@@ -17,34 +18,34 @@ public class AdminTutorialController {
   }
 
   @GetMapping("/sources")
-  public ApiResponse<List<Map<String, Object>>> sources() {
+  public ApiResponse<List<SourceStatus>> sources() {
     return ApiResponse.ok(service.adminSources());
   }
 
   @PostMapping("/sources")
-  public ApiResponse<Map<String, Object>> create(@RequestBody Map<String, Object> b)
+  public ApiResponse<SourceForm> create(@RequestBody SourceForm form)
       throws Exception {
-    return ApiResponse.ok("来源已添加", service.saveSource(null, b));
+    return ApiResponse.ok("来源已添加", service.saveSource(null, form));
   }
 
   @PutMapping("/sources/{id}")
-  public ApiResponse<Map<String, Object>> update(
-      @PathVariable Long id, @RequestBody Map<String, Object> b) throws Exception {
-    return ApiResponse.ok("来源已更新", service.saveSource(id, b));
+  public ApiResponse<SourceForm> update(
+      @PathVariable Long id, @RequestBody SourceForm form) throws Exception {
+    return ApiResponse.ok("来源已更新", service.saveSource(id, form));
   }
 
   @PostMapping("/sources/{id}/sync")
-  public ApiResponse<Map<String, Object>> sync(@PathVariable Long id) {
+  public ApiResponse<SyncResult> sync(@PathVariable Long id) {
     return ApiResponse.ok("同步完成", service.sync(id));
   }
 
   @GetMapping("/sources/{id}/versions")
-  public ApiResponse<List<Map<String, Object>>> versions(@PathVariable Long id) {
+  public ApiResponse<List<VersionSummary>> versions(@PathVariable Long id) {
     return ApiResponse.ok(service.versions(id));
   }
 
   @GetMapping("/sources/{id}/versions/{versionId}")
-  public ApiResponse<Map<String, Object>> preview(
+  public ApiResponse<Edition> preview(
       @PathVariable Long id, @PathVariable Long versionId) {
     return ApiResponse.ok(service.preview(id, versionId));
   }

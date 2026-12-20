@@ -3,6 +3,7 @@ package com.sandy.ruankao;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.sandy.ruankao.service.TutorialData.*;
 import com.sandy.ruankao.service.TutorialFetchService;
 import com.sandy.ruankao.service.TutorialService;
 import java.util.*;
@@ -35,11 +36,11 @@ class TutorialModuleIntegrationTest {
       }
     };
     TutorialService service = new TutorialService(jdbc, offline);
-    Map<String, Object> first = service.sync(source);
-    Map<String, Object> second = service.sync(source);
-    assertEquals(true, first.get("changed"));
-    assertEquals(false, second.get("changed"));
-    assertEquals(first.get("versionId"), second.get("versionId"));
+    SyncResult first = service.sync(source);
+    SyncResult second = service.sync(source);
+    assertEquals(true, first.changed);
+    assertEquals(false, second.changed);
+    assertEquals(first.versionId, second.versionId);
     assertEquals(1, service.versions(source).size());
   }
 
@@ -85,8 +86,15 @@ class TutorialModuleIntegrationTest {
     long v1 = version(source, "hash-one", "DRAFT");
     section(v1, "stable-a", "第一节", 1);
     section(v1, "stable-b", "第二节", 2);
+    com.fasterxml.jackson.databind.ObjectMapper json =
+        new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+    assertFalse(json.valueToTree(tutorials.preview(source, v1)).at("/sections/0").has("completed"));
+    assertEquals(2, tutorials.versions(source).get(0).sectionCount);
+    assertTrue(tutorials.adminSources().stream().anyMatch(row -> row.id == source && row.draftCount == 1));
     tutorials.publish(source, v1);
     tutorials.setCompleted(userA, source, "stable-a", true);
+    assertEquals(1, json.valueToTree(tutorials.detail(userA, source)).at("/sections/0/completed").asInt());
+    assertEquals(0, json.valueToTree(tutorials.detail(userB, source)).at("/sections/0/completed").asInt(-1));
     assertEquals(50.0, tutorials.progress(userA).getProgress());
     assertEquals(1, tutorials.progress(userA).chapters.get(0).getCompletedCount());
     assertEquals(2, tutorials.catalog(userA, "项目风险管理").get(0).sectionCount);
@@ -97,7 +105,7 @@ class TutorialModuleIntegrationTest {
     section(v2, "new-c", "新增小节", 3);
     tutorials.publish(source, v2);
     assertEquals(33.33, tutorials.progress(userA).getProgress());
-    assertEquals(3, ((List<?>) tutorials.detail(userA, source).get("sections")).size());
+    assertEquals(3, tutorials.detail(userA, source).sections.size());
   }
 
   private long user(String name) {
