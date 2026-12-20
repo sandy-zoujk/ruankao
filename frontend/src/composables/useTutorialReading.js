@@ -1,4 +1,5 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useTutorialReading.js 功能：定位未读小节与维护个人阅读进度 */
+import { useLatestQuery } from "./useLatestQuery";
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";
@@ -14,39 +15,27 @@ export function useTutorialReading() {
     chapters: [],
   });
   const chapter = ref("");
-  const loading = ref(false);
   const currentSection = computed(() => detail.value?.sections[sectionIndex.value]);
   const chapters = computed(() => [
     ...new Set(summary.value.chapters.map(({ chapter }) => chapter)),
   ]);
-  async function load() {
-    loading.value = true;
-    try {
-      const [list, progress] = await Promise.all([
-        tutorialApi.list(chapter.value),
-        tutorialApi.progress(),
-      ]);
-      tutorials.value = list.data;
+  const { loading: catalogLoading, run: load } = useLatestQuery(
+    () => Promise.all([tutorialApi.list(chapter.value), tutorialApi.progress()]),
+    ([catalog, progress]) => {
+      tutorials.value = catalog.data;
       summary.value = progress.data;
-    } finally {
-      loading.value = false;
-    }
-  }
+    },
+  );
 
-  async function openTutorial({ sourceId }) {
-    loading.value = true;
-    try {
-      detail.value = (await tutorialApi.detail(sourceId)).data;
-      resumeReading(detail.value.sections);
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  function resumeReading(sections) {
-    const firstUnread = sections.findIndex((section) => !section.completed);
-    sectionIndex.value = Math.max(0, firstUnread);
-  }
+  const { loading: readingLoading, run: openTutorial } = useLatestQuery(
+    ({ sourceId }) => tutorialApi.detail(sourceId),
+    ({ data }) => {
+      detail.value = data;
+      const firstUnread = data.sections.findIndex((section) => !section.completed);
+      sectionIndex.value = Math.max(0, firstUnread);
+    },
+  );
+  const loading = computed(() => catalogLoading.value || readingLoading.value);
 
   async function complete(section, value) {
     await tutorialApi.setCompleted(detail.value.source.id, section.sectionKey, value);

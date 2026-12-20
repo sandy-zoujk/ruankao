@@ -5,3 +5,9 @@ export function localPlanDate(date = new Date()) {
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
 }
+
+export function sortPlansByDate(plans, order) {
+  if (!order) return plans;
+  const direction = order === "ascending" ? 1 : -1;
+  return [...plans].sort((left, right) => direction * left.planDate.localeCompare(right.planDate));
+}

@@ -1,6 +1,8 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：useTutorialPublishing.js 功能：教程同步、版本预览及发布 */
+import { useLatestQuery } from "./useLatestQuery";
 import { ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
+import { confirmAction } from "../utils/confirmAction";
 import { adminTutorialApi } from "../api";
 
 export function useTutorialPublishing(loading, load) {
@@ -10,11 +12,11 @@ export function useTutorialPublishing(loading, load) {
   const preview = ref(null);
   const selected = ref(null);
   async function sync(row) {
-    await ElMessageBox.confirm(
+    const confirmed = await confirmAction(
       "系统将下载并清洗该公开网页，结果保存为待审核草稿。确认来源允许使用吗？",
       "同步教程",
-      { type: "warning" },
     );
+    if (!confirmed) return;
     loading.value = true;
     try {
       const { data } = await adminTutorialApi.sync(row.id);
@@ -28,35 +30,46 @@ export function useTutorialPublishing(loading, load) {
     }
   }
 
-  async function refreshVersions() {
-    versions.value = (await adminTutorialApi.versions(selected.value.id)).data;
+  const { run: refreshVersions } = useLatestQuery(
+    (source) => adminTutorialApi.versions(source.id),
+    ({ data }, source, openDialog) => {
+      selected.value = source;
+      versions.value = data;
+      if (openDialog) versionVisible.value = true;
+    },
+  );
+
+  function showVersions(source) {
+    return refreshVersions(source, true);
   }
 
-  async function showVersions(row) {
-    selected.value = row;
-    await refreshVersions();
-    versionVisible.value = true;
-  }
+  const { run: loadPreview } = useLatestQuery(
+    (source, version) => adminTutorialApi.preview(source.id, version.id),
+    ({ data }, source) => {
+      if (selected.value !== source || !versionVisible.value) return;
+      preview.value = data;
+      previewVisible.value = true;
+    },
+  );
 
-  async function showPreview(version) {
-    preview.value = (await adminTutorialApi.preview(selected.value.id, version.id)).data;
-    previewVisible.value = true;
+  function showPreview(version) {
+    return loadPreview(selected.value, version);
   }
 
   async function publish(version) {
-    await adminTutorialApi.publish(selected.value.id, version.id);
+    const source = selected.value;
+    await adminTutorialApi.publish(source.id, version.id);
     ElMessage.success("教程已发布");
-    await refreshVersions();
-    load();
+    if (source === selected.value && versionVisible.value) await refreshVersions(source, false);
+    await load();
   }
 
   async function unpublish(row) {
-    await ElMessageBox.confirm("下架后普通用户将无法继续查看该教程。", "确认下架", {
-      type: "warning",
-    });
+    const confirmed = await confirmAction("下架后普通用户将无法继续查看该教程。", "确认下架");
+    if (!confirmed) return;
     await adminTutorialApi.unpublish(row.id);
     ElMessage.success("教程已下架");
-    load();
+    await load();
   }
 
   return {

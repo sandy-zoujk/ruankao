@@ -5,7 +5,8 @@ import EmptyState from "../components/EmptyState.vue";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
 import { ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
+import { confirmAction } from "../utils/confirmAction";
 import { adminUserApi } from "../api";
 
 const keyword = ref("");
@@ -42,27 +43,28 @@ function resetFilters() {
 async function updateStatus(row) {
   const nextEnabled = !row.enabled;
   const action = nextEnabled ? "启用" : "停用";
-  await ElMessageBox.confirm(
+  const confirmed = await confirmAction(
     `确定${action}账号“${row.username}”吗？${nextEnabled ? "" : "停用后该用户现有登录将立即失效。"}`,
     `${action}账号`,
-    { type: nextEnabled ? "info" : "warning" },
+    nextEnabled ? "info" : "warning",
   );
+  if (!confirmed) return;
   await adminUserApi.updateStatus(row.id, nextEnabled);
   ElMessage.success(`账号已${action}`);
-  reload();
+  await reload();
 }
 
 async function updateRole(row) {
   const nextRole = row.role === "ADMIN" ? "USER" : "ADMIN";
   const label = nextRole === "ADMIN" ? "管理员" : "普通用户";
-  await ElMessageBox.confirm(
+  const confirmed = await confirmAction(
     `确定将“${row.username}”设置为${label}吗？该账号需要重新登录。`,
     "修改用户角色",
-    { type: "warning" },
   );
+  if (!confirmed) return;
   await adminUserApi.updateRole(row.id, nextRole);
   ElMessage.success(`已设置为${label}`);
-  reload();
+  await reload();
 }
 </script>
 

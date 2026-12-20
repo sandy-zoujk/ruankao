@@ -2,24 +2,24 @@
 <script setup>
 import PageSkeleton from "../components/PageSkeleton.vue";
 import EmptyState from "../components/EmptyState.vue";
-import { localPlanDate } from "../utils/plans";
+import { useLatestQuery } from "../composables/useLatestQuery";
+import { localPlanDate, sortPlansByDate } from "../utils/plans";
 import StudyHint from "../components/StudyHint.vue";
 import ScreenPages from "../components/ScreenPages.vue";
 import { useScreenRows } from "../composables/useScreenRows";
 import { computed, onMounted, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
+import { confirmAction } from "../utils/confirmAction";
 import { planApi } from "../api";
 
 const sortOrder = ref(null);
-const sortedPlans = computed(() => {
-  if (!sortOrder.value) return plans.value;
-  const direction = sortOrder.value === "ascending" ? 1 : -1;
-  return [...plans.value].sort((a, b) => direction * a.planDate.localeCompare(b.planDate));
-});
-const tableRows = useScreenRows(254);
-
 const plans = ref([]);
-const loading = ref(false);
+const sortedPlans = computed(() => sortPlansByDate(plans.value, sortOrder.value));
+const tableRows = useScreenRows(254);
+const { loading, run: load } = useLatestQuery(planApi.list, ({ data }) => {
+  plans.value = data;
+});
+
 const visible = ref(false);
 const editingId = ref(null);
 const formRef = ref();
@@ -38,15 +38,6 @@ const rules = {
   planDate: [{ required: true, message: "请选择日期", trigger: "change" }],
 };
 
-async function load() {
-  loading.value = true;
-  try {
-    plans.value = (await planApi.list()).data;
-  } finally {
-    loading.value = false;
-  }
-}
-
 function openCreate() {
   editingId.value = null;
   form.value = emptyForm();
@@ -61,26 +52,27 @@ function openEdit(row) {
 
 async function save() {
   await formRef.value.validate();
-  editingId.value
-    ? await planApi.update(editingId.value, form.value)
-    : await planApi.create(form.value);
+  if (editingId.value) {
+    await planApi.update(editingId.value, form.value);
+  } else {
+    await planApi.create(form.value);
+  }
   ElMessage.success(editingId.value ? "计划已更新" : "计划已创建");
   visible.value = false;
-  load();
+  await load();
 }
 
 async function toggle(row) {
   await planApi.toggle(row.id);
-  load();
+  await load();
 }
 
 async function remove(row) {
-  await ElMessageBox.confirm(`确定删除“${row.title}”吗？`, "删除计划", {
-    type: "warning",
-  });
+  const confirmed = await confirmAction(`确定删除“${row.title}”吗？`, "删除计划");
+  if (!confirmed) return;
   await planApi.remove(row.id);
   ElMessage.success("已删除");
-  load();
+  await load();
 }
 
 onMounted(load);

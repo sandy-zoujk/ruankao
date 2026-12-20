@@ -7,7 +7,8 @@ import { optionKeys } from "../utils/practice";
 import StudyHint from "../components/StudyHint.vue";
 import { usePagedList } from "../composables/usePagedList";
 import { reactive, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
+import { confirmAction } from "../utils/confirmAction";
 import { questionBankApi } from "../api";
 
 const visible = ref(false);
@@ -41,24 +42,24 @@ async function save() {
   else await questionBankApi.create(question);
   ElMessage.success("题目已保存");
   visible.value = false;
-  reload();
+  await reload();
 }
 
 async function toggle(row) {
   await questionBankApi.setEnabled(row.id, !row.enabled);
   ElMessage.success("状态已更新");
-  reload();
+  await reload();
 }
 
 async function remove(row) {
-  await ElMessageBox.confirm(
+  const confirmed = await confirmAction(
     `确定删除“${row.questionCode}”吗？已有练习记录时将改为停用。`,
     "删除题目",
-    { type: "warning" },
   );
+  if (!confirmed) return;
   await questionBankApi.remove(row.id);
   ElMessage.success("操作成功");
-  reload();
+  await reload();
 }
 
 const { uploadRef, importing, download, importFile } = useQuestionImport(reload);

@@ -1,7 +1,8 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：usePracticeSession.js 功能：组卷、提交答案及成绩回看 */
 import { availableQuestions, submissionFor } from "../utils/practice";
 import { computed, onMounted, reactive, ref } from "vue";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage } from "element-plus";
+import { confirmAction } from "../utils/confirmAction";
 import { practiceApi } from "../api";
 
 export function usePracticeSession() {
@@ -28,6 +29,7 @@ export function usePracticeSession() {
   }
 
   async function start() {
+    if (loading.value) return;
     loading.value = true;
     try {
       const { data } = await practiceApi.create(setup);
@@ -45,18 +47,18 @@ export function usePracticeSession() {
   }
 
   async function submit() {
-    if (loading.value) return;
-    const confirmed = await ElMessageBox.confirm(
-      `已作答 ${Object.keys(answers.value).length}/${attempt.value.questionCount} 题，确定交卷吗？`,
+    const paper = attempt.value;
+    if (!paper || loading.value) return;
+    const confirmed = await confirmAction(
+      `已作答 ${Object.keys(answers.value).length}/${paper.questionCount} 题，确定交卷吗？`,
       "确认交卷",
-      { type: "warning" },
-    ).catch(() => false);
-    if (!confirmed) return;
+    );
+    if (!confirmed || loading.value || attempt.value !== paper) return;
     loading.value = true;
     try {
       const { data } = await practiceApi.submit(
-        attempt.value.id,
-        submissionFor(attempt.value.questions, answers.value),
+        paper.id,
+        submissionFor(paper.questions, answers.value),
       );
       showResult(data);
       ElMessage.success("交卷成功，错题已自动加入复盘");
