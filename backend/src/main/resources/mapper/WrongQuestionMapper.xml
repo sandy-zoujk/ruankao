@@ -15,7 +15,9 @@
     </resultMap>
 
     <sql id="questionColumns">
-        SELECT w.*, c.user_id AS chapter_user_id, c.name AS chapter_name,
+        SELECT w.id, w.user_id, w.title, w.content, w.correct_answer, w.my_answer, w.error_reason,
+               w.chapter_id, w.review_count, w.mastered, w.next_review_date, w.created_at,
+               w.source_question_id, c.user_id AS chapter_user_id, c.name AS chapter_name,
                c.category AS chapter_category, c.priority AS chapter_priority,
                c.mastery AS chapter_mastery
         FROM wrong_question w

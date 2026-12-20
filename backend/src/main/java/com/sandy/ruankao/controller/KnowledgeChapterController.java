@@ -1,5 +1,7 @@
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.common.PageResult;
+import com.sandy.ruankao.common.PageRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.sandy.ruankao.common.ApiResponse;
@@ -8,9 +10,7 @@ import com.sandy.ruankao.entity.KnowledgeChapter;
 import com.sandy.ruankao.mapper.KnowledgeChapterMapper;
 import com.sandy.ruankao.service.AuthService;
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import javax.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,19 +31,14 @@ public class KnowledgeChapterController {
   }
 
   @GetMapping
-  public ApiResponse<Map<String, Object>> list(
+  public ApiResponse<PageResult<KnowledgeChapter>> list(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession session,
       @RequestParam(defaultValue = "1") int page,
       @RequestParam(defaultValue = "10") int size) {
-    page = Math.max(1, page);
-    size = Math.max(1, Math.min(100, size));
-    Map<String, Object> result = new LinkedHashMap<String, Object>();
-    result.put("items", mapper.findPage(session.getUserId(), size, (long) (page - 1) * size));
-    result.put("total", mapper.count(session.getUserId()));
-    result.put("page", page);
-    result.put("size", size);
-    log.debug("知识章节分页查询完成 userId={} page={} size={}", session.getUserId(), page, size);
-    return ApiResponse.ok(result);
+    PageRequest request = new PageRequest(page, size);
+    Long userId = session.getUserId();
+    List<KnowledgeChapter> chapters = mapper.findPage(userId, request.size, request.offset());
+    return ApiResponse.ok(new PageResult<>(chapters, mapper.count(userId), request));
   }
 
   @GetMapping("/options")

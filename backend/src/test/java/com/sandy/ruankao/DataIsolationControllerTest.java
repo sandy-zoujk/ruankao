@@ -14,7 +14,7 @@ import com.sandy.ruankao.mapper.StudyPlanMapper;
 import com.sandy.ruankao.mapper.WrongQuestionMapper;
 import com.sandy.ruankao.service.AuthService;
 import java.util.Collections;
-import java.util.Map;
+import com.sandy.ruankao.common.PageResult;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -58,12 +58,12 @@ class DataIsolationControllerTest {
     when(mapper.findAll(7L)).thenReturn(Collections.emptyList());
     KnowledgeChapterController controller = new KnowledgeChapterController(mapper);
 
-    Map<String, Object> page = controller.list(session, 3, 500).getData();
+    PageResult<?> page = controller.list(session, 3, 500).getData();
     controller.options(session);
 
-    assertEquals(14L, page.get("total"));
-    assertEquals(3, page.get("page"));
-    assertEquals(100, page.get("size"));
+    assertEquals(14L, page.total);
+    assertEquals(3, page.page);
+    assertEquals(100, page.size);
     verify(mapper).findPage(7L, 100, 200L);
     verify(mapper).findAll(7L);
   }

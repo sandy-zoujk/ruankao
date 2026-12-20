@@ -1,5 +1,7 @@
 package com.sandy.ruankao.service;
 
+import com.sandy.ruankao.common.PageResult;
+import com.sandy.ruankao.common.PageRequest;
 import com.sandy.ruankao.dto.QuestionDraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,10 +35,9 @@ public class QuestionBankService {
     this.namedJdbc = namedJdbc;
   }
 
-  public QuestionPage list(
+  public PageResult<QuestionEntry> list(
       String keyword, String chapter, Boolean enabled, int page, int size) {
-    page = Math.max(1, page);
-    size = Math.max(1, Math.min(100, size));
+    PageRequest request = new PageRequest(page, size);
     StringBuilder where = new StringBuilder(" WHERE 1=1");
     MapSqlParameterSource params = new MapSqlParameterSource();
     if (keyword != null && !keyword.trim().isEmpty()) {
@@ -53,8 +54,8 @@ public class QuestionBankService {
     }
     Long total =
         namedJdbc.queryForObject("SELECT COUNT(*) FROM question_bank" + where, params, Long.class);
-    params.addValue("limit", size).addValue("offset", (page - 1) * size);
-    List<QuestionPage.Entry> items =
+    params.addValue("limit", request.size).addValue("offset", request.offset());
+    List<QuestionEntry> items =
         namedJdbc.query(
             "SELECT id,question_code AS questionCode,chapter,content,option_a AS optionA,option_b AS optionB,"
                 + "option_c AS optionC,option_d AS optionD,correct_option AS correctOption,explanation,enabled,created_at AS createdAt,updated_at AS updatedAt "
@@ -62,8 +63,8 @@ public class QuestionBankService {
                 + where
                 + " ORDER BY updated_at DESC,id DESC LIMIT :limit OFFSET :offset",
             params,
-            (row, index) -> new QuestionPage.Entry(row));
-    return new QuestionPage(items, total, page, size);
+            (row, index) -> new QuestionEntry(row));
+    return new PageResult<>(items, total, request);
   }
 
   @Transactional

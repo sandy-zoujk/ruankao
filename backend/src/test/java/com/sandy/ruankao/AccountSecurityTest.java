@@ -47,6 +47,7 @@ class AccountSecurityTest {
       assertThrows(IllegalArgumentException.class, () -> auth.login(name, "wrong"));
     }
     assertEquals(5, users.findById(id).getFailedAttempts());
+    assertNull(users.findById(id).getPasswordHash());
     assertNotNull(users.findById(id).getLockedUntil());
     assertThrows(IllegalArgumentException.class, () -> auth.login(name, PASSWORD));
     jdbc.update("UPDATE sys_user SET locked_until=? WHERE id=?", java.time.LocalDateTime.now().minusMinutes(1), id);

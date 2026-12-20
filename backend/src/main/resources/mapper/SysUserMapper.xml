@@ -2,12 +2,16 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：SysUserMapper.xml 功能：系统账号数据映射 -->
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sandy.ruankao.mapper.SysUserMapper">
+    <sql id="columns">
+        id, username, nickname, role, enabled, token_version, failed_attempts, locked_until, created_at
+    </sql>
+
     <select id="findByUsername" resultType="com.sandy.ruankao.entity.SysUser">
-        SELECT * FROM sys_user WHERE username = #{username} LIMIT 1
+        SELECT <include refid="columns"/> FROM sys_user WHERE username = #{username} LIMIT 1
     </select>
 
     <select id="findById" resultType="com.sandy.ruankao.entity.SysUser">
-        SELECT * FROM sys_user WHERE id = #{id} LIMIT 1
+        SELECT <include refid="columns"/> FROM sys_user WHERE id = #{id} LIMIT 1
     </select>
 
     <sql id="userFilters">
@@ -70,10 +74,10 @@
     </update>
 
     <select id="lockByUsername" resultType="com.sandy.ruankao.entity.SysUser">
-        SELECT * FROM sys_user WHERE username = #{username} FOR UPDATE
+        SELECT <include refid="columns"/>, password_hash FROM sys_user WHERE username = #{username} FOR UPDATE
     </select>
     <select id="lockById" resultType="com.sandy.ruankao.entity.SysUser">
-        SELECT * FROM sys_user WHERE id = #{id} FOR UPDATE
+        SELECT <include refid="columns"/>, password_hash FROM sys_user WHERE id = #{id} FOR UPDATE
     </select>
     <update id="recordFailures">
         UPDATE sys_user SET failed_attempts = #{attempts}, locked_until = #{until} WHERE id = #{id}

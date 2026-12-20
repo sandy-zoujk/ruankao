@@ -27,7 +27,9 @@ public class TutorialService {
 
   public List<SourceStatus> adminSources() {
     return jdbc.query(
-        "SELECT s.*, (SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='DRAFT') AS draft_count, (SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='PUBLISHED') AS published_count FROM tutorial_source s ORDER BY s.updated_at DESC",
+        "SELECT s.id, s.source_name, s.source_url, s.chapter, s.enabled, s.sync_status, "
+            + "s.http_status, s.last_error, s.last_duration_ms, s.last_synced_at, s.last_success_at, "
+            + "(SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='DRAFT') AS draft_count, (SELECT COUNT(*) FROM tutorial_version v WHERE v.source_id=s.id AND v.status='PUBLISHED') AS published_count FROM tutorial_source s ORDER BY s.updated_at DESC",
         (row, index) -> new SourceStatus(row));
   }
 

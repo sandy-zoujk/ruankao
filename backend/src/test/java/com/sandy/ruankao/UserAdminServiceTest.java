@@ -7,7 +7,7 @@ import com.sandy.ruankao.entity.SysUser;
 import com.sandy.ruankao.mapper.SysUserMapper;
 import com.sandy.ruankao.service.UserAdminService;
 import java.util.Collections;
-import java.util.Map;
+import com.sandy.ruankao.common.PageResult;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -23,12 +23,12 @@ class UserAdminServiceTest {
         .thenReturn(Collections.<SysUser>emptyList());
     when(mapper.countFiltered("sandy", true, SysUser.ROLE_USER)).thenReturn(205L);
 
-    Map<String, Object> result =
+    PageResult<?> result =
         new UserAdminService(mapper, "admin").list(" sandy ", true, "user", 3, 500);
 
-    assertEquals(205L, result.get("total"));
-    assertEquals(3, result.get("page"));
-    assertEquals(100, result.get("size"));
+    assertEquals(205L, result.total);
+    assertEquals(3, result.page);
+    assertEquals(100, result.size);
     verify(mapper).findPage("sandy", true, SysUser.ROLE_USER, 100, 200L);
   }
 

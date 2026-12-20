@@ -1,14 +1,14 @@
 package com.sandy.ruankao.service;
 
+import com.sandy.ruankao.common.PageResult;
+import com.sandy.ruankao.common.PageRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.sandy.ruankao.dto.UserSummaryResponse;
 import com.sandy.ruankao.entity.SysUser;
 import com.sandy.ruankao.mapper.SysUserMapper;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,24 +29,19 @@ public class UserAdminService {
     this.defaultAdminUsername = defaultAdminUsername.trim();
   }
 
-  public Map<String, Object> list(
+  public PageResult<UserSummaryResponse> list(
       String keyword, Boolean enabled, String role, int page, int size) {
-    page = Math.max(1, page);
-    size = Math.max(1, Math.min(100, size));
+    PageRequest request = new PageRequest(page, size);
     String normalized = keyword == null ? null : keyword.trim();
     String normalizedRole = normalizeRole(role, true);
     List<UserSummaryResponse> result = new ArrayList<UserSummaryResponse>();
     for (SysUser user :
-        userMapper.findPage(normalized, enabled, normalizedRole, size, (long) (page - 1) * size)) {
+        userMapper.findPage(normalized, enabled, normalizedRole, request.size, request.offset())) {
       result.add(summary(user));
     }
-    Map<String, Object> response = new LinkedHashMap<String, Object>();
-    response.put("items", result);
-    response.put("total", userMapper.countFiltered(normalized, enabled, normalizedRole));
-    response.put("page", page);
-    response.put("size", size);
-    log.debug("用户分页查询完成 page={} size={} count={}", page, size, result.size());
-    return response;
+    long total = userMapper.countFiltered(normalized, enabled, normalizedRole);
+    log.debug("用户分页查询完成 page={} size={} count={}", request.page, request.size, result.size());
+    return new PageResult<>(result, total, request);
   }
 
   public UserSummaryResponse updateStatus(Long operatorId, Long targetId, boolean enabled) {

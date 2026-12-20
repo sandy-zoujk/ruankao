@@ -1,5 +1,6 @@
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.common.PageResult;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.config.AuthInterceptor;
 import com.sandy.ruankao.dto.UserRoleRequest;
@@ -7,7 +8,6 @@ import com.sandy.ruankao.dto.UserStatusRequest;
 import com.sandy.ruankao.dto.UserSummaryResponse;
 import com.sandy.ruankao.service.AuthService;
 import com.sandy.ruankao.service.UserAdminService;
-import java.util.Map;
 import javax.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +26,7 @@ public class AdminUserController {
   }
 
   @GetMapping
-  public ApiResponse<Map<String, Object>> list(
+  public ApiResponse<PageResult<UserSummaryResponse>> list(
       @RequestParam(required = false) String keyword,
       @RequestParam(required = false) Boolean enabled,
       @RequestParam(required = false) String role,

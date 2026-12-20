@@ -1,9 +1,10 @@
 package com.sandy.ruankao.controller;
 
+import com.sandy.ruankao.common.PageResult;
 import com.sandy.ruankao.dto.QuestionDraft;
 import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.service.QuestionBankService;
-import com.sandy.ruankao.service.QuestionPage;
+import com.sandy.ruankao.service.QuestionEntry;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.springframework.http.*;
@@ -21,7 +22,7 @@ public class AdminQuestionController {
   }
 
   @GetMapping
-  public ApiResponse<QuestionPage> list(
+  public ApiResponse<PageResult<QuestionEntry>> list(
       @RequestParam(required = false) String keyword,
       @RequestParam(required = false) String chapter,
       @RequestParam(required = false) Boolean enabled,

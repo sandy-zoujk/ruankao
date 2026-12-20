@@ -2,18 +2,22 @@
 <!-- 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：KnowledgeChapterMapper.xml 功能：章节掌握度数据映射 -->
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sandy.ruankao.mapper.KnowledgeChapterMapper">
+    <sql id="columns">
+        id, user_id, name, category, priority, mastery, question_count, correct_count, last_review_date
+    </sql>
+
     <select id="findAll" resultType="com.sandy.ruankao.entity.KnowledgeChapter">
-        SELECT * FROM knowledge_chapter WHERE user_id = #{userId} ORDER BY priority DESC, name ASC
+        SELECT <include refid="columns"/> FROM knowledge_chapter WHERE user_id = #{userId} ORDER BY priority DESC, name ASC
     </select>
 
     <select id="findPage" resultType="com.sandy.ruankao.entity.KnowledgeChapter">
-        SELECT * FROM knowledge_chapter WHERE user_id = #{userId}
+        SELECT <include refid="columns"/> FROM knowledge_chapter WHERE user_id = #{userId}
         ORDER BY priority DESC, name ASC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
     <select id="findById" resultType="com.sandy.ruankao.entity.KnowledgeChapter">
-        SELECT * FROM knowledge_chapter WHERE id = #{id} AND user_id = #{userId}
+        SELECT <include refid="columns"/> FROM knowledge_chapter WHERE id = #{id} AND user_id = #{userId}
     </select>
 
     <select id="count" resultType="long">
