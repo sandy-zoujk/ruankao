@@ -125,7 +125,7 @@ onMounted(load);
         ><el-table-column
           prop="sourceName"
           label="来源"
-          width="150"><template #default="{ row }">{{row.sourceUrl?.startsWith('/notes/') ? '软考进阶台自编' : row.sourceName}}</template></el-table-column><el-table-column
+          width="150"><template #default="{ row }">{{row.sourceUrl?.startsWith('/notes/') ? '知行软考自编' : row.sourceName}}</template></el-table-column><el-table-column
           prop="chapter"
           label="章节"
           width="170"

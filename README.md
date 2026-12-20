@@ -1,4 +1,4 @@
-# 软考进阶台——项目管理师备考系统 V1.0
+# 知行软考学习与知识管理系统 V1.0
 
 一个面向信息系统项目管理师备考的全栈项目，前端使用 Vue 3，后端使用 Spring Boot，数据存储使用 MySQL。
 
@@ -38,7 +38,7 @@ export MYSQL_PASSWORD=你的密码
 export APP_ADMIN_USERNAME=admin
 export JWT_SECRET=至少32字节的生产密钥
 # 以下软件身份信息会同步显示在登录页和“关于软件”中
-export APP_SOFTWARE_NAME=软考进阶台——项目管理师备考系统
+export APP_SOFTWARE_NAME=知行软考学习与知识管理系统
 export APP_SOFTWARE_VERSION=V1.0
 export APP_SOFTWARE_DEVELOPER=邹军科
 ```

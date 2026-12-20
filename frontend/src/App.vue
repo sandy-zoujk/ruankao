@@ -15,7 +15,7 @@ import "./styles/layout.css";
 import { authApi } from "./api";
 const route = useRoute();
 const router = useRouter();
-const pageTitle = computed(() => route.meta.title || "软考进阶台");
+const pageTitle = computed(() => route.meta.title || "知行软考");
 const currentUser = ref(readProfile());
 const username = computed(() => currentUser.value.username || "备考用户");
 const isAdmin = computed(() => currentUser.value.role === "ADMIN");

@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * 软考学习系统后端启动入口。
+ * 知行软考学习与知识管理系统后端启动入口。
  *
  * @author zoujunke
  */

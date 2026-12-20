@@ -1,5 +1,5 @@
 {
-  "name": "ruankao-jinjietai",
+  "name": "zhixing-ruankao",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -22,7 +22,7 @@
     "@vitejs/plugin-vue": "^5.2.1",
     "vite": "^5.4.11"
   },
-  "description": "软考进阶台——项目管理师备考系统 V1.0",
-  "displayName": "软考进阶台——项目管理师备考系统",
+  "description": "知行软考学习与知识管理系统 V1.0",
+  "displayName": "知行软考学习与知识管理系统",
   "displayVersion": "V1.0"
 }

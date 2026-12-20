@@ -7,7 +7,7 @@ import { ElMessage } from "element-plus";
 import { tutorialApi } from "../api";
 import { sanitizeHtml } from "../utils/sanitizeHtml";
 
-const displaySource = (tutorial) => tutorial.sourceUrl?.startsWith('/notes/') ? '软考进阶台自编' : tutorial.sourceName;
+const displaySource = (tutorial) => tutorial.sourceUrl?.startsWith('/notes/') ? '知行软考自编' : tutorial.sourceName;
 const sectionIndex = ref(0);
 const cardRows = useScreenRows(273, 168);
 const tutorials = ref([]);
