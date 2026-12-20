@@ -57,14 +57,14 @@ public class TutorialService {
             input.enabled,
             id)
         == 0) throw new IllegalArgumentException("教程来源不存在");
-    log.info("教程来源保存成功 sourceId={} created={}", id, id == null);
+    if (id == null) log.info("已登记教程来源 chapter={}", input.chapter);
+    else log.info("已更新教程来源 sourceId={}", id);
     return input;
   }
 
   public SyncResult sync(Long sourceId) {
     Source source = queries.source(sourceId);
     long start = System.currentTimeMillis();
-    log.info("开始同步教程 sourceId={}", sourceId);
     try {
       TutorialFetchService.FetchResult result = fetcher.fetch(source.sourceUrl);
       List<Long> matches = jdbc.queryForList(

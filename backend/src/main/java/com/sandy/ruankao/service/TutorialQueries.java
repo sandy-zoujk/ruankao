@@ -15,7 +15,7 @@ final class TutorialQueries {
   Source source(Long id) {
     List<Source> matches =
         jdbc.query(
-            "SELECT id,source_name AS sourceName,source_url AS sourceUrl,chapter,enabled,sync_status AS syncStatus,last_error AS lastError,last_synced_at AS lastSyncedAt,last_success_at AS lastSuccessAt FROM tutorial_source WHERE id=?",
+            "SELECT id,source_name,source_url,chapter,enabled,sync_status,last_error,last_synced_at,last_success_at FROM tutorial_source WHERE id=?",
             (row, index) -> new Source(row),
             id);
     if (matches.isEmpty()) throw new IllegalArgumentException("教程来源不存在");

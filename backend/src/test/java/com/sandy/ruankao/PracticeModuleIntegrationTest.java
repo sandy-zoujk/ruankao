@@ -5,8 +5,6 @@ import com.sandy.ruankao.dto.QuestionDraft;
 import com.sandy.ruankao.dto.PracticeSubmission;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.sandy.ruankao.dto.QuestionDraft;
-import com.sandy.ruankao.dto.PracticeSubmission;
 import com.sandy.ruankao.service.PracticeQuestion;
 import com.sandy.ruankao.service.PracticeAttempt;
 import com.sandy.ruankao.service.PracticeService;
@@ -135,9 +133,23 @@ class PracticeModuleIntegrationTest {
             "SELECT content FROM question_bank WHERE question_code='EX-001'", String.class));
     assertEquals(0, updated.getFailed());
     assertEquals("更新题干", bank.list("EX-001", null, null, 1, 10).items.get(0).content);
-    assertEquals(0, updated.getFailed());
-    assertEquals("更新题干", bank.list("EX-001", null, null, 1, 10).items.get(0).content);
     assertTrue(bank.template().length > 1000);
+  }
+
+  @Test
+  void invalidSpreadsheetRowReportsItsExcelNumberWithoutDiscardingValidRows() throws Exception {
+    byte[] valid = workbook("ROW-01", "计算成本偏差时使用哪个公式？");
+    try (XSSFWorkbook workbook = new XSSFWorkbook(new java.io.ByteArrayInputStream(valid));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+      workbook.getSheetAt(0).createRow(3).createCell(0).setCellValue("ROW-03");
+      workbook.write(bytes);
+      QuestionBankService.ImportResult report = bank.importExcel(
+          new MockMultipartFile("file", "questions.xlsx", null, bytes.toByteArray()));
+      assertEquals(1, report.inserted);
+      assertEquals(1, report.getFailed());
+      assertTrue(report.errors.get(0).startsWith("第 4 行："));
+      assertEquals(1, bank.list("ROW-", null, null, 1, 10).total);
+    }
   }
 
   private long createUser(String name) {

@@ -117,10 +117,13 @@ class BusinessLoggingTest {
     JdbcTemplate jdbc = mock(JdbcTemplate.class);
     TutorialFetchService fetch = mock(TutorialFetchService.class);
     String url = "https://example.com/source?token=private-query";
-    Map<String, Object> source = new HashMap<>();
-    source.put("sourceUrl", url);
-    when(jdbc.query(anyString(), org.mockito.ArgumentMatchers.<RowMapper<Map<String, Object>>>any(), eq(9L)))
-        .thenReturn(Collections.singletonList(source));
+    java.sql.ResultSet source = mock(java.sql.ResultSet.class);
+    when(source.getString("source_url")).thenReturn(url);
+    when(jdbc.query(anyString(), org.mockito.ArgumentMatchers.<RowMapper<TutorialData.Source>>any(), eq(9L)))
+        .thenAnswer(call -> {
+          RowMapper<TutorialData.Source> mapper = call.getArgument(1);
+          return Collections.singletonList(mapper.mapRow(source, 0));
+        });
     IllegalStateException failure = new IllegalStateException("private-sql " + url,
         new IllegalArgumentException("private-password"));
     when(fetch.fetch(url)).thenThrow(failure);

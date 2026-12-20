@@ -37,10 +37,11 @@ public class PracticeService {
   }
 
   public List<Chapter> chapters() {
-    log.debug("查询练习章节");
-    return jdbc.query(
+    List<Chapter> chapters = jdbc.query(
         "SELECT chapter,COUNT(*) AS questionCount FROM question_bank WHERE enabled=1 GROUP BY chapter ORDER BY chapter",
         (rs, n) -> new Chapter(rs.getString("chapter"), rs.getInt("questionCount")));
+    log.debug("查询练习章节 availableChapters={}", chapters.size());
+    return chapters;
   }
 
   @Transactional
@@ -133,7 +134,6 @@ public class PracticeService {
           + "started_at AS startedAt,submitted_at AS submittedAt";
 
   public List<PracticeAttempt> history(Long userId) {
-    log.debug("查询练习历史 userId={}", userId);
     return jdbc.query(
         "SELECT " + ATTEMPT_COLUMNS + " FROM practice_attempt"
             + " WHERE user_id=? AND submitted=1 ORDER BY submitted_at DESC LIMIT 50",
@@ -157,7 +157,6 @@ public class PracticeService {
   }
 
   public Statistics stats(Long userId) {
-    log.debug("查询练习统计 userId={}", userId);
     return jdbc.queryForObject(
         "SELECT COUNT(*) AS attemptCount,COALESCE(SUM(question_count),0) AS questionCount,"
             + "COALESCE(SUM(correct_count),0) AS correctCount FROM practice_attempt"

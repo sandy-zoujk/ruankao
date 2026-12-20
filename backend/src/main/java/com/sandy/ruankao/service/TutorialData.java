@@ -43,7 +43,7 @@ public final class TutorialData {
     }
   }
 
-  public static final class Source {
+  public static class Source {
     public final long id;
     public final String sourceName;
     public final String sourceUrl;
@@ -56,44 +56,27 @@ public final class TutorialData {
 
     Source(ResultSet row) throws SQLException {
       id = row.getLong("id");
-      sourceName = row.getString("sourceName");
-      sourceUrl = row.getString("sourceUrl");
-      chapter = row.getString("chapter");
-      enabled = row.getObject("enabled");
-      syncStatus = row.getString("syncStatus");
-      lastError = row.getString("lastError");
-      lastSyncedAt = row.getObject("lastSyncedAt");
-      lastSuccessAt = row.getObject("lastSuccessAt");
-    }
-  }
-
-  public static final class SourceStatus {
-    public final long id;
-    public final String sourceName;
-    public final String sourceUrl;
-    public final String chapter;
-    public final Object enabled;
-    public final String syncStatus;
-    public final Object httpStatus;
-    public final String lastError;
-    public final Object lastDurationMs;
-    public final Object lastSyncedAt;
-    public final Object lastSuccessAt;
-    public final long draftCount;
-    public final long publishedCount;
-
-    SourceStatus(ResultSet row) throws SQLException {
-      id = row.getLong("id");
       sourceName = row.getString("source_name");
       sourceUrl = row.getString("source_url");
       chapter = row.getString("chapter");
       enabled = row.getObject("enabled");
       syncStatus = row.getString("sync_status");
-      httpStatus = row.getObject("http_status");
       lastError = row.getString("last_error");
-      lastDurationMs = row.getObject("last_duration_ms");
       lastSyncedAt = row.getObject("last_synced_at");
       lastSuccessAt = row.getObject("last_success_at");
+    }
+  }
+
+  public static final class SourceStatus extends Source {
+    public final Object httpStatus;
+    public final Object lastDurationMs;
+    public final long draftCount;
+    public final long publishedCount;
+
+    SourceStatus(ResultSet row) throws SQLException {
+      super(row);
+      httpStatus = row.getObject("http_status");
+      lastDurationMs = row.getObject("last_duration_ms");
       draftCount = row.getLong("draft_count");
       publishedCount = row.getLong("published_count");
     }
