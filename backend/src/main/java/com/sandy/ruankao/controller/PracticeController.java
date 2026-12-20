@@ -5,7 +5,8 @@ import com.sandy.ruankao.common.ApiResponse;
 import com.sandy.ruankao.config.AuthInterceptor;
 import com.sandy.ruankao.service.AuthService;
 import com.sandy.ruankao.service.PracticeService;
-import java.util.*;
+import com.sandy.ruankao.service.PracticeAttempt;
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,23 +20,25 @@ public class PracticeController {
   }
 
   @GetMapping("/chapters")
-  public ApiResponse<List<Map<String, Object>>> chapters() {
+  public ApiResponse<List<PracticeService.Chapter>> chapters() {
     return ApiResponse.ok(service.chapters());
   }
 
+  public static final class PracticeSetup {
+    public String chapter;
+    public Integer questionCount = 10;
+  }
+
   @PostMapping("/attempts")
-  public ApiResponse<Map<String, Object>> create(
+  public ApiResponse<PracticeAttempt.Detail> create(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
-      @RequestBody Map<String, Object> body) {
-    return ApiResponse.ok(
-        service.create(
-            user.getUserId(),
-            Objects.toString(body.get("chapter"), null),
-            Integer.parseInt(String.valueOf(body.getOrDefault("questionCount", 10)))));
+      @RequestBody PracticeSetup setup) {
+    if (setup.questionCount == null) throw new IllegalArgumentException("请填写题量");
+    return ApiResponse.ok(service.create(user.getUserId(), setup.chapter, setup.questionCount));
   }
 
   @PostMapping("/attempts/{id}/submit")
-  public ApiResponse<Map<String, Object>> submit(
+  public ApiResponse<PracticeAttempt.Detail> submit(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
       @PathVariable Long id,
       @RequestBody PracticeSubmission submission) {
@@ -43,20 +46,20 @@ public class PracticeController {
   }
 
   @GetMapping("/attempts/{id}")
-  public ApiResponse<Map<String, Object>> detail(
+  public ApiResponse<PracticeAttempt.Detail> detail(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user,
       @PathVariable Long id) {
     return ApiResponse.ok(service.detail(user.getUserId(), id, true));
   }
 
   @GetMapping("/history")
-  public ApiResponse<List<Map<String, Object>>> history(
+  public ApiResponse<List<PracticeAttempt>> history(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user) {
     return ApiResponse.ok(service.history(user.getUserId()));
   }
 
   @GetMapping("/stats")
-  public ApiResponse<Map<String, Object>> stats(
+  public ApiResponse<PracticeService.Statistics> stats(
       @RequestAttribute(AuthInterceptor.CURRENT_USER_ATTRIBUTE) AuthService.UserSession user) {
     return ApiResponse.ok(service.stats(user.getUserId()));
   }

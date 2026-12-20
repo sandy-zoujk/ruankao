@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.sandy.ruankao.dto.QuestionDraft;
 import com.sandy.ruankao.dto.PracticeSubmission;
+import com.sandy.ruankao.service.PracticeQuestion;
+import com.sandy.ruankao.service.PracticeAttempt;
 import com.sandy.ruankao.service.PracticeService;
 import com.sandy.ruankao.service.QuestionBankService;
 import java.io.ByteArrayOutputStream;
@@ -32,17 +34,17 @@ class PracticeModuleIntegrationTest {
     long user = createUser("partial_score");
     for (int index = 1; index <= 3; index++)
       bank.save(null, question("PART-" + index, "A", "部分作答" + index));
-    Map<String, Object> paper = practice.create(user, "项目整合管理", 3);
-    long id = ((Number) paper.get("id")).longValue();
+    PracticeAttempt.Detail paper = practice.create(user, "项目整合管理", 3);
+    long id = paper.id;
     List<Long> ids = jdbc.queryForList(
         "SELECT question_id FROM practice_answer WHERE attempt_id=?", Long.class, id);
     PracticeSubmission answers = new PracticeSubmission();
     answers.answers = new ArrayList<>();
     for (Long questionId : ids.subList(0, 2))
       answers.answers.add(new PracticeSubmission.Answer(questionId, " a "));
-    Map<String, Object> report = practice.submit(user, id, answers);
-    assertEquals(66.67, ((Number) report.get("score")).doubleValue());
-    assertEquals(66.67, ((Number) practice.stats(user).get("accuracy")).doubleValue());
+    PracticeAttempt.Detail report = practice.submit(user, id, answers);
+    assertEquals(66.67, report.score.doubleValue());
+    assertEquals(66.67, practice.stats(user).getAccuracy());
   }
 
   @Test
@@ -50,9 +52,9 @@ class PracticeModuleIntegrationTest {
     long user = createUser("skip_review");
     bank.save(null, question("SKIP-01", "A", "漏答题"));
     for (int round = 0; round < 2; round++) {
-      long id = ((Number) practice.create(user, "项目整合管理", 1).get("id")).longValue();
-      Map<String, Object> result = practice.submit(user, id, new PracticeSubmission());
-      assertEquals(0.0, ((Number) result.get("score")).doubleValue());
+      long id = practice.create(user, "项目整合管理", 1).id;
+      PracticeAttempt.Detail result = practice.submit(user, id, new PracticeSubmission());
+      assertEquals(0.0, result.score.doubleValue());
       assertEquals(1, jdbc.queryForObject(
           "SELECT COUNT(*) FROM wrong_question WHERE user_id=? AND mastered=0 AND my_answer IS NULL",
           Integer.class, user));
@@ -72,26 +74,25 @@ class PracticeModuleIntegrationTest {
     bank.save(null, question("PM-001", "A", "第一题"));
     bank.save(null, question("PM-002", "B", "第二题"));
 
-    Map<String, Object> attempt = practice.create(userId, "项目整合管理", 2);
-    @SuppressWarnings("unchecked")
-    List<Map<String, Object>> questions = (List<Map<String, Object>>) attempt.get("questions");
+    PracticeAttempt.Detail attempt = practice.create(userId, "项目整合管理", 2);
+    List<PracticeQuestion> questions = attempt.questions;
     assertEquals(2, questions.size());
-    assertFalse(questions.get(0).containsKey("correctOption"));
+    assertFalse(questions.get(0) instanceof PracticeQuestion.Review);
 
     PracticeSubmission answers = new PracticeSubmission();
     answers.answers = new ArrayList<>();
-    for (Map<String, Object> question : questions)
-      answers.answers.add(new PracticeSubmission.Answer(((Number) question.get("id")).longValue(), "D"));
-    Map<String, Object> result =
-        practice.submit(userId, ((Number) attempt.get("id")).longValue(), answers);
-    int firstCorrect = ((Number) result.get("correctCount")).intValue();
-    practice.submit(userId, ((Number) attempt.get("id")).longValue(), answers);
+    for (PracticeQuestion question : questions)
+      answers.answers.add(new PracticeSubmission.Answer(question.id, "D"));
+    PracticeAttempt.Detail result =
+        practice.submit(userId, attempt.id, answers);
+    int firstCorrect = result.correctCount;
+    practice.submit(userId, attempt.id, answers);
     assertEquals(
         firstCorrect,
         jdbc.queryForObject(
             "SELECT correct_count FROM practice_attempt WHERE id=?",
             Integer.class,
-            attempt.get("id")));
+            attempt.id));
     assertEquals(
         2 - firstCorrect,
         jdbc.queryForObject(

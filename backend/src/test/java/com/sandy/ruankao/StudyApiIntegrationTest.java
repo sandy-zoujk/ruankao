@@ -61,6 +61,12 @@ class StudyApiIntegrationTest {
         .andExpect(status().isOk()).andExpect(jsonPath("$.data.score").value(100.0))
         .andExpect(jsonPath("$.data.questions[0].correctOption").value("B"))
         .andExpect(jsonPath("$.data.questions[0].selectedOption").value("B"));
+    mvc.perform(get("/practice/history").header("Authorization", learner))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].correctCount").value(1))
+        .andExpect(jsonPath("$.data[0].questions").doesNotHaveJsonPath());
+    mvc.perform(get("/practice/stats").header("Authorization", learner))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.data.attemptCount").value(1))
+        .andExpect(jsonPath("$.data.accuracy").value(100.0));
   }
 
   @Test
