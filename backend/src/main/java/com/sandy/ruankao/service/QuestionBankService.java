@@ -5,10 +5,8 @@ import com.sandy.ruankao.common.PageRequest;
 import com.sandy.ruankao.dto.QuestionDraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import java.io.ByteArrayOutputStream;
 import java.util.*;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -20,9 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 /** @author zoujunke */
 public class QuestionBankService {
   private static final Logger log = LoggerFactory.getLogger(QuestionBankService.class);
-  public static final String[] HEADERS = {
-    "题目编号", "章节", "题干", "选项A", "选项B", "选项C", "选项D", "正确答案", "解析", "是否启用"
-  };
+  public static final String[] HEADERS = QuestionSheet.HEADERS.clone();
   private static final String QUESTION_FIELDS =
       "chapter=:chapter,content=:content,option_a=:optionA,option_b=:optionB,"
           + "option_c=:optionC,option_d=:optionD,correct_option=:correctOption,"
@@ -118,71 +114,28 @@ public class QuestionBankService {
   }
 
   public byte[] template() throws Exception {
-    try (Workbook wb = new XSSFWorkbook();
-        ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-      Sheet sheet = wb.createSheet("题库");
-      Row header = sheet.createRow(0);
-      CellStyle style = wb.createCellStyle();
-      Font font = wb.createFont();
-      font.setBold(true);
-      style.setFont(font);
-      style.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
-      style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-      for (int i = 0; i < HEADERS.length; i++) {
-        Cell cell = header.createCell(i);
-        cell.setCellValue(HEADERS[i]);
-        cell.setCellStyle(style);
-        sheet.setColumnWidth(i, i == 2 || i == 8 ? 12000 : 5000);
-      }
-      Row sample = sheet.createRow(1);
-      String[] values = {
-        "CB-1001", "项目成本管理", "预算为 50 万元，按预算权重已完成 40%，挣值是多少？",
-        "20 万元", "25 万元", "30 万元", "50 万元", "A", "挣值为已完成工作的预算成本，50 × 40% = 20 万元。", "是"
-      };
-      for (int i = 0; i < values.length; i++) {
-        sample.createCell(i).setCellValue(values[i]);
-      }
-      sheet.createFreezePane(0, 1);
-      wb.write(out);
-      return out.toByteArray();
-    }
+    return QuestionSheet.template();
   }
 
   @Transactional(rollbackFor = Exception.class)
   public ImportResult importExcel(MultipartFile file) throws Exception {
-    if (file == null
-        || file.isEmpty()
-        || file.getOriginalFilename() == null
-        || !file.getOriginalFilename().toLowerCase().endsWith(".xlsx")) {
-      throw new IllegalArgumentException("请上传 .xlsx 格式文件");
-    }
     ImportResult report = new ImportResult();
-    try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
-      Sheet sheet = workbook.getSheetAt(0);
-      QuestionSheet reader = new QuestionSheet(sheet);
-      for (int index = 1; index <= sheet.getLastRowNum(); index++) {
-        Row row = sheet.getRow(index);
-        if (row == null) {
-          continue;
-        }
-        QuestionDraft question = reader.read(row);
-        if (question.questionCode.isEmpty() && question.content.isEmpty()) {
-          continue;
-        }
-        try {
-          question.normalize();
-          saveImported(question, report);
-        } catch (IllegalArgumentException error) {
-          report.errors.add("第 " + (index + 1) + " 行：" + error.getMessage());
-        } catch (org.springframework.dao.DataAccessException error) {
-          log.warn("题库写入失败 row={} reason={}", index + 1, error.getClass().getSimpleName());
-          report.errors.add("第 " + (index + 1) + " 行：写入失败，请核对题号及字段长度");
-        }
-      }
-    }
+    QuestionSheet.readQuestions(file, (rowNumber, question) -> importRow(rowNumber, question, report));
     log.info("题库导入汇总 inserted={} updated={} failed={}",
         report.inserted, report.updated, report.getFailed());
     return report;
+  }
+
+  private void importRow(int rowNumber, QuestionDraft question, ImportResult report) {
+    try {
+      question.normalize();
+      saveImported(question, report);
+    } catch (IllegalArgumentException error) {
+      report.errors.add("第 " + rowNumber + " 行：" + error.getMessage());
+    } catch (DataAccessException error) {
+      log.warn("题库写入失败 row={} reason={}", rowNumber, error.getClass().getSimpleName());
+      report.errors.add("第 " + rowNumber + " 行：写入失败，请核对题号及字段长度");
+    }
   }
 
   private void saveImported(QuestionDraft question, ImportResult report) {
