@@ -15,3 +15,8 @@ export function submissionFor(questions, selections) {
     selectedOption: selections[id] || null,
   }));
 }
+
+// 自动收录的历史答案已含字段名，弹窗统一提供标签，解析正文保持原样。
+export function reviewAnswerText(answer) {
+  return answer?.replace(/^(?:\s*正确答案\s*[:：])+/, "").trim() || "未记录";
+}

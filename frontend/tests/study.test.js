@@ -1,7 +1,7 @@
 /* 知行软考学习与知识管理系统 V1.0  著作权人：邹军科  文件：study.test.js 功能：学习流程回归测试 */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { availableQuestions, submissionFor } from "../src/utils/practice.js";
+import { availableQuestions, submissionFor, reviewAnswerText } from "../src/utils/practice.js";
 import { localPlanDate } from "../src/utils/plans.js";
 import { startSession, readProfile, getToken, clearSession } from "../src/utils/session.js";
 
@@ -95,4 +95,14 @@ test("注册和改密执行一致的长度、字符类别及字节限制", () =>
   assert.ok(check("Aa1!" + "学".repeat(24)));
   assert.ok(check("Aa1 23456789"));
   assert.equal(check("Aa1!23456789"), undefined);
+});
+
+test("错题详情只显示一次答案标签，保留解析和手工填写的内容", () => {
+  assert.equal(reviewAnswerText("正确答案：B\n解析：正确答案：B"), "B\n解析：正确答案：B");
+  assert.equal(reviewAnswerText(" 正确答案: 42 "), "42");
+  assert.equal(reviewAnswerText("按正确答案：B 复核"), "按正确答案：B 复核");
+  assert.equal(reviewAnswerText("正确答案：正确答案：B"), "B");
+  for (const value of [null, undefined, " ", "正确答案："]) {
+    assert.equal(reviewAnswerText(value), "未记录");
+  }
 });

@@ -11,6 +11,7 @@ import { useScreenRows } from "../composables/useScreenRows";
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { wrongQuestionApi } from "../api";
+import { reviewAnswerText } from "../utils/practice";
 
 const { chapters, loading, filter, shown, load, review, remove } = useWrongQuestionReview();
 const selected = ref(null);
@@ -115,7 +116,7 @@ async function save() {
         <p class="question-body"><strong>题目：</strong>{{ selected.content }}</p>
         <p class="question-body"><strong>我的答案：</strong>{{ selected.myAnswer || "未记录" }}</p>
         <p class="question-body">
-          <strong>正确答案：</strong>{{ selected.correctAnswer || "未记录" }}
+          <strong>正确答案：</strong>{{ reviewAnswerText(selected.correctAnswer) }}
         </p>
       </div></el-dialog
     >
